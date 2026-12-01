@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#30232d">
+  <title>AI TeamLead — Главная</title>
+  <link rel="icon" href="assets/signal.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="sphere.js"></script>
+  <script defer src="screen.js"></script>
+</head>
+<body>
+<div class="screen">
+  <header class="topbar">
+    <div class="identity"><img src="assets/signal.svg" alt=""><span>AI TeamLead</span></div>
+    <span class="brand-divider" aria-hidden="true"></span>
+    <button class="project" type="button">AI-native PDLC тренер <i data-icon="down"></i></button>
+    <span class="sprint-tag">Спринт 2 · Разработка MVP</span>
+    <div class="personal-tools">
+      <button class="tool" type="button" aria-label="Поиск" title="Поиск"><i data-icon="search"></i></button>
+      <button class="tool bell" type="button" aria-label="Уведомления, есть новое" title="Уведомления"><i data-icon="bell"></i></button>
+      <button class="avatar" type="button" aria-label="Профиль Артёма" title="Артём">А</button>
+    </div>
+  </header>
+
+  <nav class="arc" aria-label="Навигация по проекту">
+    <img class="arc-shell" src="assets/orbital-shell.svg" alt="">
+    <div class="arc-items">
+      <button class="arc-item home" type="button" aria-label="Главная" aria-current="page"><i data-icon="home"></i></button>
+      <button class="arc-item tasks" type="button" aria-label="Задачи"><i data-icon="square-check"></i></button>
+      <button class="arc-item project-icon" type="button" aria-label="Проект"><i data-icon="layers"></i></button>
+      <button class="arc-item team" type="button" aria-label="Команда"><i data-icon="people"></i></button>
+      <button class="arc-item analytics" type="button" aria-label="Аналитика"><i data-icon="bars"></i></button>
+      <button class="arc-item assistant" type="button" aria-label="ИИ-тимлид"><i data-icon="sparks"></i></button>
+    </div>
+  </nav>
+  <img class="foreground" src="assets/foreground.svg" alt="">
+
+  <main class="workspace">
+    <div class="overview">
+      <section class="briefing" aria-labelledby="return-title">
+        <div class="intro">
+          <time datetime="2026-11-30">Пн, 30 ноября</time>
+          <h1 id="return-title">Пока тебя не было, Артём</h1>
+          <p>Команда согласовала важное решение — формат API.<br>Твоя задача FE-12 теперь доступна.</p>
+        </div>
+
+        <div class="memory" role="group" aria-label="Коллективная память. Изменение и решение команды через ИИ-тимлида разблокировали задачу FE-12.">
+          <svg class="links" aria-hidden="true">
+            <path class="wire" id="wire-change"></path>
+            <path class="wire" id="wire-decision"></path>
+            <path class="wire" id="wire-result"></path>
+            <path id="arrow-tip" class="tip"></path>
+            <circle id="port-in" r="2.5"></circle><circle id="port-out" r="2.2"></circle>
+          </svg>
+          <button class="node node-change" type="button" data-node="change">
+            <span class="node-sign"><i data-icon="code"></i></span>
+            <span class="node-copy"><strong>Изменение</strong><small>Формат API согласован</small></span>
+          </button>
+          <button class="node node-decision" type="button" data-node="decision">
+            <span class="node-sign"><i data-icon="check"></i></span>
+            <span class="node-copy"><strong>Решение</strong><small>Утверждено командой</small></span>
+          </button>
+          <button class="mind" type="button" aria-label="ИИ-тимлид связывает события с задачей" data-node="mind">
+            <canvas id="sphere" width="220" height="220" aria-hidden="true"></canvas>
+          </button>
+          <button class="node node-result" type="button" data-node="result">
+            <span class="node-sign"><i data-icon="layers"></i></span>
+            <span class="node-copy"><strong>Задача FE-12</strong><small>Разблокирована</small></span>
+          </button>
+        </div>
+
+        <div class="next-step">
+          <div class="next-copy"><span>Следующий шаг:</span><h2>Подключить API проектов</h2></div>
+          <button class="primary-action" id="open-task" type="button">Открыть задачу <i data-icon="arrow"></i></button>
+          <button class="secondary-action" id="prepare" type="button"><i data-icon="sparks"></i><span>Подготовить<br>задание агенту</span></button>
+        </div>
+      </section>
+
+      <aside class="context" aria-labelledby="context-title">
+        <h2 id="context-title">Контекст спринта</h2>
+        <p class="sprint-name">Разработка MVP</p>
+        <ol class="milestones">
+          <li><span class="state done"><i data-icon="check"></i></span>Согласовать API<span class="sr-only"> — выполнено</span></li>
+          <li aria-current="step"><span class="state current"></span>Реализовать интеграцию<span class="sr-only"> — в процессе</span></li>
+          <li><span class="state pending"></span>Обновить главную<span class="sr-only"> — ожидает выполнения</span></li>
+          <li><span class="state pending"></span>Подготовить демо<span class="sr-only"> — ожидает выполнения</span></li>
+        </ol>
+        <div class="record">
+          <h3><span class="verified"><i data-icon="check"></i></span>Подтверждённое решение</h3>
+          <p>Backend согласовал формат API.</p>
+          <p class="source">Источник: <button type="button" id="source">Спецификация API <i data-icon="external"></i></button></p>
+        </div>
+      </aside>
+    </div>
+
+    <form class="ask" aria-label="Обращение к ИИ-тимлиду">
+      <label for="question" aria-label="Спросить ИИ-тимлида"><i data-icon="sparks"></i></label>
+      <input id="question" name="question" type="text" autocomplete="off" aria-label="Спросить ИИ-тимлида" placeholder="Спросить ИИ-тимлида...">
+      <button type="submit" aria-label="Отправить в деморежиме" title="Отправить в деморежиме"><i data-icon="arrow"></i></button>
+    </form>
+    <span class="sr-only" role="status" id="status"></span>
+  </main>
+</div>
+</body>
+</html>
