@@ -15,7 +15,6 @@ export function AssistantInput({ input, draft, onChange, onSend }: Props) {
     showSent(true);
     onSend();
   }}>
-    <label htmlFor="question" aria-label="Спросить ИИ-тимлида"><Icon name="sparks" /></label>
     <input ref={input} id="question" name="question" autoComplete="off" aria-label="Спросить ИИ-тимлида"
       placeholder="Спросить ИИ-тимлида..." value={draft} onChange={e => onChange(e.target.value)} />
     <Button type="submit" aria-label="Отправить в деморежиме" title="Отправить в деморежиме"><Icon name={sent ? 'check' : 'arrow'} /></Button>

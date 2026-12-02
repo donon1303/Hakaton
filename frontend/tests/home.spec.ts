@@ -1,11 +1,13 @@
 import { expect, test } from '@playwright/test';
 
-for (const [width, height] of [[1920,1080], [1440,900], [1280,800], [1024,768]]) {
+for (const [width, height] of [[1581,995], [1920,1080], [1440,900], [1280,800], [1024,768]]) {
   test(`главная помещается в ${width}×${height}`, async ({ page }, info) => {
     await page.setViewportSize({ width, height });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Пока тебя не было, Артём');
+    await expect(page.getByRole('button', { name: 'Поиск', exact: true })).toHaveCount(0);
+    await expect(page.locator('.sprint-tag, .intro time, .next-copy, .primary-action svg, .ask label')).toHaveCount(0);
     await page.evaluate(() => document.fonts.ready);
     const layout = await page.evaluate(() => {
       const box = (s: string) => document.querySelector(s)!.getBoundingClientRect();
@@ -18,8 +20,8 @@ for (const [width, height] of [[1920,1080], [1440,900], [1280,800], [1024,768]])
       const inside = (r: DOMRect) => r.x >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight;
       return {
         scroll: [document.documentElement.scrollWidth, document.documentElement.scrollHeight],
-        fits: [...document.querySelectorAll('.topbar button, .sprint-tag, .arc-item, .ask')].every(e => inside(e.getBoundingClientRect())),
-        gap: box('.primary-action').left - text(document.querySelector('.next-copy h2')!).right,
+        fits: [...document.querySelectorAll('.topbar button, .arc-item, .ask')].every(e => inside(e.getBoundingClientRect())),
+        gap: box('.secondary-action').left - box('.primary-action').right,
         contextFits: [...document.querySelectorAll('.milestones li, .record p, .record h3')].every(e => text(e).right <= aside.right - 4),
         fonts: [...document.fonts].every(f => f.status === 'loaded'),
         ports: box('.node-change').right < box('.mind').left && box('.mind').right < box('.node-result').left
