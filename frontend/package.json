@@ -1,0 +1,62 @@
+{
+  "name": "ai-teamlead",
+  "productName": "AI TeamLead",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Настольное рабочее пространство студенческой команды",
+  "author": "AI TeamLead",
+  "type": "module",
+  "main": "dist-electron/main.js",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev:web": "vite --host 127.0.0.1",
+    "dev": "tsc -p tsconfig.electron.json && node scripts/dev.mjs",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.electron.json --noEmit",
+    "build": "npm run typecheck && tsc -p tsconfig.electron.json && vite build",
+    "start": "electron .",
+    "test": "npm run build && playwright test",
+    "dist:win": "npm run build && electron-builder --win nsis --x64 --publish never",
+    "dist:mac": "npm run build && electron-builder --mac dmg --publish never"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-router-dom": "7.18.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@types/node": "^24.0.0",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "electron": "45.6.0",
+    "electron-builder": "26.18.0",
+    "typescript": "7.0.2",
+    "vite": "8.4.1"
+  },
+  "build": {
+    "appId": "ru.urfu.aiteamlead",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "dist-electron/**/*",
+      "package.json",
+      "!node_modules/**/*"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico"
+    },
+    "mac": {
+      "target": "dmg",
+      "icon": "build/icon.icns",
+      "category": "public.app-category.productivity"
+    },
+    "toolsets": {
+      "nsis": "1.2.1"
+    }
+  }
+}

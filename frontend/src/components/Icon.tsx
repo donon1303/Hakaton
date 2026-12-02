@@ -1,0 +1,19 @@
+const shapes = {
+  'down': <><path d="m5 9 7 7 7-7"/></>,
+  'search': <><circle cx="10.7" cy="10.6" r="7.4"/><path d="m16.3 16.4 5 5"/></>,
+  'bell': <><path d="M4 17.6c1.4-1.5 2-2.7 2-7a6 6 0 0 1 12 0c0 4.3.6 5.5 2 7l.2.8H3.8zM9.8 21a2.7 2.7 0 0 0 4.4 0M11 3.8a1 1 0 0 1 2 0"/></>,
+  'home': <><path d="M2.3 10.8 12 2.7l9.7 8.1M4.5 9.7v10.2a1 1 0 0 0 1 1h4.4v-7h4.2v7h4.4a1 1 0 0 0 1-1V9.7"/></>,
+  'square-check': <><rect x="2.7" y="2.7" width="18.6" height="18.6" rx="3.2"/><path d="m7 12.2 3.2 3.2 6.6-6.7"/></>,
+  'layers': <><path d="m2 7.2 10-5 10 5-10 5zM2 12l10 5 10-5M2 16.8l10 5 10-5"/></>,
+  'people': <><circle cx="9.2" cy="7.2" r="3.5"/><path d="M1.8 20v-1.4c0-3.5 3.1-5.3 7.4-5.3s7.4 1.8 7.4 5.3V20M16.3 4.7a3.2 3.2 0 0 1 0 6.2M18.6 13.7c2.3.9 3.4 2.4 3.4 4.7v1.1"/></>,
+  'sparks': <><path d="M12.8 4.8c.8 4.6 3 6.8 7.2 7.8-4.2.9-6.4 3.3-7.2 7.9-.9-4.6-3.1-7-7.4-7.9 4.3-1 6.5-3.2 7.4-7.8Z"/><path d="M4.3 1.8c.3 2.1 1.2 3 3.1 3.5-1.9.4-2.8 1.4-3.1 3.5-.4-2.1-1.3-3.1-3.2-3.5 1.9-.5 2.8-1.4 3.2-3.5Z" fill="currentColor" stroke="none"/><path d="M21.3 2.4v3m-1.5-1.5h3" strokeWidth="1.2"/></>,
+  'code': <><path d="m7.2 6.4-5 5.6 5 5.6M16.8 6.4l5 5.6-5 5.6M14.5 3.5l-5 17"/></>,
+  'check': <><path d="m3.5 12.2 5.7 5.6L20.8 6.2"/></>,
+  'arrow': <><path d="M3.2 12h16.9M14 5.8l6.4 6.2-6.4 6.2"/></>,
+  'external': <><path d="M5 19 18 6M8.5 6H18v9.5"/></>,
+};
+
+export type IconName = keyof typeof shapes;
+export function Icon({ name }: { name: IconName }) {
+  return <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">{shapes[name]}</svg>;
+}

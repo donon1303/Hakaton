@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 244 690" fill="none" preserveAspectRatio="none">
+  <defs>
+    <path id="shell" d="M-16-16C85 41 163 169 162 300C162 413 115 510 46 565C11 597-14 600-22 590Z"/>
+    <clipPath id="inside"><use href="#shell"/></clipPath>
+    <radialGradient id="body" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(-202 289) scale(365 354)">
+      <stop stop-color="#211721"/><stop offset=".61" stop-color="#291d28"/><stop offset=".82" stop-color="#30212b"/><stop offset=".94" stop-color="#382631"/><stop offset=".988" stop-color="#4b343e"/><stop offset="1" stop-color="#79535a"/>
+    </radialGradient>
+    <radialGradient id="light" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(68 42) rotate(47) scale(123 31)">
+      <stop stop-color="#ffe2d4"/><stop offset=".09" stop-color="#fad0bd"/><stop offset=".32" stop-color="#ba8380"/><stop offset=".6" stop-color="#a5676c" stop-opacity=".64"/><stop offset="1" stop-color="#a86b73" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="wash" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(69 56) rotate(47) scale(155 55)">
+      <stop stop-color="#c48780" stop-opacity=".65"/><stop offset=".6" stop-color="#ab7375" stop-opacity=".4"/><stop offset="1" stop-color="#8b5c65" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="flare" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(75 62) rotate(48) scale(30 5.8)">
+      <stop stop-color="#fffaf0"/><stop offset=".25" stop-color="#ffe8d8"/><stop offset="1" stop-color="#fbbdb2" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="under" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(54 559) rotate(-50) scale(151 32)">
+      <stop stop-color="#dc9a82" stop-opacity=".46"/><stop offset=".46" stop-color="#a36764" stop-opacity=".29"/><stop offset="1" stop-color="#84505a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="edge" x1="55" y1="17" x2="127" y2="559" gradientUnits="userSpaceOnUse"><stop stop-color="#ffc8b8" stop-opacity=".86"/><stop offset=".29" stop-color="#c58895" stop-opacity=".35"/><stop offset=".55" stop-color="#695059" stop-opacity=".46"/><stop offset=".83" stop-color="#bc8285" stop-opacity=".48"/><stop offset="1" stop-color="#d99a84" stop-opacity=".64"/></linearGradient>
+    <linearGradient id="inset" x1="8" y1="80" x2="18" y2="507" gradientUnits="userSpaceOnUse"><stop stop-color="#c99aa5" stop-opacity=".2"/><stop offset=".49" stop-color="#a58c99" stop-opacity=".12"/><stop offset="1" stop-color="#bd8896" stop-opacity=".17"/></linearGradient>
+    <filter id="bloom" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="7"/></filter>
+    <filter id="rough" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".65" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+  </defs>
+  <use href="#shell" stroke="url(#light)" stroke-width="6" opacity=".48" filter="url(#bloom)"/>
+  <g clip-path="url(#inside)">
+    <use href="#shell" fill="url(#body)"/>
+    <use href="#shell" fill="url(#wash)"/>
+    <use href="#shell" fill="url(#light)" opacity=".78"/>
+    <use href="#shell" fill="url(#flare)"/>
+    <path d="M-6-9C28 11 55 36 77 63S118 119 126 141" stroke="url(#light)" stroke-width="5" opacity=".61" filter="url(#bloom)"/>
+    <use href="#shell" fill="url(#under)"/>
+    <path d="M-6 73C56 137 85 225 84 311C83 383 57 454-3 509" stroke="url(#inset)"/>
+    <path d="M-11 69C53 130 86 216 87 300" stroke="#b8919f" stroke-opacity=".05"/>
+    <rect x="-5" y="-12" width="180" height="610" filter="url(#rough)" opacity=".085" style="mix-blend-mode:soft-light"/>
+  </g>
+  <use href="#shell" stroke="url(#edge)" stroke-width="1"/>
+  <use href="#shell" stroke="url(#flare)" stroke-width="3.2"/>
+  <use href="#shell" stroke="url(#flare)" stroke-width="10" opacity=".5" filter="url(#bloom)"/>
+</svg>

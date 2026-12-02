@@ -1,0 +1,57 @@
+@font-face {
+  font-family: Manrope;
+  src: url("/assets/manrope-latin-wght-normal.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: Manrope;
+  src: url("/assets/manrope-cyrillic-wght-normal.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+  unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;
+}
+@font-face {
+  font-family: "STIX Two Text";
+  src: url("/assets/stix-two-text-latin-wght-normal.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "STIX Two Text";
+  src: url("/assets/stix-two-text-cyrillic-wght-normal.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;
+}
+:root {
+  font-size: clamp(13px, min(1.25vw, 2.055svh), 22px);
+  font-family: var(--sans);
+  font-weight: 450;
+  color-scheme: dark;
+  color: #f7efef;
+  --plum: #30232d;
+  --surface: #3c2c37;
+  --raised: #4a3540;
+  --peach: #ffb3a1;
+  --lilac: #c697fa;
+  --paper: #f9f3ef;
+  --subtle: #dfd3d7;
+  --line: rgba(225,195,210,.15);
+  --focus: #f6c3be;
+  --serif: "STIX Two Text", Georgia, serif;
+  --header: 5.5rem;
+  --rail-width: 18.6vw;
+  --sans: Manrope, "Helvetica Neue", sans-serif;
+  --text-body: 1rem;
+  --text-title: 3.2rem;
+  --space-section: 2.84rem;
+  --space-actions: 1.15rem;
+  --radius-panel: 1.25rem;
+  --panel-border: 1px solid var(--line);
+  --button-height: 3.52rem;
+  --focus-ring: 2px solid var(--focus);
+  --feedback-duration: .18s;
+  --node-shadow: inset 0 1px .5rem #dcb1bc08, 0 .12rem .32rem #1e141e20;
+  --ease: cubic-bezier(.23,1,.32,1);
+}

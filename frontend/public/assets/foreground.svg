@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 254 176" fill="none" preserveAspectRatio="none">
+  <defs>
+    <radialGradient id="shell" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(-6 182) rotate(-51) scale(249 156)">
+      <stop stop-color="#c87f73"/><stop offset=".31" stop-color="#a86b63"/><stop offset=".66" stop-color="#765056"/><stop offset=".91" stop-color="#65444a"/><stop offset="1" stop-color="#49343e"/>
+    </radialGradient>
+    <radialGradient id="front" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(-18 179) rotate(-46) scale(155 103)">
+      <stop stop-color="#d88a77"/><stop offset=".32" stop-color="#c98070"/><stop offset=".72" stop-color="#9a605b"/><stop offset="1" stop-color="#835459"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0" y1="12" x2="211" y2="161" gradientUnits="userSpaceOnUse"><stop stop-color="#deb69a" stop-opacity=".58"/><stop offset=".55" stop-color="#b87d7b" stop-opacity=".35"/><stop offset="1" stop-color="#744b54" stop-opacity=".24"/></linearGradient>
+    <radialGradient id="rim-glow" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(11 138) rotate(24) scale(100 49)"><stop stop-color="#e9a398" stop-opacity=".23"/><stop offset="1" stop-color="#a86c62" stop-opacity="0"/></radialGradient>
+    <radialGradient id="back"><stop stop-color="#805158"/><stop offset="1" stop-color="#553940"/></radialGradient>
+    <radialGradient id="gleam" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(57 143) rotate(36) scale(145 27)">
+      <stop stop-color="#eda790" stop-opacity=".29"/><stop offset="1" stop-color="#be8a80" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <path d="M116 134Q186 146 248 183H92Z" fill="url(#back)"/>
+  <path d="M-20 18C71 47 133 76 198 177H-20Z" fill="url(#shell)" stroke="url(#rim)"/>
+  <path d="M-20 18C71 47 133 76 198 177H-20Z" fill="url(#gleam)"/>
+  <path d="M-16 104C36 120 72 141 123 182H-16Z" fill="url(#front)" stroke="url(#rim)"/>
+  <path d="M-16 104C36 120 72 141 123 182H-16Z" fill="url(#rim-glow)"/>
+</svg>
