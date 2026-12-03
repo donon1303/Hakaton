@@ -1,12 +1,14 @@
 import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import type { Task, WorkspaceData } from '../../data/model';
+import { documentsFor } from '../../data/taskService';
 import { Button } from '../../components/Button';
 import { Icon } from '../../components/Icon';
 import { useTemporaryValue } from '../../components/useTemporaryValue';
 import { DependencyGraph, type NodeKey } from './DependencyGraph';
 import { SprintContext } from './SprintContext';
 import { AssistantInput } from './AssistantInput';
+import { TaskDialog } from '../tasks/TaskDialogs';
 
 function ProjectBriefing({ data, recommendation }: { data: WorkspaceData; recommendation?: Task }) {
   return <div className="intro">
@@ -26,6 +28,8 @@ export function HomePage({ data, recommendation, onQuestion }: {
   const navigate = useNavigate();
   const input = useRef<HTMLInputElement>(null);
   const [draft, setDraft] = useState('');
+  const [sourceOpen, setSourceOpen] = useState(false);
+  const source = data.tasks.flatMap(documentsFor).find(item => item.id === data.decision.source.id);
   const [pulse, showPulse] = useTemporaryValue<NodeKey>(1100);
   const [status, announce] = useTemporaryValue<string>(1300);
   return <>
@@ -38,11 +42,17 @@ export function HomePage({ data, recommendation, onQuestion }: {
             onPrepare={() => navigate(`/tasks/${recommendation.id}?panel=agent`)} />
         </> : <p><Link className="task-back" to="/tasks">Перейти к моим задачам</Link></p>}
       </section>
-      <SprintContext sprint={data.sprint} decision={data.decision} onSource={() => showPulse('decision')} />
+      <SprintContext sprint={data.sprint} decision={data.decision} onSource={() => {
+        showPulse('decision');
+        if (source) setSourceOpen(true);
+      }} />
     </div>
     <AssistantInput input={input} draft={draft} onChange={setDraft} onSend={() => {
       if (!onQuestion(draft)) announce('Не удалось открыть диалог. Попробуй ещё раз.');
     }} />
     <span className="sr-only" role="status">{status}</span>
+    {sourceOpen && source && <TaskDialog title={source.title} onClose={() => setSourceOpen(false)}>
+      <p className="task-dialog-summary">{source.body}</p>
+    </TaskDialog>}
   </>;
 }

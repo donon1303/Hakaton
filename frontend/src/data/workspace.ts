@@ -10,7 +10,7 @@ const demo: WorkspaceData = {
   ] },
   tasks: demoTasks, recommendedTaskId: 'FE-12',
   change: { id: 'api-format', label: 'Изменение', summary: 'Формат API согласован' },
-  decision: { id: 'api-approved', label: 'Решение', summary: 'Утверждено командой',
+  decision: { id: 'api-approved', title: 'Согласование формата API', author: 'Backend', label: 'Решение', summary: 'Утверждено командой',
     description: 'Backend согласовал формат API.', source: { id: 'spec', title: 'Спецификация API' } },
   briefing: { date: '2026-11-30', dateLabel: 'Пн, 30 ноября', summary: 'Команда согласовала важное решение — формат API.' }
 };

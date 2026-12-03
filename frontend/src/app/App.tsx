@@ -10,6 +10,7 @@ import { useTaskProgress, type TaskProgressStore } from '../data/useTaskProgress
 import { canWork } from '../data/taskService';
 import '../pages/tasks/tasks.css';
 import { AssistantPage } from '../pages/assistant/AssistantPage';
+import { ProjectPage } from '../pages/project/ProjectPage';
 import { useChat } from '../data/useChat';
 
 export function App({ data }: { data: WorkspaceData }) {
@@ -24,6 +25,7 @@ export function App({ data }: { data: WorkspaceData }) {
       return Boolean(id);
     }} />,
     '/assistant': <AssistantPage data={data} chat={chat} />,
+    '/project': <ProjectPage data={data} dialogues={chat.dialogues} store={store} />,
     '/tasks': <TaskOverview sprint={data.sprint} tasks={data.tasks} recommendation={recommendation} store={store} />
   };
   return <Routes>

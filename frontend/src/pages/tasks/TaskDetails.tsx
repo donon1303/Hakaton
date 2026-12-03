@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import type { Decision, Task, TaskDocument, TaskProgress, WorkResult } from '../../data/model';
 import { canComplete, canWork, createAgentPrompt, documentsFor, statusLabels, uncheckedReview } from '../../data/taskService';
 import type { TaskProgressStore } from '../../data/useTaskProgress';
@@ -28,6 +28,7 @@ function Dependencies({ task, onSource }: { task: Task; onSource: (source: TaskD
 export function TaskDetails({ task, store, decision }: { task: Task; store: TaskProgressStore; decision?: Decision }) {
   const progress = store.get(task);
   const [query, setQuery] = useSearchParams();
+  const projectSearch = useLocation().state?.projectMaterialSearch;
   const [overlay, setOverlay] = useState<Overlay>();
   const mentorTrigger = useRef<HTMLElement | null>(null);
   const available = canWork(task, progress);
@@ -81,6 +82,9 @@ export function TaskDetails({ task, store, decision }: { task: Task; store: Task
   return <section className="tasks-view task-details" aria-labelledby="task-title">
     <div className="task-detail-nav">
       <Link className="task-back" to="/tasks"><Icon name="arrow" />Все задачи</Link>
+      {typeof projectSearch === 'string' && <Link className="task-back" to={{ pathname: '/project', search: projectSearch }}>
+        <Icon name="arrow" />К материалу проекта
+      </Link>}
       <Link className="task-back task-chat-link" to={`/assistant?task=${encodeURIComponent(task.id)}`}>
         <Icon name="sparks" />Обсудить с ИИ-тимлидом
       </Link>

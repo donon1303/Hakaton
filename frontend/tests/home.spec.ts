@@ -44,6 +44,9 @@ test('граф, источник и отправка с клавиатуры н�
   await expect(id('decision')).toHaveAttribute('data-lit', '');
   await page.getByRole('button', {name: 'Спецификация API'}).click();
   await expect(page.locator('#wire-decision')).toHaveAttribute('data-lit', '');
+  const source = page.getByRole('dialog', { name: 'Спецификация API' });
+  await expect(source).toContainText('Реальный контракт ещё не опубликован');
+  await page.keyboard.press('Escape');
   const input = page.getByRole('textbox');
   await page.getByRole('button', {name: 'Отправить в деморежиме'}).click();
   await expect(input).toBeFocused();

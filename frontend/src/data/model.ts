@@ -35,7 +35,7 @@ export interface TaskProgress {
 }
 export interface ProjectEvent { id: string; label: string; summary: string }
 export interface Source { id: string; title: string }
-export interface Decision extends ProjectEvent { description: string; source: Source }
+export interface Decision extends ProjectEvent { title?: string; author?: string; description: string; source: Source }
 export interface WorkspaceData {
   user: User; project: Project; sprint: Sprint; tasks: Task[]; recommendedTaskId: string; change: ProjectEvent; decision: Decision;
   briefing: { date: string; dateLabel: string; summary: string };
