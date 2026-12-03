@@ -1,0 +1,460 @@
+{
+  "me": {
+    "id": "frontend",
+    "name": "Артём",
+    "profileLabel": "Профиль Артёма",
+    "skillLevel": "beginner",
+    "identityMode": "demo"
+  },
+  "recapBeforeConfirmation": {
+    "user": {
+      "id": "frontend",
+      "name": "Артём",
+      "profileLabel": "Профиль Артёма",
+      "role": "frontend"
+    },
+    "project": {
+      "id": "project-1",
+      "name": "AI-native PDLC тренер",
+      "description": "Команда создаёт Electron-приложение с персональной сводкой проекта.",
+      "stage": "sprint",
+      "createdAt": "2026-12-03T14:25:35.984574+00:00"
+    },
+    "briefing": {
+      "status": "needsClarification",
+      "unreadEventCount": 0,
+      "summary": "Для задачи требуется согласование.",
+      "responsible": {
+        "id": "backend",
+        "name": "Backend"
+      }
+    },
+    "changes": [],
+    "throughEventId": 0,
+    "decision": null,
+    "nextTask": null,
+    "sprint": {
+      "id": "sprint-2",
+      "number": 2,
+      "title": "Разработка MVP",
+      "status": "active",
+      "startsAt": "2026-11-30T00:00:00+00:00",
+      "endsAt": "2026-12-05T18:00:00+00:00",
+      "milestones": [
+        {
+          "title": "Согласовать API",
+          "state": "current"
+        },
+        {
+          "title": "Реализовать интеграцию",
+          "state": "pending"
+        },
+        {
+          "title": "Обновить главную",
+          "state": "pending"
+        },
+        {
+          "title": "Подготовить демо",
+          "state": "pending"
+        }
+      ]
+    },
+    "graph": {
+      "nodes": [],
+      "edges": []
+    },
+    "notifications": []
+  },
+  "needsClarification": {
+    "status": "needsClarification",
+    "unreadEventCount": 0,
+    "summary": "Для задачи требуется согласование.",
+    "responsible": {
+      "id": "backend",
+      "name": "Backend"
+    }
+  },
+  "draftDecision": {
+    "id": "decision-17",
+    "title": "Формат API",
+    "description": "Используем camelCase и единый контракт сводки.",
+    "reason": "Frontend должен начать интеграцию",
+    "status": "draft",
+    "author": {
+      "id": "backend",
+      "name": "Backend"
+    },
+    "createdAt": "2026-12-03T14:25:36.004573+00:00",
+    "confirmedAt": null,
+    "document": {
+      "id": "doc-1",
+      "title": "Спецификация API",
+      "url": "/api/documents/doc-1"
+    },
+    "relatedTaskIds": [
+      "FE-12"
+    ]
+  },
+  "confirmation": {
+    "id": "decision-17",
+    "status": "confirmed",
+    "confirmedAt": "2026-12-03T14:25:46.389181+00:00",
+    "confirmationId": "068453c4-a4cf-47e2-9334-1ba6f48f283c",
+    "eventId": "event-1",
+    "unblockedTaskIds": [
+      "FE-12"
+    ]
+  },
+  "recapAfterConfirmation": {
+    "user": {
+      "id": "frontend",
+      "name": "Артём",
+      "profileLabel": "Профиль Артёма",
+      "role": "frontend"
+    },
+    "project": {
+      "id": "project-1",
+      "name": "AI-native PDLC тренер",
+      "description": "Команда создаёт Electron-приложение с персональной сводкой проекта.",
+      "stage": "sprint",
+      "createdAt": "2026-12-03T14:25:35.984574+00:00"
+    },
+    "briefing": {
+      "status": "ready",
+      "unreadEventCount": 1,
+      "summary": "Согласовано решение «Формат API»"
+    },
+    "changes": [
+      {
+        "id": "event-1",
+        "type": "decisionConfirmed",
+        "title": "Согласовано решение «Формат API»",
+        "decisionId": "decision-17",
+        "createdAt": "2026-12-03T14:25:46.389181+00:00"
+      }
+    ],
+    "throughEventId": 1,
+    "decision": {
+      "id": "decision-17",
+      "title": "Формат API",
+      "description": "Используем camelCase и единый контракт сводки.",
+      "reason": "Frontend должен начать интеграцию",
+      "status": "confirmed",
+      "author": {
+        "id": "backend",
+        "name": "Backend"
+      },
+      "createdAt": "2026-12-03T14:25:36.004573+00:00",
+      "confirmedAt": "2026-12-03T14:25:46.389181+00:00",
+      "document": {
+        "id": "doc-1",
+        "title": "Спецификация API",
+        "url": "/api/documents/doc-1"
+      },
+      "relatedTaskIds": [
+        "FE-12"
+      ]
+    },
+    "nextTask": {
+      "id": "FE-12",
+      "projectId": "project-1",
+      "sprintId": "sprint-2",
+      "title": "Подключить API проектов",
+      "description": "Заменить демонстрационные данные реальными ответами API",
+      "assignee": {
+        "id": "frontend",
+        "name": "Артём"
+      },
+      "status": "ready",
+      "statusLabel": "Разблокирована",
+      "priority": "high",
+      "deadline": "2026-12-05T12:00:00+00:00",
+      "dependsOn": [
+        "decision-17"
+      ],
+      "unblockedBy": "decision-17",
+      "availableBecause": "Подтверждено решение decision-17 «Формат API»",
+      "nextStep": "Подключить endpoint recap",
+      "acceptanceCriteria": [
+        "Главная получает данные с backend",
+        "Обрабатывается пустая сводка",
+        "Открывается документ спецификации"
+      ],
+      "result": null,
+      "createdAt": "2026-12-03T14:25:36.013577+00:00",
+      "updatedAt": "2026-12-03T14:25:46.404811+00:00"
+    },
+    "sprint": {
+      "id": "sprint-2",
+      "number": 2,
+      "title": "Разработка MVP",
+      "status": "active",
+      "startsAt": "2026-11-30T00:00:00+00:00",
+      "endsAt": "2026-12-05T18:00:00+00:00",
+      "milestones": [
+        {
+          "title": "Согласовать API",
+          "state": "done"
+        },
+        {
+          "title": "Реализовать интеграцию",
+          "state": "current"
+        },
+        {
+          "title": "Обновить главную",
+          "state": "pending"
+        },
+        {
+          "title": "Подготовить демо",
+          "state": "pending"
+        }
+      ]
+    },
+    "graph": {
+      "nodes": [
+        {
+          "id": "event-1",
+          "type": "change",
+          "label": "Изменение",
+          "summary": "Согласовано решение «Формат API»"
+        },
+        {
+          "id": "decision-17",
+          "type": "decision",
+          "label": "Решение",
+          "summary": "Формат API"
+        },
+        {
+          "id": "FE-12",
+          "type": "task",
+          "label": "Задача FE-12",
+          "summary": "Разблокирована"
+        }
+      ],
+      "edges": [
+        {
+          "from": "event-1",
+          "to": "decision-17"
+        },
+        {
+          "from": "decision-17",
+          "to": "FE-12"
+        }
+      ]
+    },
+    "notifications": []
+  },
+  "decision": {
+    "id": "decision-17",
+    "title": "Формат API",
+    "description": "Используем camelCase и единый контракт сводки.",
+    "reason": "Frontend должен начать интеграцию",
+    "status": "confirmed",
+    "author": {
+      "id": "backend",
+      "name": "Backend"
+    },
+    "createdAt": "2026-12-03T14:25:36.004573+00:00",
+    "confirmedAt": "2026-12-03T14:25:46.389181+00:00",
+    "document": {
+      "id": "doc-1",
+      "title": "Спецификация API",
+      "url": "/api/documents/doc-1"
+    },
+    "relatedTaskIds": [
+      "FE-12"
+    ]
+  },
+  "task": {
+    "id": "FE-12",
+    "projectId": "project-1",
+    "sprintId": "sprint-2",
+    "title": "Подключить API проектов",
+    "description": "Заменить демонстрационные данные реальными ответами API",
+    "assignee": {
+      "id": "frontend",
+      "name": "Артём"
+    },
+    "status": "ready",
+    "statusLabel": "Разблокирована",
+    "priority": "high",
+    "deadline": "2026-12-05T12:00:00+00:00",
+    "dependsOn": [
+      "decision-17"
+    ],
+    "unblockedBy": "decision-17",
+    "availableBecause": "Подтверждено решение decision-17 «Формат API»",
+    "nextStep": "Подключить endpoint recap",
+    "acceptanceCriteria": [
+      "Главная получает данные с backend",
+      "Обрабатывается пустая сводка",
+      "Открывается документ спецификации"
+    ],
+    "result": null,
+    "createdAt": "2026-12-03T14:25:36.013577+00:00",
+    "updatedAt": "2026-12-03T14:25:46.404811+00:00"
+  },
+  "sprint": {
+    "id": "sprint-2",
+    "number": 2,
+    "title": "Разработка MVP",
+    "status": "active",
+    "startsAt": "2026-11-30T00:00:00+00:00",
+    "endsAt": "2026-12-05T18:00:00+00:00",
+    "milestones": [
+      {
+        "title": "Согласовать API",
+        "state": "done"
+      },
+      {
+        "title": "Реализовать интеграцию",
+        "state": "current"
+      },
+      {
+        "title": "Обновить главную",
+        "state": "pending"
+      },
+      {
+        "title": "Подготовить демо",
+        "state": "pending"
+      }
+    ]
+  },
+  "document": {
+    "id": "doc-1",
+    "projectId": "project-1",
+    "title": "Спецификация API",
+    "content": "Главная получает сводку из GET /api/projects/{projectId}/recap. Поля JSON используют camelCase. При отсутствии событий briefing.status равен empty. Для открытия источника используйте decision.document.url.",
+    "contentType": "text/markdown",
+    "sourceUrl": "/api/documents/doc-1",
+    "createdAt": "2026-12-03T14:25:36.001574+00:00",
+    "updatedAt": "2026-12-03T14:25:36.001574+00:00"
+  },
+  "agentBrief": {
+    "taskId": "FE-12",
+    "goal": "Подключить API проектов",
+    "sources": [
+      {
+        "id": "doc-1",
+        "title": "Спецификация API",
+        "url": "/api/documents/doc-1"
+      }
+    ],
+    "constraints": [
+      "Сохранить визуальную структуру главной страницы",
+      "Сохранить текущую UI-модель",
+      "Обработать empty и needsClarification"
+    ],
+    "acceptanceCriteria": [
+      "Главная получает данные с backend",
+      "Обрабатывается пустая сводка",
+      "Открывается документ спецификации"
+    ],
+    "promptText": "Задача FE-12. Подключить API проектов\nЗаменить демонстрационные данные реальными ответами API\nПроект AI-native PDLC тренер. Команда создаёт Electron-приложение с персональной сводкой проекта.\nЭтап проекта: sprint. Уровень участника: beginner.\nСледующий шаг: Подключить endpoint recap\nСвязанные решения:\ndecision-17 [confirmed] Формат API. Используем camelCase и единый контракт сводки.\nИсточники:\nСпецификация API — /api/documents/doc-1\nОграничения:\nСохранить визуальную структуру главной страницы\nСохранить текущую UI-модель\nОбработать empty и needsClarification\nКритерии приёмки:\nГлавная получает данные с backend\nОбрабатывается пустая сводка\nОткрывается документ спецификации\nПриложите результат и опишите, как проверили каждый критерий."
+  },
+  "submission": {
+    "id": "124061c4-4d0c-4076-9a6d-f600500e4a36",
+    "taskId": "FE-12",
+    "submittedBy": "frontend",
+    "description": "Проверена загрузка данных сводки",
+    "commitUrl": null,
+    "pullRequestUrl": null,
+    "comment": null,
+    "status": "submitted",
+    "createdAt": "2026-12-03T14:25:46.586330Z"
+  },
+  "read": {
+    "throughEventId": 1
+  },
+  "emptyRecap": {
+    "user": {
+      "id": "frontend",
+      "name": "Артём",
+      "profileLabel": "Профиль Артёма",
+      "role": "frontend"
+    },
+    "project": {
+      "id": "project-1",
+      "name": "AI-native PDLC тренер",
+      "description": "Команда создаёт Electron-приложение с персональной сводкой проекта.",
+      "stage": "sprint",
+      "createdAt": "2026-12-03T14:25:35.984574+00:00"
+    },
+    "briefing": {
+      "status": "empty",
+      "unreadEventCount": 0,
+      "summary": null
+    },
+    "changes": [],
+    "throughEventId": 1,
+    "decision": null,
+    "nextTask": {
+      "id": "FE-12",
+      "projectId": "project-1",
+      "sprintId": "sprint-2",
+      "title": "Подключить API проектов",
+      "description": "Заменить демонстрационные данные реальными ответами API",
+      "assignee": {
+        "id": "frontend",
+        "name": "Артём"
+      },
+      "status": "ready",
+      "statusLabel": "Разблокирована",
+      "priority": "high",
+      "deadline": "2026-12-05T12:00:00+00:00",
+      "dependsOn": [
+        "decision-17"
+      ],
+      "unblockedBy": "decision-17",
+      "availableBecause": "Подтверждено решение decision-17 «Формат API»",
+      "nextStep": "Подключить endpoint recap",
+      "acceptanceCriteria": [
+        "Главная получает данные с backend",
+        "Обрабатывается пустая сводка",
+        "Открывается документ спецификации"
+      ],
+      "result": null,
+      "createdAt": "2026-12-03T14:25:36.013577+00:00",
+      "updatedAt": "2026-12-03T14:25:46.404811+00:00"
+    },
+    "sprint": {
+      "id": "sprint-2",
+      "number": 2,
+      "title": "Разработка MVP",
+      "status": "active",
+      "startsAt": "2026-11-30T00:00:00+00:00",
+      "endsAt": "2026-12-05T18:00:00+00:00",
+      "milestones": [
+        {
+          "title": "Согласовать API",
+          "state": "done"
+        },
+        {
+          "title": "Реализовать интеграцию",
+          "state": "current"
+        },
+        {
+          "title": "Обновить главную",
+          "state": "pending"
+        },
+        {
+          "title": "Подготовить демо",
+          "state": "pending"
+        }
+      ]
+    },
+    "graph": {
+      "nodes": [],
+      "edges": []
+    },
+    "notifications": []
+  },
+  "standardError": {
+    "error": {
+      "code": "PROJECT_ACCESS_DENIED",
+      "message": "Пользователь не является участником проекта",
+      "responsible": null,
+      "details": {}
+    }
+  }
+}
