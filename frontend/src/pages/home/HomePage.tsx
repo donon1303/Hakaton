@@ -20,7 +20,9 @@ function NextTask({ onOpen, onPrepare }: { onOpen: () => void; onPrepare: () => 
     <Button className="secondary-action" onClick={onPrepare}><Icon name="sparks" /><span>Подготовить<br />задание агенту</span></Button>
   </div>;
 }
-export function HomePage({ data, recommendation }: { data: WorkspaceData; recommendation?: Task }) {
+export function HomePage({ data, recommendation, onQuestion }: {
+  data: WorkspaceData; recommendation?: Task; onQuestion: (question: string) => boolean;
+}) {
   const navigate = useNavigate();
   const input = useRef<HTMLInputElement>(null);
   const [draft, setDraft] = useState('');
@@ -39,7 +41,7 @@ export function HomePage({ data, recommendation }: { data: WorkspaceData; recomm
       <SprintContext sprint={data.sprint} decision={data.decision} onSource={() => showPulse('decision')} />
     </div>
     <AssistantInput input={input} draft={draft} onChange={setDraft} onSend={() => {
-      showPulse('mind'); announce('Демонстрация отправки. Текст остаётся в поле.');
+      if (!onQuestion(draft)) announce('Не удалось открыть диалог. Попробуй ещё раз.');
     }} />
     <span className="sr-only" role="status">{status}</span>
   </>;

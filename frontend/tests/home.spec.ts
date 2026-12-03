@@ -49,8 +49,9 @@ test('граф, источник и отправка с клавиатуры н�
   await expect(input).toBeFocused();
   await input.fill('Мой вопрос команде');
   await input.press('Enter');
-  await expect(page.getByRole('status')).toContainText('Демонстрация отправки');
-  await expect(input).toHaveValue('Мой вопрос команде');
+  await expect(page).toHaveURL(/#\/assistant\?dialog=/);
+  await expect(page.getByRole('log')).toContainText('Мой вопрос команде');
+  await expect(page.getByRole('log')).toContainText('нет подтверждённого ответа');
 });
 
 test('сфера останавливается, освобождает кадры и оживает после возврата', async ({ page }) => {

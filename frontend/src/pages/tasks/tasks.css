@@ -346,3 +346,8 @@
 .review-evidence { color: var(--task-muted); }
 .review-evidence summary { cursor: pointer; padding: .3rem 0; }
 .review-evidence[open] .result-fields { margin-top: .65rem; }
+
+.task-detail-nav { display: flex; justify-content: space-between; gap: .4rem 1rem; flex-wrap: wrap; }
+.task-chat-link { color: var(--peach); font-size: clamp(13px, 1.03vw, 18px); }
+.task-chat-link:hover { color: var(--paper); }
+.task-chat-link .icon { rotate: none; }

@@ -57,3 +57,9 @@ export function readTaskProgress(key: string): ProgressByTask {
 export function saveTaskProgress(key: string, progress: ProgressByTask) {
   localStorage.setItem(key, JSON.stringify(progress));
 }
+
+export function documentsFor(task: Task) {
+  const documents = [task.document, ...task.dependencies.map(item => item.source)];
+  return documents.flatMap(document => document ? [document] : [])
+    .filter((item, index, all) => all.findIndex(other => other.id === item.id) === index);
+}

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Link, Navigate, Route, Routes, useParams } from 'react-router-dom';
+import { Link, Navigate, Route, Routes, useNavigate, useParams } from 'react-router-dom';
 import type { WorkspaceData } from '../data/model';
 import { HomePage } from '../pages/home/HomePage';
 import { AppLayout } from './AppLayout';
@@ -9,12 +9,21 @@ import { TaskDetails } from '../pages/tasks/TaskDetails';
 import { useTaskProgress, type TaskProgressStore } from '../data/useTaskProgress';
 import { canWork } from '../data/taskService';
 import '../pages/tasks/tasks.css';
+import { AssistantPage } from '../pages/assistant/AssistantPage';
+import { useChat } from '../data/useChat';
 
 export function App({ data }: { data: WorkspaceData }) {
   const store = useTaskProgress(data.user.id, data.project.id);
+  const chat = useChat(data, store);
+  const navigate = useNavigate();
   const recommendation = data.tasks.find(task => task.id === data.recommendedTaskId && canWork(task, store.get(task)));
   const pages: Record<string, ReactNode> = {
-    '/': <HomePage data={data} recommendation={recommendation} />,
+    '/': <HomePage data={data} recommendation={recommendation} onQuestion={question => {
+      const id = chat.send(undefined, question, {});
+      if (id) navigate('/assistant?dialog=' + encodeURIComponent(id));
+      return Boolean(id);
+    }} />,
+    '/assistant': <AssistantPage data={data} chat={chat} />,
     '/tasks': <TaskOverview sprint={data.sprint} tasks={data.tasks} recommendation={recommendation} store={store} />
   };
   return <Routes>
@@ -31,7 +40,8 @@ export function App({ data }: { data: WorkspaceData }) {
 function SelectedTask({ data, store }: { data: WorkspaceData; store: TaskProgressStore }) {
   const { taskId } = useParams();
   const task = data.tasks.find(item => item.id === taskId);
-  return task ? <TaskDetails key={task.id} task={task} store={store} /> : <section className="tasks-view">
+  return task ? <TaskDetails key={task.id} task={task} store={store}
+    decision={task.id === data.recommendedTaskId ? data.decision : undefined} /> : <section className="tasks-view">
     <h1>Задача не найдена</h1>
     <Link className="task-back" to="/tasks">Все задачи</Link>
   </section>;

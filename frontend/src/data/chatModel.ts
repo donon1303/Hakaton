@@ -1,0 +1,45 @@
+export type ChatIntent = 'recommendation' | 'changes' | 'requirements' | 'agent';
+export interface ChatContext {
+  taskId?: string;
+  document?: { taskId: string; documentId: string };
+}
+export type ChatReference =
+  | { type: 'task' | 'criteria' | 'agent' | 'decision'; taskId: string; label: string }
+  | { type: 'document'; taskId: string; documentId: string; label: string };
+
+export type ChatBlock =
+  | { kind: 'heading' | 'text' | 'strong' | 'code'; text: string }
+  | { kind: 'list'; items: string[] };
+
+export interface ChatProposal {
+  title: string;
+  reason: string;
+  current: string;
+  proposed: string;
+  status: 'pending' | 'accepted' | 'rejected';
+}
+
+export interface ChatAnswer {
+  blocks: ChatBlock[];
+  sources?: ChatReference[];
+  actions?: ChatReference[];
+  proposal?: ChatProposal;
+}
+
+export interface ChatMessage {
+  id: string;
+  text: string;
+  intent?: ChatIntent;
+  context: ChatContext;
+  reply:
+    | { state: 'pending' | 'error' }
+    | { state: 'ready'; answer: ChatAnswer };
+}
+
+export interface ChatDialogue {
+  id: string;
+  title: string;
+  updatedAt: string;
+  context: ChatContext;
+  messages: ChatMessage[];
+}
