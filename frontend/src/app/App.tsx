@@ -1,20 +1,38 @@
 import type { ReactNode } from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Link, Navigate, Route, Routes, useParams } from 'react-router-dom';
 import type { WorkspaceData } from '../data/model';
 import { HomePage } from '../pages/home/HomePage';
 import { AppLayout } from './AppLayout';
 import { sections } from './sections';
+import { TaskOverview } from '../pages/tasks/TaskOverview';
+import { TaskDetails } from '../pages/tasks/TaskDetails';
+import { useTaskProgress, type TaskProgressStore } from '../data/useTaskProgress';
+import { canWork } from '../data/taskService';
+import '../pages/tasks/tasks.css';
 
 export function App({ data }: { data: WorkspaceData }) {
+  const store = useTaskProgress(data.user.id, data.project.id);
+  const recommendation = data.tasks.find(task => task.id === data.recommendedTaskId && canWork(task, store.get(task)));
   const pages: Record<string, ReactNode> = {
-    '/': <HomePage data={data} />
+    '/': <HomePage data={data} recommendation={recommendation} />,
+    '/tasks': <TaskOverview sprint={data.sprint} tasks={data.tasks} recommendation={recommendation} store={store} />
   };
   return <Routes>
     <Route element={<AppLayout data={data} />}>
       {sections.map(section =>
         <Route key={section.path} path={section.path} element={pages[section.path] ?? <h1>{section.label}</h1>} />
       )}
+      <Route path="/tasks/:taskId" element={<SelectedTask data={data} store={store} />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Route>
   </Routes>;
+}
+
+function SelectedTask({ data, store }: { data: WorkspaceData; store: TaskProgressStore }) {
+  const { taskId } = useParams();
+  const task = data.tasks.find(item => item.id === taskId);
+  return task ? <TaskDetails key={task.id} task={task} store={store} /> : <section className="tasks-view">
+    <h1>Задача не найдена</h1>
+    <Link className="task-back" to="/tasks">Все задачи</Link>
+  </section>;
 }

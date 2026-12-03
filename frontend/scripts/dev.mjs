@@ -2,7 +2,7 @@ import { spawn } from 'node:child_process';
 import { createServer } from 'vite';
 import electron from 'electron';
 
-const server = await createServer({ server: { host: '127.0.0.1', port: 0 } });
+const server = await createServer({ server: { host: '127.0.0.1', port: 5173, strictPort: true } });
 await server.listen();
 const url = server.resolvedUrls.local[0];
 console.log('AI TeamLead · Vite', url);

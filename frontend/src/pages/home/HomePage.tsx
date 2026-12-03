@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
-import type { WorkspaceData } from '../../data/model';
+import { Link, useNavigate } from 'react-router-dom';
+import type { Task, WorkspaceData } from '../../data/model';
 import { Button } from '../../components/Button';
 import { Icon } from '../../components/Icon';
 import { useTemporaryValue } from '../../components/useTemporaryValue';
@@ -7,10 +8,10 @@ import { DependencyGraph, type NodeKey } from './DependencyGraph';
 import { SprintContext } from './SprintContext';
 import { AssistantInput } from './AssistantInput';
 
-function ProjectBriefing({ data }: { data: WorkspaceData }) {
+function ProjectBriefing({ data, recommendation }: { data: WorkspaceData; recommendation?: Task }) {
   return <div className="intro">
     <h1 id="return-title">Пока тебя не было, {data.user.name}</h1>
-    <p>{data.briefing.summary}<br />Твоя задача {data.task.id} теперь доступна.</p>
+    <p>{data.briefing.summary}<br />{recommendation ? <>Твоя задача {recommendation.id} теперь доступна.</> : 'Пока нет задачи, которую можно рекомендовать.'}</p>
   </div>;
 }
 function NextTask({ onOpen, onPrepare }: { onOpen: () => void; onPrepare: () => void }) {
@@ -19,7 +20,8 @@ function NextTask({ onOpen, onPrepare }: { onOpen: () => void; onPrepare: () => 
     <Button className="secondary-action" onClick={onPrepare}><Icon name="sparks" /><span>Подготовить<br />задание агенту</span></Button>
   </div>;
 }
-export function HomePage({ data }: { data: WorkspaceData }) {
+export function HomePage({ data, recommendation }: { data: WorkspaceData; recommendation?: Task }) {
+  const navigate = useNavigate();
   const input = useRef<HTMLInputElement>(null);
   const [draft, setDraft] = useState('');
   const [pulse, showPulse] = useTemporaryValue<NodeKey>(1100);
@@ -27,15 +29,12 @@ export function HomePage({ data }: { data: WorkspaceData }) {
   return <>
     <div className="overview">
       <section className="briefing" aria-labelledby="return-title">
-        <ProjectBriefing data={data} />
-        <DependencyGraph change={data.change} decision={data.decision} task={data.task} pulse={pulse} onPulse={showPulse} />
-        <NextTask onOpen={() => {
-          showPulse('result');
-          announce(`Задача ${data.task.id}. ${data.task.title}.`);
-        }} onPrepare={() => {
-          setDraft(current => current.trim() ? current : data.task.agentDraft);
-          input.current?.focus();
-        }} />
+        <ProjectBriefing data={data} recommendation={recommendation} />
+        {recommendation ? <>
+          <DependencyGraph change={data.change} decision={data.decision} task={{ id: recommendation.id, statusLabel: 'Разблокирована' }} pulse={pulse} onPulse={showPulse} />
+          <NextTask onOpen={() => navigate(`/tasks/${recommendation.id}`)}
+            onPrepare={() => navigate(`/tasks/${recommendation.id}?panel=agent`)} />
+        </> : <p><Link className="task-back" to="/tasks">Перейти к моим задачам</Link></p>}
       </section>
       <SprintContext sprint={data.sprint} decision={data.decision} onSource={() => showPulse('decision')} />
     </div>

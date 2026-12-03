@@ -31,7 +31,7 @@ function measure(graph: HTMLDivElement) {
 }
 
 interface Props {
-  change: ProjectEvent; decision: ProjectEvent; task: Task;
+  change: ProjectEvent; decision: ProjectEvent; task: Pick<Task, 'id'> & { statusLabel: string };
   pulse: NodeKey | null; onPulse: (key: NodeKey) => void;
 }
 export function DependencyGraph({ change, decision, task, pulse, onPulse }: Props) {

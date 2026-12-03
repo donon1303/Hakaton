@@ -5,8 +5,10 @@ import type { WorkspaceData } from '../data/model';
 
 export function AppLayout({ data }: { data: WorkspaceData }) {
   const isHome = Boolean(useMatch({ path: '/', end: true }));
-  return <div className={isHome ? 'screen home-screen' : 'screen'}>
-    <Header user={data.user} project={data.project} sprint={data.sprint} compact={isHome} />
+  const isTasks = Boolean(useMatch('/tasks/*'));
+  const sectionClass = isHome ? ' home-screen compact-screen' : isTasks ? ' tasks-screen compact-screen' : '';
+  return <div className={'screen' + sectionClass}>
+    <Header user={data.user} project={data.project} sprint={data.sprint} compact={isHome || isTasks} />
     <OrbitalNavigation />
     <img className="foreground" src="./assets/foreground.svg" alt="" />
     <main className="workspace"><Outlet /></main>

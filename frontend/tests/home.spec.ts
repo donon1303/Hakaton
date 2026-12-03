@@ -34,7 +34,7 @@ for (const [width, height] of [[1581,995], [1920,1080], [1440,900], [1280,800], 
   });
 }
 
-test('граф, источник, кнопки, черновик и отправка с клавиатуры', async ({ page }) => {
+test('граф, источник и отправка с клавиатуры на главной', async ({ page }) => {
   await page.goto('/');
   const id = (key: string) => page.locator(`[data-node="${key}"]`);
   await id('change').hover();
@@ -44,16 +44,10 @@ test('граф, источник, кнопки, черновик и отправ
   await expect(id('decision')).toHaveAttribute('data-lit', '');
   await page.getByRole('button', {name: 'Спецификация API'}).click();
   await expect(page.locator('#wire-decision')).toHaveAttribute('data-lit', '');
-  await page.getByRole('button', {name: 'Открыть задачу'}).click();
-  await expect(page.getByRole('status')).toContainText('FE-12');
   const input = page.getByRole('textbox');
   await page.getByRole('button', {name: 'Отправить в деморежиме'}).click();
   await expect(input).toBeFocused();
-  const prepare = page.getByRole('button', {name: 'Подготовить задание агенту'});
-  await prepare.click();
-  await expect(input).toHaveValue(/FE-12/);
   await input.fill('Мой вопрос команде');
-  await prepare.click();
   await input.press('Enter');
   await expect(page.getByRole('status')).toContainText('Демонстрация отправки');
   await expect(input).toHaveValue('Мой вопрос команде');

@@ -1,4 +1,5 @@
 import type { WorkspaceData } from './model';
+import { demoTasks } from './demoTasks';
 
 const demo: WorkspaceData = {
   user: { id: 'artem', name: 'Артём', profileLabel: 'Профиль Артёма' },
@@ -7,8 +8,7 @@ const demo: WorkspaceData = {
     { title: 'Согласовать API', state: 'done' }, { title: 'Реализовать интеграцию', state: 'current' },
     { title: 'Обновить главную', state: 'pending' }, { title: 'Подготовить демо', state: 'pending' }
   ] },
-  task: { id: 'FE-12', title: 'Подключить API проектов', statusLabel: 'Разблокирована',
-    agentDraft: 'Подготовь задание агенту по FE-12: подключить API проектов.' },
+  tasks: demoTasks, recommendedTaskId: 'FE-12',
   change: { id: 'api-format', label: 'Изменение', summary: 'Формат API согласован' },
   decision: { id: 'api-approved', label: 'Решение', summary: 'Утверждено командой',
     description: 'Backend согласовал формат API.', source: { id: 'spec', title: 'Спецификация API' } },

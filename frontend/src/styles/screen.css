@@ -87,10 +87,9 @@ button:active { transform: scale(.975); }
 .arc-item:is(:focus-visible,:hover)::after { opacity: 1; }
 .foreground { position: absolute; left: 0; bottom: -.07rem; width: calc(var(--rail-width) * 1.065); height: 11rem; pointer-events: none; z-index: 1; }
 .workspace {
-  margin-left: 21.28vw;
-  margin-right: 1.72vw;
+  margin-inline: 17.67vw 2vw;
   min-height: max(42.4rem, calc(100svh - var(--header)));
-  padding: 2.55rem 0 2.82rem;
+  padding-block: 2.55rem 2.82rem;
   display: flex; flex-direction: column; gap: var(--space-section);
 }
 .overview { flex: 1; display: grid; grid-template-columns: minmax(0,1fr) 29.9%; gap: 3.15%; }
@@ -185,7 +184,6 @@ h1 { font-size: var(--text-title); letter-spacing: -.028em; line-height: 1.02; m
 .ask button .icon { width: 1.55rem; height: 1.55rem; }
 @media (max-width: 1000px) {
   :root { --rail-width: 13vw; }
-  .workspace { margin-left: 15vw; margin-right: 2vw; }
 }
 @media (max-width: 760px) {
   :root { font-size: 15px; --header: 4.6rem; --rail-width: 0px; }
@@ -196,7 +194,7 @@ h1 { font-size: var(--text-title); letter-spacing: -.028em; line-height: 1.02; m
   .brand-divider,.arc,.foreground,.sprint-tag { display: none; }
   .project { min-height: 2.6rem; padding: 0 .8rem; }
   .personal-tools { gap: .25rem; }
-  .workspace { margin: 0; padding: 2rem 1.2rem; gap: 1.4rem; }
+  .workspace { margin-inline: 1.2rem; padding-block: 2rem; gap: 1.4rem; }
   .overview { display: flex; flex-direction: column; gap: 2rem; }
   .briefing { gap: 2rem; }
   .context { align-self: stretch; }
@@ -234,32 +232,32 @@ h1 { font-size: var(--text-title); letter-spacing: -.028em; line-height: 1.02; m
 }
 
 /* The compact frame belongs to the home route. */
-.home-screen {
+.compact-screen {
   --header: 5.2rem;
   background:
     radial-gradient(ellipse at -6% 99%, #6b454a 0%, #422e37 14%, transparent 33%),
     radial-gradient(ellipse at 83% 80%, #35232e 0%, transparent 41%),
     radial-gradient(ellipse at 48% 42%, #372630 0%, transparent 73%), #33232d;
 }
-.home-screen .topbar {
+.compact-screen .topbar {
   padding: 0 2.2rem 0 1.85rem;
   gap: clamp(1rem, 4.95vw, 4rem);
   background: #32222c;
 }
-.home-screen .identity { gap: 1rem; }
-.home-screen .identity img { width: 2.3rem; height: 2.65rem; }
-.home-screen .identity span { font-size: 1.52rem; }
-.home-screen .project { min-height: 2.95rem; gap: 1.05rem; font-weight: 500; box-shadow: none; }
-.home-screen .personal-tools { gap: 1.65rem; }
-.home-screen .avatar { width: 2.9rem; height: 2.9rem; margin-left: 0; }
-.home-screen .arc::after { display: none; }
-.home-screen .arc { --rail-width: 19.3vw; }
-.home-screen .arc-item.home { --x: 36.2%; --y: 21.1%; }
-.home-screen .arc-item.tasks { --x: 46.9%; --y: 31.9%; }
-.home-screen .arc-item.project-icon { --x: 49.2%; --y: 42.4%; }
-.home-screen .arc-item.team { --x: 46.5%; --y: 53.1%; }
-.home-screen .arc-item.assistant { --x: 38%; --y: 64%; }
-.home-screen .arc-item[aria-current]::before {
+.compact-screen .identity { gap: 1rem; }
+.compact-screen .identity img { width: 2.3rem; height: 2.65rem; }
+.compact-screen .identity span { font-size: 1.52rem; }
+.compact-screen .project { min-height: 2.95rem; gap: 1.05rem; font-weight: 500; box-shadow: none; }
+.compact-screen .personal-tools { gap: 1.65rem; }
+.compact-screen .avatar { width: 2.9rem; height: 2.9rem; margin-left: 0; }
+.compact-screen .arc::after { display: none; }
+.compact-screen .arc { --rail-width: 19.3vw; }
+.compact-screen .arc-item.home { --x: 36.2%; --y: 21.1%; }
+.compact-screen .arc-item.tasks { --x: 46.9%; --y: 31.9%; }
+.compact-screen .arc-item.project-icon { --x: 49.2%; --y: 42.4%; }
+.compact-screen .arc-item.team { --x: 46.5%; --y: 53.1%; }
+.compact-screen .arc-item.assistant { --x: 38%; --y: 64%; }
+.compact-screen .arc-item[aria-current]::before {
   inset: 50% auto auto 50%;
   width: 3.05rem;
   aspect-ratio: 1;
@@ -270,25 +268,23 @@ h1 { font-size: var(--text-title); letter-spacing: -.028em; line-height: 1.02; m
   box-shadow: 0 0 1.25rem #ee977a66, inset 0 0 .8rem #ffc0a333;
 }
 .home-screen .workspace {
-  margin-left: 17.67vw;
-  margin-right: 2vw;
   min-height: calc(100svh - var(--header));
   padding-block: 1.98rem 3.27rem;
   gap: 2.95rem;
 }
-.home-screen .foreground { width: 23.4vw; height: 11rem; }
+.compact-screen .foreground { width: 23.4vw; height: 11rem; }
 @media (max-width: 1100px) {
   .node { gap: .55rem; }
   .node-sign { width: 2.65rem; height: 2.65rem; }
   .context { padding-inline: 1.28rem; }
 }
 @media (max-width: 760px) {
-  .home-screen { --header: 4.6rem; }
-  .home-screen .topbar { padding-inline: 1.1rem; gap: .75rem; }
-  .home-screen .identity img { width: 2rem; }
-  .home-screen .identity span { font-size: 1.21rem; }
-  .home-screen .personal-tools { gap: .4rem; }
-  .home-screen .arc { width: 100%; }
-  .home-screen .workspace { margin: 0; padding: 1.6rem 1.2rem; gap: 1.4rem; }
+  .compact-screen { --header: 4.6rem; }
+  .compact-screen .topbar { padding-inline: 1.1rem; gap: .75rem; }
+  .compact-screen .identity img { width: 2rem; }
+  .compact-screen .identity span { font-size: 1.21rem; }
+  .compact-screen .personal-tools { gap: .4rem; }
+  .compact-screen .arc { width: 100%; }
+  .home-screen .workspace { padding-block: 1.6rem; gap: 1.4rem; }
   .next-step { padding-left: 0; }
 }
