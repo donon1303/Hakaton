@@ -3,7 +3,7 @@ import type { KeyboardEvent } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Icon } from '../../components/Icon';
 import type { IconName } from '../../components/Icon';
-import type { ChatDialogue } from '../../data/chatModel';
+import type { CouncilProposal } from '../../data/teamModel';
 import type { WorkspaceData } from '../../data/model';
 import { loadProjectPlan } from '../../data/projectPlan';
 import type { MaterialKind, MaterialStatus, ProjectMaterial, ProjectPlan, ProjectStage } from '../../data/projectPlan';
@@ -35,8 +35,8 @@ const statuses: Record<MaterialStatus, { label: string; tone: string }> = {
 
 type PlanState = { state: 'loading' | 'error' } | { state: 'ready'; data: ProjectPlan };
 
-export function ProjectPage({ data, dialogues, store }: {
-  data: WorkspaceData; dialogues: ChatDialogue[]; store: TaskProgressStore;
+export function ProjectPage({ data, proposals, store }: {
+  data: WorkspaceData; proposals: CouncilProposal[]; store: TaskProgressStore;
 }) {
   const [query, setQuery] = useSearchParams();
   const navigate = useNavigate();
@@ -49,7 +49,7 @@ export function ProjectPage({ data, dialogues, store }: {
   const plan = catalog.state === 'ready' ? catalog.data : undefined;
   const stage = plan?.stages.find(item => item.id === query.get('stage'))
     ?? plan?.stages.find(item => item.id === plan.currentStage);
-  const memory = plan ? projectMaterials(data, plan, dialogues, store.get) : [];
+  const memory = plan ? projectMaterials(data, plan, proposals, store.get) : [];
   const materials = stage ? stageMaterials(stage, data, memory) : [];
   const materialId = query.get('material');
   const selected = memory.find(item => item.id === materialId);

@@ -11,11 +11,16 @@ import { canWork } from '../data/taskService';
 import '../pages/tasks/tasks.css';
 import { AssistantPage } from '../pages/assistant/AssistantPage';
 import { ProjectPage } from '../pages/project/ProjectPage';
+import { TeamPage } from '../pages/team/TeamPage';
+import { useTeam } from '../data/useTeam';
+import { sharedChatProposals } from '../data/teamModel';
 import { useChat } from '../data/useChat';
 
 export function App({ data }: { data: WorkspaceData }) {
   const store = useTaskProgress(data.user.id, data.project.id);
-  const chat = useChat(data, store);
+  const team = useTeam(data);
+  const chat = useChat(data, store, team.settings);
+  const proposals = [...team.proposals, ...sharedChatProposals(chat.dialogues)];
   const navigate = useNavigate();
   const recommendation = data.tasks.find(task => task.id === data.recommendedTaskId && canWork(task, store.get(task)));
   const pages: Record<string, ReactNode> = {
@@ -25,7 +30,8 @@ export function App({ data }: { data: WorkspaceData }) {
       return Boolean(id);
     }} />,
     '/assistant': <AssistantPage data={data} chat={chat} />,
-    '/project': <ProjectPage data={data} dialogues={chat.dialogues} store={store} />,
+    '/project': <ProjectPage data={data} proposals={proposals} store={store} />,
+    '/team': <TeamPage data={data} team={team} tasks={store} proposals={proposals} />,
     '/tasks': <TaskOverview sprint={data.sprint} tasks={data.tasks} recommendation={recommendation} store={store} />
   };
   return <Routes>

@@ -1,0 +1,103 @@
+import { expect, test } from '@playwright/test';
+
+test('профили, задачи и сохранение независимых настроек ИИ', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Команда', exact: true }).click();
+  const members = page.getByRole('region', { name: 'Список участников' });
+  await expect(members).toContainText('7 участников · 1 ИИ-тимлид');
+  await expect(members.getByRole('button')).toHaveCount(8);
+  for (const person of ['Михаил', 'Даниил', 'Илья', 'Кирилл', 'София', 'Никита']) {
+    await members.getByRole('button', { name: new RegExp('^' + person) }).click();
+    await expect(page.getByRole('heading', { name: person, exact: true })).toBeVisible();
+  }
+  await members.getByRole('button', { name: /^Артём/ }).click();
+  const person = page.getByRole('region', { name: 'Профиль: Артём' });
+  await expect(person.getByRole('link')).toHaveCount(3);
+  await person.getByRole('link', { name: /FE-12/ }).click();
+  await expect(page.getByRole('heading', { name: 'Подключить API проектов' })).toBeVisible();
+  await page.goBack();
+
+  await members.getByRole('button', { name: /^ИИ-тимлид/ }).click();
+  const edit = page.getByRole('switch', { name: 'Самостоятельно изменять задачи' });
+  await expect(edit).toBeDisabled();
+  await page.getByText('Автономный', { exact: true }).click();
+  await expect(edit).not.toBeChecked();
+  await edit.check();
+  await page.getByText('Минимальная', { exact: true }).click();
+  await expect(page.getByText('К вниманию команды')).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole('radio', { name: 'Автономный' })).toBeChecked();
+  await expect(page.getByRole('radio', { name: 'Минимальная' })).toBeChecked();
+  await expect(edit).toBeChecked();
+  await page.getByText('Советник', { exact: true }).click();
+  await expect(edit).toBeDisabled();
+  await expect(edit).not.toBeChecked();
+  await expect(page.getByRole('switch', { name: 'Предлагать изменения задач' })).toBeDisabled();
+  await page.getByRole('link', { name: 'ИИ-тимлид', exact: true }).click();
+  const input = page.getByRole('textbox', { name: 'Сообщение', exact: true });
+  await input.fill('Повысь приоритет FE-12');
+  await input.press('Enter');
+  await expect(page.getByRole('log')).toContainText('даёт рекомендацию без создания предложения');
+  await expect(page.getByRole('region', { name: 'Предложение ИИ' })).toHaveCount(0);
+  await page.goto('/#/team?member=assistant');
+  await page.getByText('Управляемый', { exact: true }).click();
+  await page.getByRole('switch', { name: 'Предлагать изменения задач' }).uncheck();
+  await page.goto('/#/assistant?task=FE-12');
+  await input.fill('Повысь приоритет FE-12');
+  await input.press('Enter');
+  await expect(page.getByRole('log')).toContainText('даёт рекомендацию без создания предложения');
+  await expect(page.getByRole('region', { name: 'Предложение ИИ' })).toHaveCount(0);
+});
+
+test('совет создаёт предложение и сохраняет личную позицию отдельно от решения', async ({ page }) => {
+  await page.goto('/#/team?tab=council');
+  await page.getByRole('button', { name: /Согласование формата API/ }).click();
+  await expect(page.getByRole('region', { name: 'Подробности совета' })).toContainText('Утверждено командой');
+  await page.getByRole('button', { name: '+ Новое предложение' }).click();
+  await page.getByLabel('Название предложения').fill('Проверить интеграцию');
+  await page.getByLabel('Предлагаемое изменение').fill('Добавить повторную проверку сценария');
+  await page.getByLabel('Обоснование').fill('Проверить сценарий перед Demo');
+  await page.getByText('Связанные задачи и материалы', { exact: true }).click();
+  await page.getByRole('checkbox', { name: /FE-12/ }).check();
+  await page.getByRole('checkbox', { name: 'Спецификация API', exact: true }).check();
+  await page.getByRole('button', { name: 'Создать предложение' }).click();
+  const detail = page.getByRole('region', { name: 'Подробности совета' });
+  await expect(detail).toContainText('Артём · На обсуждении');
+  await expect(detail.getByRole('link', { name: 'Спецификация API' })).toBeVisible();
+  await detail.getByRole('button', { name: 'Поддержать' }).click();
+  await expect(detail).toContainText('Поддерживает');
+  await detail.getByRole('button', { name: 'Предложить изменения' }).click();
+  await detail.getByLabel('Аргумент или альтернативный вариант').fill('Включить проверку ошибок');
+  await detail.getByRole('button', { name: 'Сохранить позицию' }).click();
+  await page.reload();
+  await expect(detail).toContainText('Включить проверку ошибок');
+  await expect(detail).toContainText('На обсуждении');
+  await detail.getByRole('link', { name: 'Открыть в коллективной памяти' }).click();
+  await expect(page.getByRole('region', { name: 'Проверить интеграцию' })).toContainText('Предложение');
+});
+
+test('предложение из чата публикуется явно и подтверждается существующим действием', async ({ page }) => {
+  await page.goto('/#/assistant?task=FE-12');
+  const input = page.getByRole('textbox', { name: 'Сообщение', exact: true });
+  await input.fill('Моя личная заметка: повысить приоритет FE-12');
+  await input.press('Enter');
+  const offer = page.getByRole('region', { name: 'Предложение ИИ' });
+  await expect(offer).toBeVisible();
+  const conversation = page.url();
+  await page.goto('/#/team?tab=council');
+  const row = page.getByRole('button', { name: /^Приоритет задачи FE-12/ });
+  await expect(row).toHaveCount(0);
+  await page.goto(conversation);
+  await offer.getByRole('button', { name: 'Вынести на совет' }).click();
+  await offer.getByRole('link', { name: 'Открыть совет команды' }).click();
+  await row.click();
+  await expect(page.getByText('Моя личная заметка', { exact: false })).toHaveCount(0);
+  await page.getByRole('link', { name: 'Открыть согласование в ИИ-тимлиде' }).click();
+  await offer.getByRole('button', { name: 'Подтвердить', exact: true }).click();
+  await offer.getByRole('link', { name: 'Открыть совет команды' }).click();
+  await expect(row).toContainText('Подтверждено в демо');
+  await row.click();
+  await expect(page.getByRole('button', { name: 'Поддержать' })).toHaveCount(0);
+  await page.getByRole('link', { name: 'Открыть в коллективной памяти' }).click();
+  await expect(page.getByRole('region', { name: 'Приоритет задачи FE-12' })).toContainText('Подтверждено в демо');
+});

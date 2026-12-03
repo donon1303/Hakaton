@@ -81,6 +81,7 @@ test('память показывает структурированное пр�
   await composer.press('Enter');
   const proposal = page.getByRole('region', { name: 'Предложение ИИ' });
   await expect(proposal).toBeVisible();
+  await proposal.getByRole('button', { name: 'Вынести на совет' }).click();
   const dialogue = page.url();
   const project = page.getByRole('link', { name: 'Проект', exact: true });
   await project.click();

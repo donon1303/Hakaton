@@ -3,6 +3,7 @@ import type { ChatAnswer, ChatBlock, ChatMessage, ChatProposal, ChatReference } 
 import { Icon } from '../../components/Icon';
 
 function routeFor(item: ChatReference) {
+  if (item.type === 'project-material') return '/project?tab=memory&material=' + encodeURIComponent(item.materialId);
   const task = '/tasks/' + encodeURIComponent(item.taskId);
   switch (item.type) {
     case 'task': return task;
@@ -23,8 +24,8 @@ function AnswerBlock({ block }: { block: ChatBlock }) {
   }
 }
 
-function Proposal({ proposal, onResolve }: {
-  proposal: ChatProposal; onResolve: (status: 'accepted' | 'rejected') => void;
+function Proposal({ proposal, onResolve, onShare }: {
+  proposal: ChatProposal; onResolve: (status: 'accepted' | 'rejected') => void; onShare: () => void;
 }) {
   const status = { pending: 'Ожидает решения', accepted: 'Подтверждено в демо', rejected: 'Отклонено' };
   return <section className="chat-proposal" aria-label="Предложение ИИ">
@@ -37,11 +38,13 @@ function Proposal({ proposal, onResolve }: {
       <button className="task-button task-primary" type="button" onClick={() => onResolve('accepted')}>Подтвердить</button>
       <button className="task-button task-secondary" type="button" onClick={() => onResolve('rejected')}>Отклонить</button>
     </div>}
+    {!proposal.shared && <div className="chat-actions"><button className="task-button task-secondary" type="button" onClick={onShare}>Вынести на совет</button></div>}
+    {proposal.shared && <p><Link className="task-source" to="/team?tab=council">Открыть совет команды</Link></p>}
   </section>;
 }
 
-function Answer({ answer, onResolve }: {
-  answer: ChatAnswer; onResolve: (status: 'accepted' | 'rejected') => void;
+function Answer({ answer, onResolve, onShare }: {
+  answer: ChatAnswer; onResolve: (status: 'accepted' | 'rejected') => void; onShare: () => void;
 }) {
   return <>
     {answer.blocks.map((block, index) => <AnswerBlock key={index} block={block} />)}
@@ -54,12 +57,12 @@ function Answer({ answer, onResolve }: {
     {answer.actions?.length ? <div className="chat-actions">
       {answer.actions.map(item => <Link key={routeFor(item)} className="task-button task-secondary" to={routeFor(item)}>{item.label}</Link>)}
     </div> : null}
-    {answer.proposal && <Proposal proposal={answer.proposal} onResolve={onResolve} />}
+    {answer.proposal && <Proposal proposal={answer.proposal} onResolve={onResolve} onShare={onShare} />}
   </>;
 }
 
-export function ChatTurn({ message, onRetry, onResolve, busy }: {
-  message: ChatMessage; onRetry: () => void; onResolve: (status: 'accepted' | 'rejected') => void; busy: boolean;
+export function ChatTurn({ message, onRetry, onResolve, onShare, busy }: {
+  message: ChatMessage; onRetry: () => void; onResolve: (status: 'accepted' | 'rejected') => void; onShare: () => void; busy: boolean;
 }) {
   return <article className="chat-turn">
     <p className="chat-user"><span className="sr-only">Ты: </span>{message.text}</p>
@@ -71,7 +74,7 @@ export function ChatTurn({ message, onRetry, onResolve, busy }: {
           <p role="alert">Ответ не удалось получить.</p>
           <button className="task-button task-secondary" type="button" disabled={busy} onClick={onRetry}>Повторить запрос</button>
         </>}
-        {message.reply.state === 'ready' && <Answer answer={message.reply.answer} onResolve={onResolve} />}
+        {message.reply.state === 'ready' && <Answer answer={message.reply.answer} onResolve={onResolve} onShare={onShare} />}
       </div>
     </div>
   </article>;

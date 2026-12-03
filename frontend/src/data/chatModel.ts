@@ -4,6 +4,7 @@ export interface ChatContext {
   document?: { taskId: string; documentId: string };
 }
 export type ChatReference =
+  | { type: 'project-material'; materialId: string; label: string }
   | { type: 'task' | 'criteria' | 'agent' | 'decision'; taskId: string; label: string }
   | { type: 'document'; taskId: string; documentId: string; label: string };
 
@@ -17,6 +18,7 @@ export interface ChatProposal {
   current: string;
   proposed: string;
   status: 'pending' | 'accepted' | 'rejected';
+  shared?: boolean;
 }
 
 export interface ChatAnswer {

@@ -3,6 +3,7 @@ import type { ChatContext, ChatDialogue, ChatIntent, ChatMessage, ChatProposal }
 import type { WorkspaceData } from './model';
 import type { TaskProgressStore } from './useTaskProgress';
 import { answerFromWorkspace } from './chatService';
+import { sharedChatProposals, type TeamSettings } from './teamModel';
 
 export function chatStorageKey(userId: string, projectId: string) {
   return `ai-teamlead.chat.v1:${encodeURIComponent(projectId)}:${encodeURIComponent(userId)}`;
@@ -18,7 +19,7 @@ function readDialogues(key: string): ChatDialogue[] {
   });
 }
 
-export function useChat(data: WorkspaceData, tasks: TaskProgressStore) {
+export function useChat(data: WorkspaceData, tasks: TaskProgressStore, settings: TeamSettings) {
   const key = chatStorageKey(data.user.id, data.project.id);
   const [initial] = useState(() => {
     try { return { dialogues: readDialogues(key), error: '' }; }
@@ -49,7 +50,7 @@ export function useChat(data: WorkspaceData, tasks: TaskProgressStore) {
 
   async function reply(dialogueId: string, message: ChatMessage) {
     try {
-      const answer = await answerFromWorkspace(message, data, tasks.get);
+      const answer = await answerFromWorkspace(message, data, tasks.get, settings, sharedChatProposals(current.current));
       updateMessage(dialogueId, message.id, previous => ({ ...previous, reply: { state: 'ready', answer } }));
     } catch {
       updateMessage(dialogueId, message.id, previous => ({ ...previous, reply: { state: 'error' } }));
@@ -95,6 +96,14 @@ export function useChat(data: WorkspaceData, tasks: TaskProgressStore) {
     });
   }
 
-  return { dialogues, error, send, retry, resolveProposal };
+  function shareProposal(dialogueId: string, messageId: string) {
+    return updateMessage(dialogueId, messageId, message => {
+      if (message.reply.state !== 'ready' || !message.reply.answer.proposal) return message;
+      const answer = message.reply.answer;
+      return { ...message, reply: { state: 'ready', answer: { ...answer, proposal: { ...message.reply.answer.proposal, shared: true } } } };
+    });
+  }
+
+  return { dialogues, error, send, retry, resolveProposal, shareProposal };
 }
 export type ChatStore = ReturnType<typeof useChat>;

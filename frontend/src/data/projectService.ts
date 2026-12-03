@@ -1,10 +1,10 @@
-import type { ChatDialogue } from './chatModel';
+import type { CouncilProposal } from './teamModel';
 import type { Task, TaskProgress, WorkspaceData } from './model';
 import type { MaterialStatus, ProjectMaterial, ProjectPlan, ProjectStage } from './projectPlan';
 import { documentsFor, statusLabels } from './taskService';
 
 export function projectMaterials(
-  data: WorkspaceData, plan: ProjectPlan, dialogues: ChatDialogue[], progressFor: (task: Task) => TaskProgress
+  data: WorkspaceData, plan: ProjectPlan, proposals: CouncilProposal[], progressFor: (task: Task) => TaskProgress
 ): ProjectMaterial[] {
   const documents = new Map<string, ProjectMaterial>();
   for (const task of data.tasks) {
@@ -31,29 +31,24 @@ export function projectMaterials(
     stage: 'development', sourceId: source?.id, taskIds: source?.taskIds
   };
 
-  // Only structured demo proposals reach this local view. Chat titles and messages stay private.
-  const proposalStatus: Record<'pending' | 'accepted' | 'rejected', MaterialStatus> = {
+  const proposalStatus: Record<CouncilProposal['status'], MaterialStatus> = {
     pending: 'proposal', accepted: 'demo-accepted', rejected: 'rejected'
   };
-  const proposals = dialogues.flatMap(dialogue => dialogue.messages.flatMap((message): ProjectMaterial[] => {
-    const proposal = message.reply.state === 'ready' ? message.reply.answer.proposal : undefined;
-    if (!proposal) return [];
-    return [{
-      id: 'proposal-' + message.id, kind: 'decision', stage: 'development',
-      title: proposal.title, description: proposal.reason,
-      body: `Текущее значение — ${proposal.current}.\nПредлагаемое значение — ${proposal.proposed}.`,
-      author: 'ИИ-тимлид', status: proposalStatus[proposal.status],
-      taskIds: message.context.taskId ? [message.context.taskId] : []
-    }];
+  const proposalMaterials = proposals.map((proposal): ProjectMaterial => ({
+    id: proposal.id, kind: 'decision', stage: 'development',
+    title: proposal.title, description: proposal.reason,
+    body: [proposal.current && `Текущее значение — ${proposal.current}.`, `Предлагаемое изменение — ${proposal.proposed}`].filter(Boolean).join('\n'),
+    author: proposal.author, status: proposalStatus[proposal.status], taskIds: proposal.taskIds,
+    sourceId: proposal.materialIds[0]
   }));
 
   const featured = plan.materials.filter(item => item.status === 'confirmed' || item.status === 'review');
-  return [...documents.values(), decision, ...featured, ...proposals,
+  return [...documents.values(), decision, ...featured, ...proposalMaterials,
     ...plan.materials.filter(item => !featured.includes(item)), ...sprintMaterials(data, progressFor)];
 }
 
 export function stageMaterials(stage: ProjectStage, data: WorkspaceData, materials: ProjectMaterial[]) {
-  const related = materials.filter(item => item.stage === stage.id && !item.id.startsWith('proposal-'));
+  const related = materials.filter(item => item.stage === stage.id && !item.id.startsWith('proposal-') && !item.id.startsWith('council-'));
   if (stage.id !== 'development') return related;
   const primary = new Set(['backlog', 'sprint-' + data.sprint.id]);
   return [...related.filter(item => primary.has(item.id)), ...related.filter(item => !primary.has(item.id))];

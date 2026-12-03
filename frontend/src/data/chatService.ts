@@ -1,3 +1,4 @@
+import type { CouncilProposal, TeamSettings } from './teamModel';
 import type { Task, TaskProgress, WorkspaceData } from './model';
 import type { ChatAnswer, ChatContext, ChatIntent, ChatReference } from './chatModel';
 import { canWork, createAgentPrompt, documentsFor, mentorModes, statusLabels } from './taskService';
@@ -18,7 +19,8 @@ const heading = (value: string) => ({ kind: 'heading' as const, text: value });
 interface Request { text: string; context: ChatContext; intent?: ChatIntent }
 
 // Uses workspace facts and current task progress. The interface also supports an asynchronous backend.
-export async function answerFromWorkspace(request: Request, data: WorkspaceData, progressFor: (task: Task) => TaskProgress): Promise<ChatAnswer> {
+export async function answerFromWorkspace(request: Request, data: WorkspaceData, progressFor: (task: Task) => TaskProgress,
+  settings: TeamSettings, shared: CouncilProposal[]): Promise<ChatAnswer> {
   const query = request.text.toLowerCase();
   const { context, intent } = request;
   const idInQuestion = request.text.match(/\bFE-\d+\b/i)?.[0].toUpperCase();
@@ -42,6 +44,7 @@ export async function answerFromWorkspace(request: Request, data: WorkspaceData,
     return { blocks: [text(`В личных задачах проекта «${data.project.name}» нет ${idInQuestion}.`)] };
   }
   if (intent === 'recommendation' || /что мне (сейчас )?делать|с чего начать|следующ.{0,10} задач|что (сейчас |мне )?(взять|выполнять)/.test(query)) {
+    if (!settings.permissions.analyze) return { blocks: [text('Анализ проекта отключён в настройках ИИ-тимлида. Статусы задач доступны в разделе «Мои задачи».')] };
     const ready = [decisionTask, ...data.tasks].find(item => item && canWork(item, progressFor(item)));
     if (!ready) return { blocks: [text('Среди твоих задач сейчас нет доступных или уже начатых задач. Проверь статусы в разделе «Мои задачи».')] };
     const progress = progressFor(ready);
@@ -57,10 +60,13 @@ export async function answerFromWorkspace(request: Request, data: WorkspaceData,
     };
   }
   if (intent === 'changes' || /что изменилось|решени.{0,10} команд/.test(query)) {
+    const accepted = shared.filter(item => item.status === 'accepted');
     return {
       blocks: [heading(data.change.summary), text(data.decision.description),
-        ...(decisionTask ? [text(`Связанная задача ${decisionTask.id} · ${statusLabels[progressFor(decisionTask).status]}.`)] : [])],
-      sources: decisionTask ? taskSources(decisionTask) : decisionSource
+        ...(decisionTask ? [text(`Связанная задача ${decisionTask.id} · ${statusLabels[progressFor(decisionTask).status]}.`)] : []),
+        ...accepted.map(item => text(`Подтверждено в демо — ${item.title}: ${item.proposed}`))],
+      sources: [...(decisionTask ? taskSources(decisionTask) : decisionSource),
+        ...accepted.map(item => ({ type: 'project-material' as const, materialId: item.id, label: item.title }))]
     };
   }
   if (intent === 'agent' || /задани.{0,20} агент|поручени.{0,18} агент|промпт/.test(query)) {
@@ -72,7 +78,10 @@ export async function answerFromWorkspace(request: Request, data: WorkspaceData,
   }
   if (/приоритет/.test(query)) {
     if (!task || !canWork(task, progressFor(task))) return { blocks: [text('Для примера изменения приоритета укажи доступную задачу или задачу в работе.')] };
-    return { blocks: [text('Можно рассмотреть повышение приоритета этой задачи. Это демонстрационное предложение. Подтверждение сохраняет только твоё решение в личном диалоге.')],
+    if (settings.autonomy === 'advisor' || !settings.permissions.propose || !settings.permissions.analyze) {
+      return { blocks: [text('Сопоставь приоритет с целью спринта и зависимостями задачи. В текущих настройках ИИ даёт рекомендацию без создания предложения.')], sources: [taskLink(task)] };
+    }
+    return { blocks: [text('Можно рассмотреть повышение приоритета этой задачи. Это демонстрационное предложение. Локальное подтверждение меняет статус предложения в демо. Чтобы обсудить его с командой, вынеси предложение на совет.')],
       sources: [taskLink(task)], proposal: {
         title: `Приоритет задачи ${task.id}`,
         reason: 'Если от задачи зависит ближайшая работа, высокий приоритет поможет выделить её при планировании.',
