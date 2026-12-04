@@ -1,9 +1,10 @@
 import { useRef, useState } from 'react';
+import { taskProgressKey } from './workspaceStorage';
 import type { Task, TaskProgress } from './model';
 import { initialProgress, readTaskProgress, saveTaskProgress } from './taskService';
 
 export function useTaskProgress(userId: string, projectId: string) {
-  const key = `ai-teamlead.tasks.v1:${projectId}:${userId}`;
+  const key = taskProgressKey(userId, projectId);
   const [loaded] = useState(() => {
     try { return { progress: readTaskProgress(key), error: '' }; }
     catch { return { progress: {}, error: 'Не удалось прочитать сохранённое состояние задач.' }; }

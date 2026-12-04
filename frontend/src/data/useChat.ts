@@ -5,9 +5,7 @@ import type { TaskProgressStore } from './useTaskProgress';
 import { answerFromWorkspace } from './chatService';
 import { sharedChatProposals, type TeamSettings } from './teamModel';
 
-export function chatStorageKey(userId: string, projectId: string) {
-  return `ai-teamlead.chat.v1:${encodeURIComponent(projectId)}:${encodeURIComponent(userId)}`;
-}
+import { chatStorageKey } from './workspaceStorage';
 
 function readDialogues(key: string): ChatDialogue[] {
   const data: unknown = JSON.parse(localStorage.getItem(key) ?? '[]');

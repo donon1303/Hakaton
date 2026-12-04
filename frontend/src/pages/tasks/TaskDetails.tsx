@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import type { Decision, Task, TaskDocument, TaskProgress, WorkResult } from '../../data/model';
-import { canComplete, canWork, createAgentPrompt, documentsFor, statusLabels, uncheckedReview } from '../../data/taskService';
+import { canComplete, canWork, createAgentPrompt, documentsFor, saveWorkResult, statusLabels } from '../../data/taskService';
 import type { TaskProgressStore } from '../../data/useTaskProgress';
 import { Icon } from '../../components/Icon';
 import { TaskMentor } from './TaskMentor';
@@ -66,11 +66,7 @@ export function TaskDetails({ task, store, decision }: { task: Task; store: Task
   }
   function saveResult(result: WorkResult, send: boolean) {
     if (!available || (send && progress.status !== 'in-progress')) return false;
-    return update(current => ({
-      ...current, result, status: send ? 'in-review' : current.status,
-      // A modified submission needs fresh confirmation.
-      reviews: current.result && JSON.stringify(current.result) !== JSON.stringify(result) ? {} : current.reviews
-    }));
+    return update(current => saveWorkResult(current, result, send));
   }
   function returnToWork() {
     if (reviewing && update(current => ({ ...current, status: 'in-progress' }))) setOverlay(undefined);
@@ -108,12 +104,10 @@ export function TaskDetails({ task, store, decision }: { task: Task; store: Task
         <section aria-labelledby="task-criteria-title">
           <h2 id="task-criteria-title" tabIndex={focusCriteria ? -1 : undefined}>Критерии приёмки</h2>
           <ul className="task-criteria">{task.criteria.map(criterion => <li key={criterion.id}>
-            <label><input type="checkbox" checked={progress.reviews[criterion.id]?.status === 'passed'} disabled={!available}
+            <label><input type="checkbox" checked={Boolean(progress.selfChecks?.[criterion.id])} disabled={!available}
               onChange={event => {
                 const checked = event.target.checked;
-                update(current => ({ ...current, reviews: { ...current.reviews, [criterion.id]: {
-                  ...(current.reviews[criterion.id] ?? uncheckedReview), status: checked ? 'passed' : 'unchecked'
-                } } }));
+                update(current => ({ ...current, selfChecks: { ...current.selfChecks, [criterion.id]: checked } }));
               }} />{criterion.label}</label>
           </li>)}</ul>
         </section>

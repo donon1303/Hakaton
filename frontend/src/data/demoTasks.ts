@@ -7,7 +7,7 @@ const apiDocument: TaskDocument = {
 
 export const demoTasks: Task[] = [
   {
-    id: 'FE-12', title: 'Подключить API проектов', status: 'available',
+    id: 'FE-12', title: 'Подключить API проектов', priority: 1, status: 'available',
     description: 'Подключить получение списка проектов по согласованному контракту API.',
     dependencies: [{ label: 'API согласован', satisfied: true, source: apiDocument }],
     next: 'Проверка интеграции', document: apiDocument,

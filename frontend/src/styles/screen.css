@@ -288,3 +288,18 @@ h1 { font-size: var(--text-title); letter-spacing: -.028em; line-height: 1.02; m
   .home-screen .workspace { padding-block: 1.6rem; gap: 1.4rem; }
   .next-step { padding-left: 0; }
 }
+
+.profile-control { position: relative; }
+.profile-actions {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + .45rem);
+  right: 0;
+  padding: .3rem;
+  border: var(--panel-border);
+  border-radius: .7rem;
+  background: #3c2c37;
+  box-shadow: 0 .45rem 1.25rem #160e1866;
+}
+.profile-actions button { padding: .55rem .72rem; border-radius: .4rem; white-space: nowrap; }
+.profile-actions button:hover { background: #ffb3a122; }

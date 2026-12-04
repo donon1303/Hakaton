@@ -32,6 +32,7 @@ export function TaskOverview({ sprint, tasks, recommendation, store }: {
       </div>
       <Link className="task-button task-primary" to={`/tasks/${recommendation.id}`}>Открыть задачу <Icon name="arrow" /></Link>
     </section>}
+    {!recommendation && <p className="task-message">Пока нет задачи, которую можно рекомендовать.</p>}
     {store.error && <p className="task-message" role="alert">{store.error}</p>}
     <div className="task-filters" role="group" aria-label="Фильтр задач">
       {filters.map(item => <button key={item.id} type="button" aria-pressed={filter === item.id}

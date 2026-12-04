@@ -1,4 +1,33 @@
 import { expect, test } from '@playwright/test';
+import { demoTasks } from '../src/data/demoTasks';
+import type { Task } from '../src/data/model';
+import { initialProgress, recommendTask, sprintWithProgress } from '../src/data/taskService';
+
+test('рекомендация учитывает исполнителя, зависимости, приоритет и начатые задачи', () => {
+  const base = { ...demoTasks[0], assigneeId: 'artem', priority: 0 };
+  const high = { ...base, id: 'high', priority: 1 };
+  const started: Task = { ...base, id: 'started', status: 'in-progress' };
+  const unavailable: Task[] = [
+    { ...high, id: 'other', assigneeId: 'other' },
+    { ...high, id: 'blocked', status: 'blocked' },
+    { ...high, id: 'done', status: 'done' },
+    { ...high, id: 'waiting', dependencies: [{ label: 'Блокер', satisfied: false }] }
+  ];
+  expect(recommendTask(unavailable, 'artem', initialProgress)).toBeUndefined();
+  expect(recommendTask([...unavailable, base, started], 'artem', initialProgress)?.id).toBe('started');
+  expect(recommendTask([...unavailable, started, high], 'artem', initialProgress)?.id).toBe('high');
+});
+
+test('спринт завершает только этап с полным набором выполненных связанных задач', () => {
+  const sprint = { id: 'demo', number: 2, title: 'Demo', milestones: [
+    { title: 'Связанный этап', state: 'current' as const, taskIds: ['FE-12', 'FE-13'] },
+    { title: 'Самостоятельный этап', state: 'current' as const }
+  ] };
+  const onlyFirstDone = (task: Task) => ({ ...initialProgress(task), status: task.id === 'FE-12' ? 'done' as const : task.status });
+  expect(sprintWithProgress(sprint, demoTasks, onlyFirstDone).milestones.map(stage => stage.state)).toEqual(['current', 'current']);
+  expect(sprintWithProgress(sprint, demoTasks, task => ({ ...initialProgress(task), status: 'done' }))
+    .milestones.map(stage => stage.state)).toEqual(['done', 'current']);
+});
 
 test('из главной до завершения FE-12 с сохранением поручения и результата', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
@@ -17,6 +46,7 @@ test('из главной до завершения FE-12 с сохранени�
   await criteria.check();
   await page.reload();
   await expect(criteria).toBeChecked();
+  for (const checkbox of await page.locator('.task-criteria').getByRole('checkbox').all()) await checkbox.check();
   await page.getByRole('button', { name: 'Пошагово' }).click();
   await expect(page.getByRole('heading', { name: /Шаг 1 из 3/ })).toBeVisible();
   await page.getByRole('button', { name: 'Следующий шаг' }).click();
@@ -54,28 +84,46 @@ test('из главной до завершения FE-12 с сохранени�
   const review = page.getByRole('region', { name: 'Ручная приёмка' });
   const complete = review.getByRole('button', { name: 'Завершить задачу' });
   await expect(complete).toBeDisabled();
-  await expect(review.getByRole('combobox').nth(1)).toHaveValue('unchecked');
+  for (const select of await review.getByRole('combobox').all()) await expect(select).toHaveValue('unchecked');
   await review.getByRole('combobox').nth(1).selectOption('insufficient');
   await review.getByRole('textbox', { name: 'Комментарий к проверке' }).nth(1).fill('Нужен вывод типов.');
+  await review.getByRole('combobox').first().selectOption('passed');
   await review.getByRole('button', { name: 'Вернуть на доработку' }).click();
   await expect(page.locator('.task-detail-status')).toContainText('В работе');
   await page.getByRole('button', { name: 'Прикрепить результат' }).click();
+  await page.getByRole('button', { name: 'Сохранить результат' }).click();
   await page.getByRole('button', { name: 'Проверить результат' }).click();
   await expect(review.getByRole('combobox').nth(1)).toHaveValue('insufficient');
   await expect(review.getByRole('textbox', { name: 'Комментарий к проверке' }).nth(1)).toHaveValue('Нужен вывод типов.');
+  await expect(review.getByRole('combobox').first()).toHaveValue('passed');
+  await review.getByRole('button', { name: 'Вернуть на доработку' }).click();
+  await page.getByRole('button', { name: 'Прикрепить результат' }).click();
+  await description.fill('Обновлённый результат FE-12.');
+  await page.getByRole('button', { name: 'Сохранить результат' }).click();
+  await page.getByRole('button', { name: 'Проверить результат' }).click();
+  await expect(complete).toBeDisabled();
+  for (const select of await review.getByRole('combobox').all()) await expect(select).toHaveValue('unchecked');
+  await page.reload();
+  await page.getByRole('button', { name: 'Открыть ручную приёмку' }).click();
+  await expect(complete).toBeDisabled();
   for (const select of await review.getByRole('combobox').all()) await select.selectOption('passed');
   await complete.click();
   await expect(page.locator('.task-detail-status')).toContainText('Завершена');
   await expect(page.getByRole('button', { name: 'Подготовить задание агенту' })).toHaveCount(0);
   await page.getByRole('link', { name: 'Все задачи' }).click();
   await expect(page.getByRole('link', { name: /FE-12.*Завершена/ })).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Рекомендация ИИ-тимлида' })).toHaveCount(0);
+  await expect(page.getByRole('region', { name: 'Рекомендация ИИ-тимлида' })).toContainText('FE-13');
   await page.getByRole('link', { name: 'Главная' }).click();
-  await expect(page.getByText('Пока нет задачи, которую можно рекомендовать.', { exact: false })).toBeVisible();
+  await expect(page.getByText('Продолжи работу над задачей FE-13.', { exact: false })).toBeVisible();
+  await expect(page.getByText('Обновить главную', { exact: false })).toHaveAttribute('aria-current', 'step');
+  await expect(page.getByText('Реализовать интеграцию', { exact: false })).toHaveAttribute('aria-current', 'step');
+  await page.getByRole('link', { name: 'ИИ-тимлид', exact: true }).click();
+  await page.getByRole('button', { name: 'Что мне сейчас делать?' }).click();
+  await expect(page.getByRole('log')).toContainText('FE-13');
   await page.goto('/#/tasks/FE-12');
   await expect(page.locator('.task-detail-status')).toContainText('Завершена');
   await page.getByRole('button', { name: 'Посмотреть результат' }).click();
-  await expect(description).toHaveValue('Добавил получение проектов.');
+  await expect(description).toHaveValue('Обновлённый результат FE-12.');
   await expect(description).not.toBeEditable();
 });
 

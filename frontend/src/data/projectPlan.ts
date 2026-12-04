@@ -14,6 +14,7 @@ export interface ProjectMaterial {
   body?: string;
   taskIds?: string[];
   sourceId?: string;
+  relatedMaterialIds?: string[];
   decisionIds?: string[];
 }
 

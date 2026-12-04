@@ -97,3 +97,30 @@ test('память показывает структурированное пр�
   await expect(row).toContainText('Подтверждено в демо');
   await expect(page.getByRole('button', { name: /^Согласование формата API/ })).toContainText('Подтверждено');
 });
+
+test('память сохраняет ноль, один и несколько связанных материалов', async ({ page }) => {
+  await page.goto('/#/team?tab=council');
+  const sources = ['Спецификация API', 'Согласование формата API'];
+  for (const count of [0, 1, 2]) {
+    await page.getByRole('button', { name: '+ Новое предложение' }).click();
+    const title = 'Предложение с материалами ' + count;
+    await page.getByLabel('Название предложения').fill(title);
+    await page.getByLabel('Предлагаемое изменение').fill('Сверить материалы проекта.');
+    await page.getByLabel('Обоснование').fill('Проверка всех связей.');
+    await page.getByText('Связанные задачи и материалы', { exact: true }).click();
+    for (const source of sources.slice(0, count)) await page.getByRole('checkbox', { name: source, exact: true }).check();
+    await page.getByRole('button', { name: 'Создать предложение' }).click();
+    await page.getByRole('link', { name: 'Открыть в коллективной памяти' }).click();
+    const viewer = page.getByRole('region', { name: title });
+    await expect(viewer.getByRole('heading', { name: 'Связанные материалы' })).toHaveCount(count ? 1 : 0);
+    for (const [index, source] of sources.entries()) {
+      await expect(viewer.getByRole('button', { name: source, exact: true })).toHaveCount(index < count ? 1 : 0);
+    }
+    for (const source of sources.slice(0, count)) {
+      await viewer.getByRole('button', { name: source, exact: true }).click();
+      await page.getByRole('region', { name: source }).getByRole('button', { name: 'Предыдущий материал' }).click();
+      await expect(viewer).toBeVisible();
+    }
+    await page.goto('/#/team?tab=council');
+  }
+});

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { teamStorageKey } from './workspaceStorage';
 import type { WorkspaceData } from './model';
 import type { CouncilDraft, CouncilPosition, CouncilProposal, TeamSettings } from './teamModel';
 import { autonomyModes, defaultTeamSettings, demoCouncilProposals, initiativeModes } from './teamModel';
@@ -25,7 +26,7 @@ function readTeam(key: string): TeamState {
 }
 
 export function useTeam(data: WorkspaceData) {
-  const key = `ai-teamlead.team.v1:${encodeURIComponent(data.project.id)}:${encodeURIComponent(data.user.id)}`;
+  const key = teamStorageKey(data.user.id, data.project.id);
   const [initial] = useState(() => {
     try { return { state: readTeam(key), error: '' }; }
     catch { return { state: { settings: defaultTeamSettings, proposals: [], positions: {} } satisfies TeamState,

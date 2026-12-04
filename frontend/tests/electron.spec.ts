@@ -6,6 +6,7 @@ import { join } from 'node:path';
 
 for (const mode of ['production', 'dev'] as const) {
   test(`Electron · ${mode} · окно, ресурсы, маршруты и изоляция`, async () => {
+    const projectTitle = 'AI-native PDLC тренер';
     const profile = await mkdtemp(join(tmpdir(), 'ai-teamlead-test-'));
     const app = await electron.launch({
       args: ['.', '--user-data-dir=' + profile], chromiumSandbox: true,
@@ -34,7 +35,7 @@ for (const mode of ['production', 'dev'] as const) {
         const link = page.getByRole('link', {name: title, exact: true});
         await link.click();
         await expect(link).toHaveAttribute('aria-current', 'page');
-        await expect(page.getByRole('heading', {level: 1})).toHaveText(title === 'Главная' ? 'Пока тебя не было, Артём' : title);
+        await expect(page.getByRole('heading', {level: 1})).toHaveText(title === 'Главная' ? 'Пока тебя не было, Артём' : title === 'Проект' ? projectTitle : title);
       }
       expect(await originalHeader!.evaluate(el => el.isConnected)).toBe(true);
       expect(await originalNav!.evaluate(el => el.isConnected)).toBe(true);
@@ -49,7 +50,7 @@ for (const mode of ['production', 'dev'] as const) {
       expect(await page.evaluate(() => [typeof Reflect.get(window,'require'),typeof Reflect.get(window,'process')])).toEqual(['undefined','undefined']);
       await page.getByRole('link', {name:'Проект'}).click();
       await page.reload();
-      await expect(page.getByRole('heading', {name:'Проект'})).toBeVisible();
+      await expect(page.getByRole('heading', {level: 1, name: projectTitle})).toBeVisible();
       expect(app.windows()).toHaveLength(1);
       if (mode === 'production') {
         expect(requests.every(url => url.startsWith('teamlead://app/'))).toBe(true);

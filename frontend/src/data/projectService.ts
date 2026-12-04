@@ -39,7 +39,7 @@ export function projectMaterials(
     title: proposal.title, description: proposal.reason,
     body: [proposal.current && `Текущее значение — ${proposal.current}.`, `Предлагаемое изменение — ${proposal.proposed}`].filter(Boolean).join('\n'),
     author: proposal.author, status: proposalStatus[proposal.status], taskIds: proposal.taskIds,
-    sourceId: proposal.materialIds[0]
+    relatedMaterialIds: proposal.materialIds
   }));
 
   const featured = plan.materials.filter(item => item.status === 'confirmed' || item.status === 'review');

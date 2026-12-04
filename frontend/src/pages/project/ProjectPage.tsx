@@ -215,6 +215,7 @@ function MaterialViewer({ material, plan, data, all, returnSearch, onOpen, onClo
 }) {
   const stage = plan.stages.find(item => item.id === material.stage);
   const source = all.find(item => item.id === material.sourceId);
+  const relatedMaterials = all.filter(item => item.id !== material.id && material.relatedMaterialIds?.includes(item.id));
   const decisions = all.filter(item => material.decisionIds?.includes(item.id));
   const tasks = data.tasks.filter(task => material.taskIds?.includes(task.id));
   return <section className="project-stage-detail project-material-viewer project-scroll" aria-labelledby="project-material-title" tabIndex={0}>
@@ -236,7 +237,11 @@ function MaterialViewer({ material, plan, data, all, returnSearch, onOpen, onClo
     </div>
     {source ? <div className="project-material-links"><h3>Источник</h3>
       <button type="button" className="task-source" onClick={() => onOpen(source.id)}>{source.title} <Icon name="external" /></button>
-    </div> : material.status !== 'confirmed' && <p className="project-viewer-note">Подтверждённый источник пока не указан.</p>}
+    </div> : material.status !== 'confirmed' && relatedMaterials.length === 0 && <p className="project-viewer-note">Подтверждённый источник пока не указан.</p>}
+    {relatedMaterials.length > 0 && <div className="project-material-links"><h3>Связанные материалы</h3>
+      {relatedMaterials.map(item => <button key={item.id} type="button" className="task-source"
+        onClick={() => onOpen(item.id)}>{item.title} <Icon name="external" /></button>)}
+    </div>}
     {decisions.length > 0 && <div className="project-material-links"><h3>Связанные решения</h3>
       {decisions.map(item => <button key={item.id} type="button" className="task-source" onClick={() => onOpen(item.id)}>{item.title}</button>)}
     </div>}

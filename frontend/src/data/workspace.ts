@@ -1,14 +1,17 @@
 import type { WorkspaceData } from './model';
 import { demoTasks } from './demoTasks';
 
+const demoUser = { id: 'artem', name: 'Артём', profileLabel: 'Профиль Артёма' };
+
 const demo: WorkspaceData = {
-  user: { id: 'artem', name: 'Артём', profileLabel: 'Профиль Артёма' },
+  demo: true,
+  user: demoUser,
   project: { id: 'trainer', name: 'AI-native PDLC тренер' },
   sprint: { id: 's2', number: 2, title: 'Разработка MVP', milestones: [
     { title: 'Согласовать API', state: 'done' }, { title: 'Реализовать интеграцию', state: 'current' },
-    { title: 'Обновить главную', state: 'pending' }, { title: 'Подготовить демо', state: 'pending' }
+    { title: 'Обновить главную', state: 'pending', taskIds: ['FE-13'] }, { title: 'Подготовить демо', state: 'pending' }
   ] },
-  tasks: demoTasks, recommendedTaskId: 'FE-12',
+  tasks: demoTasks.map(task => ({ ...task, assigneeId: demoUser.id })), recommendedTaskId: 'FE-12',
   change: { id: 'api-format', label: 'Изменение', summary: 'Формат API согласован' },
   decision: { id: 'api-approved', title: 'Согласование формата API', author: 'Backend', label: 'Решение', summary: 'Утверждено командой',
     description: 'Backend согласовал формат API.', source: { id: 'spec', title: 'Спецификация API' } },

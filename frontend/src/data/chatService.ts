@@ -1,7 +1,7 @@
 import type { CouncilProposal, TeamSettings } from './teamModel';
 import type { Task, TaskProgress, WorkspaceData } from './model';
 import type { ChatAnswer, ChatContext, ChatIntent, ChatReference } from './chatModel';
-import { canWork, createAgentPrompt, documentsFor, mentorModes, statusLabels } from './taskService';
+import { canWork, createAgentPrompt, documentsFor, mentorModes, recommendTask, statusLabels } from './taskService';
 
 export const quickActions = [
   { intent: 'recommendation', label: 'Что мне сейчас делать?' },
@@ -45,7 +45,7 @@ export async function answerFromWorkspace(request: Request, data: WorkspaceData,
   }
   if (intent === 'recommendation' || /что мне (сейчас )?делать|с чего начать|следующ.{0,10} задач|что (сейчас |мне )?(взять|выполнять)/.test(query)) {
     if (!settings.permissions.analyze) return { blocks: [text('Анализ проекта отключён в настройках ИИ-тимлида. Статусы задач доступны в разделе «Мои задачи».')] };
-    const ready = [decisionTask, ...data.tasks].find(item => item && canWork(item, progressFor(item)));
+    const ready = recommendTask(data.tasks, data.user.id, progressFor);
     if (!ready) return { blocks: [text('Среди твоих задач сейчас нет доступных или уже начатых задач. Проверь статусы в разделе «Мои задачи».')] };
     const progress = progressFor(ready);
     return {
