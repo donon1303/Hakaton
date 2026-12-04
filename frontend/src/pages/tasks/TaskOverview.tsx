@@ -13,7 +13,7 @@ const filters = [
 ] as const;
 
 export function TaskOverview({ sprint, tasks, recommendation, store }: {
-  sprint: Sprint; tasks: Task[]; recommendation?: Task; store: TaskProgressStore;
+  sprint?: Sprint; tasks: Task[]; recommendation?: Task; store: TaskProgressStore;
 }) {
   const [filter, setFilter] = useState<(typeof filters)[number]['id']>('all');
   const visible = tasks.filter(task => {
@@ -22,7 +22,7 @@ export function TaskOverview({ sprint, tasks, recommendation, store }: {
   });
   return <section className="tasks-view" aria-labelledby="tasks-title">
     <h1 id="tasks-title">Мои задачи</h1>
-    <p className="tasks-subtitle">Спринт {sprint.number} · {sprint.title}</p>
+    <p className="tasks-subtitle">{sprint ? `Спринт ${sprint.number} · ${sprint.title}` : 'Спринт пока не создан'}</p>
     {recommendation && <section className="task-recommendation" aria-label="Рекомендация ИИ-тимлида">
       <div>
         <p className="recommendation-label"><Icon name="sparks" />Рекомендация ИИ-тимлида</p>
@@ -39,7 +39,7 @@ export function TaskOverview({ sprint, tasks, recommendation, store }: {
         onClick={() => setFilter(item.id)}>{item.label}</button>)}
     </div>
     {!visible.length && <p className="task-message" role="status">{tasks.length
-      ? 'В этой категории пока нет задач.' : 'У тебя пока нет задач в этом спринте.'}</p>}
+      ? 'В этой категории пока нет задач.' : sprint ? 'У тебя пока нет задач в этом спринте.' : 'У тебя пока нет задач в этом проекте.'}</p>}
     <ul className="task-list">
       {visible.map(task => <TaskRow key={task.id} task={task} status={store.get(task).status} />)}
     </ul>

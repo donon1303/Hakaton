@@ -6,6 +6,7 @@ import { documentsFor, statusLabels } from './taskService';
 export function projectMaterials(
   data: WorkspaceData, plan: ProjectPlan, proposals: CouncilProposal[], progressFor: (task: Task) => TaskProgress
 ): ProjectMaterial[] {
+  const confirmedDecision = data.decision;
   const documents = new Map<string, ProjectMaterial>();
   for (const task of data.tasks) {
     for (const document of documentsFor(task)) {
@@ -15,19 +16,19 @@ export function projectMaterials(
         known.taskIds?.push(task.id);
         continue;
       }
-      const confirmed = data.decision.source.id === document.id;
+      const confirmed = confirmedDecision?.source.id === document.id;
       documents.set(id, {
         id, title: document.title, body: document.body, kind: 'document', stage: 'development',
-        status: confirmed ? 'confirmed' : 'draft', author: confirmed ? data.decision.author : undefined,
-        taskIds: [task.id], decisionIds: confirmed ? [data.decision.id] : undefined
+        status: confirmed ? 'confirmed' : 'draft', author: confirmed ? confirmedDecision?.author : undefined,
+        taskIds: [task.id], decisionIds: confirmedDecision && confirmed ? [confirmedDecision.id] : undefined
       });
     }
   }
 
-  const source = documents.get('document-' + data.decision.source.id);
-  const decision: ProjectMaterial = {
-    id: data.decision.id, title: data.decision.title ?? data.decision.label, description: data.decision.summary,
-    body: data.decision.description, kind: 'decision', status: 'confirmed', author: data.decision.author,
+  const source = documents.get('document-' + confirmedDecision?.source.id);
+  const decision: ProjectMaterial | undefined = confirmedDecision && {
+    id: confirmedDecision.id, title: confirmedDecision.title ?? confirmedDecision.label, description: confirmedDecision.summary,
+    body: confirmedDecision.description, kind: 'decision', status: 'confirmed', author: confirmedDecision.author,
     stage: 'development', sourceId: source?.id, taskIds: source?.taskIds
   };
 
@@ -43,32 +44,34 @@ export function projectMaterials(
   }));
 
   const featured = plan.materials.filter(item => item.status === 'confirmed' || item.status === 'review');
-  return [...documents.values(), decision, ...featured, ...proposalMaterials,
+  return [...documents.values(), ...(decision ? [decision] : []), ...featured, ...proposalMaterials,
     ...plan.materials.filter(item => !featured.includes(item)), ...sprintMaterials(data, progressFor)];
 }
 
 export function stageMaterials(stage: ProjectStage, data: WorkspaceData, materials: ProjectMaterial[]) {
   const related = materials.filter(item => item.stage === stage.id && !item.id.startsWith('proposal-') && !item.id.startsWith('council-'));
   if (stage.id !== 'development') return related;
-  const primary = new Set(['backlog', 'sprint-' + data.sprint.id]);
+  const primary = new Set(['backlog', 'sprint-' + (data.sprint?.id ?? '')]);
   return [...related.filter(item => primary.has(item.id)), ...related.filter(item => !primary.has(item.id))];
 }
 
 function sprintMaterials(data: WorkspaceData, progressFor: (task: Task) => TaskProgress): ProjectMaterial[] {
+  const sprint = data.sprint;
+  if (!sprint) return [];
   const taskIds = data.tasks.map(task => task.id);
   const shared = { kind: 'document', stage: 'development', status: 'draft', taskIds } as const;
   return [
     { ...shared, id: 'backlog', title: 'Бэклог проекта',
       body: data.tasks.map(task => `${task.id} · ${task.title} — ${statusLabels[progressFor(task).status]}`).join('\n') || 'В бэклоге пока нет задач.' },
-    { ...shared, id: 'sprint-' + data.sprint.id, title: `Спринт ${data.sprint.number} · ${data.sprint.title}`,
-      body: data.sprint.milestones.map(item => `${item.title} — ${milestoneLabels[item.state]}`).join('\n') }
+    { ...shared, id: 'sprint-' + sprint.id, title: `Спринт ${sprint.number} · ${sprint.title}`,
+      body: sprint.milestones.map(item => `${item.title} — ${milestoneLabels[item.state]}`).join('\n') }
   ];
 }
 
 const milestoneLabels = { done: 'выполнено', current: 'в процессе', pending: 'запланировано' };
 
 export function stageRecommendation(stage: ProjectStage, data: WorkspaceData, progressFor: (task: Task) => TaskProgress) {
-  if (stage.id !== 'development') return stage.recommendation;
+  if (data.onboarding || stage.id !== 'development') return stage.recommendation;
   const integration = data.tasks.find(task => task.id === data.recommendedTaskId);
   if (!integration) return;
   const status = progressFor(integration).status;

@@ -21,14 +21,14 @@ export function TeamPage({ data, team, tasks, proposals }: {
   const [plan, setPlan] = useState<ProjectPlan>();
   const [planError, setPlanError] = useState(false);
   const active: Tab = query.get('tab') === 'council' ? 'council' : 'members';
-  const members = teamMembers(data.user);
+  const members = data.onboarding?.members ?? teamMembers(data.user);
   const documents = plan ? projectMaterials(data, plan, proposals, tasks.get) : [];
 
   useEffect(() => {
     let active = true;
-    void loadProjectPlan().then(plan => { if (active) setPlan(plan); }, () => { if (active) setPlanError(true); });
+    void loadProjectPlan(data.onboarding).then(plan => { if (active) setPlan(plan); }, () => { if (active) setPlanError(true); });
     return () => { active = false; };
-  }, []);
+  }, [data.onboarding]);
 
   function setParameter(key: string, value: string) {
     const next = new URLSearchParams(query);

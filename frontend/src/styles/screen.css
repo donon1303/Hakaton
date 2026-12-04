@@ -303,3 +303,19 @@ h1 { font-size: var(--text-title); letter-spacing: -.028em; line-height: 1.02; m
 }
 .profile-actions button { padding: .55rem .72rem; border-radius: .4rem; white-space: nowrap; }
 .profile-actions button:hover { background: #ffb3a122; }
+.profile-actions button + button { display: block; }
+.project-control { position: relative; min-width: 0; }
+.project-control .project { max-width: min(43vw, 26rem); }
+.project-control .project-name { overflow: hidden; text-overflow: ellipsis; }
+.project-picker {
+  position: absolute; z-index: 8; top: calc(100% + .5rem); left: 0;
+  width: min(24rem, 72vw); max-height: 52vh; overflow-y: auto;
+  padding: .35rem; background: var(--surface); border: var(--panel-border);
+  border-radius: .75rem; box-shadow: 0 .45rem 1.35rem #160e1877;
+}
+.project-picker button { display: block; width: 100%; text-align: left; padding: .55rem .7rem; border-radius: .4rem; overflow-wrap: anywhere; }
+.project-picker button:hover, .project-picker button[aria-current] { background: #ffb3a122; }
+.local-project-plan { align-self: start; }
+.local-project-plan h2 { margin-top: .5rem; }
+.local-project-plan ol { padding-left: 1.2em; margin-block: .65rem 1rem; }
+.local-project-plan ol li + li { margin-top: .45rem; }

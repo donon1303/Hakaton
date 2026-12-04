@@ -22,6 +22,7 @@ for (const mode of ['production', 'dev'] as const) {
         requests.push(res.url());
         if (res.status() >= 400) errors.push(res.url());
       });
+      await page.getByRole('button', { name: 'Попробовать демоверсию' }).click();
       await expect(page.locator('canvas')).toBeVisible();
       await page.evaluate(() => window.document.fonts.ready);
       const document = await page.reload();

@@ -29,7 +29,7 @@ export async function answerFromWorkspace(request: Request, data: WorkspaceData,
   const docOwner = attachedDoc && data.tasks.find(item => item.id === attachedDoc.taskId);
   const doc = docOwner && documentsFor(docOwner).find(item => item.id === attachedDoc?.documentId);
   const task = data.tasks.find(item => item.id === (idInQuestion ?? context.taskId)) ?? (idInQuestion ? undefined : docOwner);
-  const decisionSource: ChatReference[] = decisionTask
+  const decisionSource: ChatReference[] = decisionTask && data.decision
     ? [{ type: 'decision', taskId: decisionTask.id, label: 'Решение команды' }]
     : [];
 
@@ -62,7 +62,8 @@ export async function answerFromWorkspace(request: Request, data: WorkspaceData,
   if (intent === 'changes' || /что изменилось|решени.{0,10} команд/.test(query)) {
     const accepted = shared.filter(item => item.status === 'accepted');
     return {
-      blocks: [heading(data.change.summary), text(data.decision.description),
+      blocks: [...(data.change && data.decision ? [heading(data.change.summary), text(data.decision.description)]
+          : [text('В проекте пока нет подтверждённых изменений.')]),
         ...(decisionTask ? [text(`Связанная задача ${decisionTask.id} · ${statusLabels[progressFor(decisionTask).status]}.`)] : []),
         ...accepted.map(item => text(`Подтверждено в демо — ${item.title}: ${item.proposed}`))],
       sources: [...(decisionTask ? taskSources(decisionTask) : decisionSource),
@@ -100,7 +101,7 @@ export async function answerFromWorkspace(request: Request, data: WorkspaceData,
     const waiting = task.dependencies.filter(item => !item.satisfied).map(item => item.label);
     const reason = progress.status === 'blocked'
       ? task.blocker ?? 'Причина блокировки в данных задачи отсутствует.'
-      : task.id === decisionTask?.id ? `${data.decision.description} Это выполнило зависимость «${task.dependencies[0]?.label ?? data.change.summary}».`
+      : task.id === decisionTask?.id && data.decision ? `${data.decision.description} Это выполнило зависимость «${task.dependencies[0]?.label ?? data.change?.summary ?? 'задачи'}».`
         : task.dependencies.length ? 'В задаче перечислены следующие зависимости.' : 'У задачи нет указанных зависимостей.';
     return { blocks: [heading(`${task.id} · ${statusLabels[progress.status]}`), text(reason),
       ...(waiting.length ? [text('Ожидается: ' + waiting.join(', ') + '.')] : [])], sources: taskSources(task) };

@@ -10,9 +10,9 @@ export const mentorModes: Record<MentorMode, string> = {
 export const uncheckedReview: CriterionReview = { status: 'unchecked', comment: '' };
 export const emptyResult: WorkResult = { description: '', output: '', link: '', comment: '' };
 
-export function initialProgress(task: Task): TaskProgress {
+export function initialProgress(task: Task, mode: MentorMode = 'mentor'): TaskProgress {
   return {
-    status: task.status, mode: 'mentor', step: 0, selfChecks: {},
+    status: task.status, mode, step: 0, selfChecks: {},
     reviews: task.status === 'done'
       ? Object.fromEntries(task.criteria.map(criterion => [criterion.id, { status: 'passed', comment: 'Демонстрационные данные.' }]))
       : {}

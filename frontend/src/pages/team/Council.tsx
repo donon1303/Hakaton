@@ -23,7 +23,7 @@ export function Council({ selected, onSelect, data, team, proposals, documents, 
   proposals: CouncilProposal[]; documents: ProjectMaterial[]; planError: boolean;
 }) {
   const decision = data.decision;
-  const confirmed: CouncilItem = {
+  const confirmed: CouncilItem | undefined = decision && {
     id: decision.id, title: decision.title ?? decision.label, author: decision.author, status: decision.summary
   };
   const items = (status: CouncilProposal['status']): CouncilItem[] => proposals.filter(item => item.status === status)
@@ -31,7 +31,7 @@ export function Council({ selected, onSelect, data, team, proposals, documents, 
       status: decisionsText[status] }));
   const rejected = items('rejected');
   const proposal = proposals.find(item => item.id === selected);
-  const councilDecision = selected === decision.id;
+  const councilDecision = selected === decision?.id;
   const creating = selected === 'new';
   const open = creating || !!proposal || councilDecision;
 
@@ -40,7 +40,7 @@ export function Council({ selected, onSelect, data, team, proposals, documents, 
     <div className={'team-columns team-council' + (open ? ' team-council-open' : '')}>
       <div className="team-list team-scroll" role="region" aria-label="Предложения и решения" tabIndex={0}>
         <CouncilGroup title="На обсуждении" items={items('pending')} selected={selected} onSelect={onSelect} />
-        <CouncilGroup title="Принятые решения" items={[confirmed, ...items('accepted')]} selected={selected} onSelect={onSelect} confirmed />
+        <CouncilGroup title="Принятые решения" items={[...(confirmed ? [confirmed] : []), ...items('accepted')]} selected={selected} onSelect={onSelect} confirmed />
         {rejected.length > 0 && <CouncilGroup title="Отклонённые предложения" items={rejected} selected={selected} onSelect={onSelect} />}
         {selected && !open && <p role="status" className="team-muted">Предложение недоступно в этом профиле.</p>}
       </div>
@@ -50,7 +50,7 @@ export function Council({ selected, onSelect, data, team, proposals, documents, 
           : <>
             <button type="button" className="task-back team-council-back" onClick={() => onSelect('')}><Icon name="arrow" />Все предложения и решения</button>
             {proposal && <ProposalDetail proposal={proposal} documents={documents} data={data} team={team} />}
-            {councilDecision && <>
+            {councilDecision && confirmed && decision && <>
               <h2>{confirmed.title}</h2>
               <p className="team-muted team-council-meta">{confirmed.author && confirmed.author + ' · '}<span className="task-status--done">{confirmed.status}</span></p>
               <div className="team-profile-block team-ruled"><h3>Содержание решения</h3><p>{decision.description}</p></div>
@@ -82,7 +82,7 @@ function CouncilGroup({ title, items, selected, onSelect, confirmed = false }: {
         </span>
         <Icon name="arrow" />
       </button>
-    </li>)}</ul> : <p className="team-muted">Пока нет предложений на обсуждении.</p>}
+    </li>)}</ul> : <p className="team-muted">{confirmed ? 'Пока нет принятых решений.' : 'Пока нет предложений на обсуждении.'}</p>}
   </section>;
 }
 

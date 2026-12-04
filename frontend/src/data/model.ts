@@ -1,3 +1,6 @@
+import type { DraftMaterial, ProjectDetails } from './onboarding';
+import type { TeamMember, TeamSettings } from './teamModel';
+
 export interface User { id: string; name: string; profileLabel: string }
 export interface Project { id: string; name: string }
 export interface Sprint {
@@ -43,6 +46,10 @@ export interface Source { id: string; title: string }
 export interface Decision extends ProjectEvent { title?: string; author?: string; description: string; source: Source }
 export interface WorkspaceData {
   demo?: boolean;
-  user: User; project: Project; sprint: Sprint; tasks: Task[]; recommendedTaskId: string; change: ProjectEvent; decision: Decision;
-  briefing: { date: string; dateLabel: string; summary: string };
+  user: User; project: Project; sprint?: Sprint; tasks: Task[]; recommendedTaskId?: string; change?: ProjectEvent; decision?: Decision;
+  briefing?: { date: string; dateLabel: string; summary: string };
+  onboarding?: {
+    details: ProjectDetails; description: string; materials: DraftMaterial[];
+    members: TeamMember[]; ownerId: string; settings: TeamSettings; mentorMode: MentorMode; plan: string[];
+  };
 }

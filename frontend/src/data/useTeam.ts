@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { teamStorageKey } from './workspaceStorage';
 import type { WorkspaceData } from './model';
 import type { CouncilDraft, CouncilPosition, CouncilProposal, TeamSettings } from './teamModel';
-import { autonomyModes, defaultTeamSettings, demoCouncilProposals, initiativeModes } from './teamModel';
+import { autonomyModes, defaultTeamSettings, demoCouncilProposals, initiativeModes, normalizeTeamSettings } from './teamModel';
 
 interface TeamState {
   settings: TeamSettings;
@@ -25,7 +25,7 @@ function readTeam(key: string): TeamState {
   return { settings: { autonomy, initiative, permissions }, proposals: value?.proposals ?? [], positions: value?.positions ?? {} };
 }
 
-export function useTeam(data: WorkspaceData) {
+export function useTeam(data: WorkspaceData, onSettingsChange?: (settings: TeamSettings) => boolean) {
   const key = teamStorageKey(data.user.id, data.project.id);
   const [initial] = useState(() => {
     try { return { state: readTeam(key), error: '' }; }
@@ -48,9 +48,8 @@ export function useTeam(data: WorkspaceData) {
   }
 
   function changeSettings(settings: TeamSettings) {
-    return save({ ...state, settings: { ...settings, permissions: {
-      ...settings.permissions, edit: settings.autonomy === 'autonomous' && settings.permissions.edit
-    } } });
+    const next = normalizeTeamSettings(settings);
+    return data.onboarding ? onSettingsChange?.(next) ?? false : save({ ...state, settings: next });
   }
 
   function createProposal(draft: CouncilDraft) {
@@ -67,7 +66,8 @@ export function useTeam(data: WorkspaceData) {
   }
 
   return {
-    settings: state.settings, proposals: [...state.proposals, ...demoCouncilProposals(data)], positions: state.positions,
+    settings: data.onboarding?.settings ?? state.settings, settingsEditable: !data.onboarding || !!onSettingsChange,
+    proposals: [...state.proposals, ...(data.demo ? demoCouncilProposals(data) : [])], positions: state.positions,
     changeSettings, createProposal, setPosition, error: initial.error || saveError
   };
 }

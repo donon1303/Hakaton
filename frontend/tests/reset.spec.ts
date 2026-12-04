@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { localWorkspaceKey } from '../src/data/useLocalWorkspace';
 
 test('сброс требует подтверждения и затрагивает только текущий демопроект', async ({ page }) => {
   await page.goto('/#/tasks/FE-12');
@@ -45,6 +46,7 @@ test('сброс требует подтверждения и затрагива
   await confirm.getByRole('button', { name: 'Подтвердить сброс' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Пока тебя не было, Артём');
   expect(await storage()).toEqual({
+    [localWorkspaceKey]: before[localWorkspaceKey],
     'unrelated-settings': 'preserved',
     'ai-teamlead.tasks.v1:another-project:artem': 'preserved',
     'ai-teamlead.chat.v1:trainer:another-user': 'preserved',

@@ -12,8 +12,8 @@ import { TaskDialog } from '../tasks/TaskDialogs';
 
 function ProjectBriefing({ data, recommendation, status }: { data: WorkspaceData; recommendation?: Task; status?: TaskProgress['status'] }) {
   return <div className="intro">
-    <h1 id="return-title">Пока тебя не было, {data.user.name}</h1>
-    <p>{data.briefing.summary}<br />{recommendation ? (status === 'in-progress' ? `Продолжи работу над задачей ${recommendation.id}.`
+    <h1 id="return-title">{data.onboarding ? data.project.name : 'Пока тебя не было, ' + data.user.name}</h1>
+    <p>{data.briefing?.summary ?? data.onboarding?.details.goal}<br />{recommendation ? (status === 'in-progress' ? `Продолжи работу над задачей ${recommendation.id}.`
       : recommendation.id === data.recommendedTaskId ? `Твоя задача ${recommendation.id} теперь доступна.`
         : `Следующая доступная задача — ${recommendation.id}.`) : 'Пока нет задачи, которую можно рекомендовать.'}</p>
   </div>;
@@ -31,7 +31,7 @@ export function HomePage({ data, recommendation, onQuestion, progressFor }: {
   const input = useRef<HTMLInputElement>(null);
   const [draft, setDraft] = useState('');
   const [sourceOpen, setSourceOpen] = useState(false);
-  const source = data.tasks.flatMap(documentsFor).find(item => item.id === data.decision.source.id);
+  const source = data.tasks.flatMap(documentsFor).find(item => item.id === data.decision?.source.id);
   const graphTask = data.tasks.find(task => task.id === data.recommendedTaskId);
   const graphStatus = graphTask && progressFor(graphTask).status;
   const [pulse, showPulse] = useTemporaryValue<NodeKey>(1100);
@@ -40,7 +40,7 @@ export function HomePage({ data, recommendation, onQuestion, progressFor }: {
     <div className="overview">
       <section className="briefing" aria-labelledby="return-title">
         <ProjectBriefing data={data} recommendation={recommendation} status={recommendation && progressFor(recommendation).status} />
-        {graphTask && graphStatus && <DependencyGraph change={data.change} decision={data.decision}
+        {data.change && data.decision && graphTask && graphStatus && <DependencyGraph change={data.change} decision={data.decision}
           task={{ id: graphTask.id, statusLabel: graphStatus === 'available' ? 'Разблокирована' : statusLabels[graphStatus] }}
           pulse={pulse} onPulse={showPulse} />}
         {recommendation ? <>
@@ -48,10 +48,16 @@ export function HomePage({ data, recommendation, onQuestion, progressFor }: {
             onPrepare={() => navigate(`/tasks/${recommendation.id}?panel=agent`)} />
         </> : <p><Link className="task-back" to="/tasks">Перейти к моим задачам</Link></p>}
       </section>
-      <SprintContext sprint={data.sprint} decision={data.decision} onSource={() => {
+      {data.sprint && data.decision && <SprintContext sprint={data.sprint} decision={data.decision} onSource={() => {
         showPulse('decision');
         if (source) setSourceOpen(true);
-      }} />
+      }} />}
+      {data.onboarding && <aside className="context local-project-plan" aria-labelledby="local-plan-title">
+        <p>{data.onboarding.details.stage}</p>
+        <h2 id="local-plan-title">Первоначальный план</h2>
+        {data.onboarding.plan.length > 0 && <ol>{data.onboarding.plan.map((step, index) => <li key={index}>{step}</li>)}</ol>}
+        <Link className="task-source" to="/project">Открыть проект <Icon name="arrow" /></Link>
+      </aside>}
     </div>
     <AssistantInput input={input} draft={draft} onChange={setDraft} onSend={() => {
       if (!onQuestion(draft)) announce('Не удалось открыть диалог. Попробуй ещё раз.');

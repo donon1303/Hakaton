@@ -56,13 +56,13 @@ export function ProjectPage({ data, proposals, store }: {
 
   useEffect(() => {
     let current = true;
-    loadProjectPlan().then(data => {
+    loadProjectPlan(data.onboarding).then(data => {
       if (current) setCatalog({ state: 'ready', data });
     }, () => {
       if (current) setCatalog({ state: 'error' });
     });
     return () => { current = false; };
-  }, [attempt]);
+  }, [attempt, data.onboarding]);
 
   function setView(key: 'tab' | 'stage', value: string) {
     const next = new URLSearchParams(query);
@@ -132,7 +132,7 @@ export function ProjectPage({ data, proposals, store }: {
                 </button>
               </li>)}
             </ol>
-            <p className="project-demo-note">Демонстрационные данные</p>
+            {data.demo && <p className="project-demo-note">Демонстрационные данные</p>}
           </div>
           {viewer ?? <StageDetails key={stage.id} stage={stage} current={stage.id === plan.currentStage} materials={materials}
             recommendation={stageRecommendation(stage, data, store.get)} onOpen={openMaterial} />}
@@ -149,7 +149,7 @@ export function ProjectPage({ data, proposals, store }: {
             {filters.map(option => <button key={option.id} type="button" aria-pressed={filter === option.id}
               onClick={() => setFilter(option.id)}>{option.label}</button>)}
           </div>
-          <p className="project-demo-note">Демонстрационные данные</p>
+          {data.demo && <p className="project-demo-note">Демонстрационные данные</p>}
           {store.error && <p className="project-empty" role="status">{store.error}</p>}
           {matches.length ? <div className="project-memory-list project-scroll" role="region" aria-label="Материалы памяти" tabIndex={0}>
             <MaterialList items={matches} onOpen={openMaterial} selectedId={selected?.id} detailed />
@@ -249,6 +249,6 @@ function MaterialViewer({ material, plan, data, all, returnSearch, onOpen, onClo
       {tasks.map(task => <Link key={task.id} className="task-source" to={'/tasks/' + encodeURIComponent(task.id)}
         state={{ projectMaterialSearch: returnSearch }}>{task.id} · {task.title} <Icon name="external" /></Link>)}
     </div>}
-    <p className="project-viewer-note project-viewer-footer">Демонстрационный материал{stage && ' · ' + stage.title}</p>
+    <p className="project-viewer-note project-viewer-footer">{data.demo ? 'Демонстрационный материал' : 'Материал проекта'}{stage && ' · ' + stage.title}</p>
   </section>;
 }

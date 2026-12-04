@@ -1,5 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Link, Navigate, Route, Routes, useNavigate, useParams } from 'react-router-dom';
+import type { ProjectPicker } from '../components/Header';
+import type { TeamSettings } from '../data/teamModel';
 import type { WorkspaceData } from '../data/model';
 import { HomePage } from '../pages/home/HomePage';
 import { AppLayout } from './AppLayout';
@@ -17,7 +19,9 @@ import { useTeam } from '../data/useTeam';
 import { sharedChatProposals } from '../data/teamModel';
 import { useChat } from '../data/useChat';
 
-export function App({ data }: { data: WorkspaceData }) {
+interface WorkspaceNavigation { onLeave: () => void; leaveLabel: string; picker: ProjectPicker; onSettingsChange?: (settings: TeamSettings) => boolean }
+
+export function App({ data, ...navigation }: { data: WorkspaceData } & WorkspaceNavigation) {
   const [resetCount, setResetCount] = useState(0);
   const navigate = useNavigate();
   function reset() {
@@ -26,17 +30,17 @@ export function App({ data }: { data: WorkspaceData }) {
     setResetCount(count => count + 1);
     return true;
   }
-  return <Workspace key={resetCount} data={data} onReset={data.demo ? reset : undefined} />;
+  return <Workspace key={resetCount} data={data} onReset={data.demo ? reset : undefined} {...navigation} />;
 }
 
-function Workspace({ data, onReset }: { data: WorkspaceData; onReset?: () => boolean }) {
-  const store = useTaskProgress(data.user.id, data.project.id);
-  const team = useTeam(data);
+function Workspace({ data, onReset, onLeave, leaveLabel, picker, onSettingsChange }: { data: WorkspaceData; onReset?: () => boolean } & WorkspaceNavigation) {
+  const store = useTaskProgress(data.user.id, data.project.id, data.onboarding?.mentorMode);
+  const team = useTeam(data, onSettingsChange);
   const chat = useChat(data, store, team.settings);
   const proposals = [...team.proposals, ...sharedChatProposals(chat.dialogues)];
   const navigate = useNavigate();
   const recommendation = recommendTask(data.tasks, data.user.id, store.get);
-  const sprint = sprintWithProgress(data.sprint, data.tasks, store.get);
+  const sprint = data.sprint && sprintWithProgress(data.sprint, data.tasks, store.get);
   const details = { ...data, sprint };
   const pages: Record<string, ReactNode> = {
     '/': <HomePage data={details} recommendation={recommendation} progressFor={store.get} onQuestion={question => {
@@ -50,7 +54,7 @@ function Workspace({ data, onReset }: { data: WorkspaceData; onReset?: () => boo
     '/tasks': <TaskOverview sprint={sprint} tasks={data.tasks} recommendation={recommendation} store={store} />
   };
   return <Routes>
-    <Route element={<AppLayout data={details} onReset={onReset} />}>
+    <Route element={<AppLayout data={details} onReset={onReset} onLeave={onLeave} leaveLabel={leaveLabel} picker={picker} />}>
       {sections.map(section =>
         <Route key={section.path} path={section.path} element={pages[section.path] ?? <h1>{section.label}</h1>} />
       )}

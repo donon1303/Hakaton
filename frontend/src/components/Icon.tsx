@@ -14,6 +14,11 @@ const shapes = {
   'panel-right': <><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M14 4v16"/></>,
   'square-pen': <><path d="M11 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/><path d="m9 15 .6-3.6 7.5-7.5a2 2 0 0 1 2.8 2.8l-7.5 7.5Z"/></>,
   'document': <path d="M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10zM13 3v7h7M8 14h8m-8 3h6"/>,
+  'folder': <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>,
+  'target': <><circle cx="11" cy="13" r="8"/><circle cx="11" cy="13" r="4"/><path d="m11 13 8-8m-2 0h2v2"/></>,
+  'calendar': <><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M8 15h2m4 0h2"/></>,
+  'warning': <><path d="m10.4 4.9-8 13.5a1.6 1.6 0 0 0 1.4 2.4h16.4a1.6 1.6 0 0 0 1.4-2.4l-8-13.5a1.8 1.8 0 0 0-3.2 0Z"/><path d="M12 10v4m0 3v.3"/></>,
+  'copy': <><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></>,
   'external': <><path d="M5 19 18 6M8.5 6H18v9.5"/></>,
 };
 

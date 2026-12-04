@@ -1,9 +1,11 @@
 import { Outlet, useMatch } from 'react-router-dom';
-import { Header } from '../components/Header';
+import { Header, type ProjectPicker } from '../components/Header';
 import { OrbitalNavigation } from '../components/OrbitalNavigation';
 import type { WorkspaceData } from '../data/model';
 
-export function AppLayout({ data, onReset }: { data: WorkspaceData; onReset?: () => boolean }) {
+export function AppLayout({ data, onReset, onLeave, leaveLabel, picker }: {
+  data: WorkspaceData; onReset?: () => boolean; onLeave?: () => void; leaveLabel?: string; picker?: ProjectPicker;
+}) {
   const isHome = Boolean(useMatch({ path: '/', end: true }));
   const isTasks = Boolean(useMatch('/tasks/*'));
   const isAssistant = Boolean(useMatch('/assistant'));
@@ -13,7 +15,7 @@ export function AppLayout({ data, onReset }: { data: WorkspaceData; onReset?: ()
     : isTasks ? ' tasks-screen compact-screen' : isAssistant ? ' assistant-screen compact-screen'
       : isProject ? ' project-screen compact-screen' : isTeam ? ' team-screen compact-screen' : '';
   return <div className={'screen' + sectionClass}>
-    <Header onReset={onReset} user={data.user} project={data.project} sprint={data.sprint} compact={isHome || isTasks || isAssistant || isProject || isTeam} />
+    <Header picker={picker} onReset={onReset} onLeave={onLeave} leaveLabel={leaveLabel} user={data.user} project={data.project} sprint={data.sprint} compact={isHome || isTasks || isAssistant || isProject || isTeam} />
     <OrbitalNavigation />
     <img className="foreground" src="./assets/foreground.svg" alt="" />
     <main className="workspace"><Outlet /></main>

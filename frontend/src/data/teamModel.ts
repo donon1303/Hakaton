@@ -54,6 +54,10 @@ export function permissionReason(settings: TeamSettings, permission: Permission)
   if (permission === 'propose' && settings.autonomy === 'advisor') return 'Советник даёт рекомендации.';
 }
 
+export function normalizeTeamSettings(settings: TeamSettings): TeamSettings {
+  return { ...settings, permissions: { ...settings.permissions, edit: settings.autonomy === 'autonomous' && settings.permissions.edit } };
+}
+
 export interface CouncilDraft {
   title: string;
   proposed: string;

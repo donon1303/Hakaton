@@ -1,9 +1,9 @@
 import { useRef, useState } from 'react';
 import { taskProgressKey } from './workspaceStorage';
-import type { Task, TaskProgress } from './model';
+import type { MentorMode, Task, TaskProgress } from './model';
 import { initialProgress, readTaskProgress, saveTaskProgress } from './taskService';
 
-export function useTaskProgress(userId: string, projectId: string) {
+export function useTaskProgress(userId: string, projectId: string, mode?: MentorMode) {
   const key = taskProgressKey(userId, projectId);
   const [loaded] = useState(() => {
     try { return { progress: readTaskProgress(key), error: '' }; }
@@ -14,7 +14,7 @@ export function useTaskProgress(userId: string, projectId: string) {
   const latest = useRef(progress);
   function update(task: Task, change: (current: TaskProgress) => TaskProgress) {
     if (loaded.error) return false;
-    const next = { ...latest.current, [task.id]: change(latest.current[task.id] ?? initialProgress(task)) };
+    const next = { ...latest.current, [task.id]: change(latest.current[task.id] ?? initialProgress(task, mode)) };
     try {
       saveTaskProgress(key, next);
       latest.current = next;
@@ -26,6 +26,6 @@ export function useTaskProgress(userId: string, projectId: string) {
       return false;
     }
   }
-  return { get: (task: Task) => progress[task.id] ?? initialProgress(task), update, error };
+  return { get: (task: Task) => progress[task.id] ?? initialProgress(task, mode), update, error };
 }
 export type TaskProgressStore = ReturnType<typeof useTaskProgress>;

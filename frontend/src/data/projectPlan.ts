@@ -1,3 +1,6 @@
+import type { WorkspaceData } from './model';
+import type { InitialStage } from './onboarding';
+
 export type StageId = 'idea' | 'research' | 'design' | 'development' | 'validation';
 export type StageStatus = 'pending' | 'active' | 'done' | 'revisit';
 export type MaterialKind = 'decision' | 'document' | 'research';
@@ -26,7 +29,7 @@ export interface ProjectStage {
   status: StageStatus;
   goal: string;
   description?: string;
-  recommendation: string;
+  recommendation?: string;
 }
 
 export interface ProjectPlan {
@@ -91,7 +94,25 @@ const materials: ProjectMaterial[] = [
   document('validation', 'feedback', 'Обратная связь', 'missing')
 ];
 
-// The demo catalog can be replaced by a project-specific data source.
-export async function loadProjectPlan(): Promise<ProjectPlan> {
-  return { currentStage: 'development', stages, materials };
+const initialStageIds: Record<InitialStage, StageId> = {
+  'Есть только идея': 'idea', 'Есть готовое задание': 'research', 'Концепция уже сформирована': 'design',
+  'Проект уже разрабатывается': 'development', 'Есть работающий продукт': 'validation'
+};
+
+export async function loadProjectPlan(local?: WorkspaceData['onboarding']): Promise<ProjectPlan> {
+  if (!local) return { currentStage: 'development', stages, materials };
+  const currentStage = local.details.stage ? initialStageIds[local.details.stage] : 'idea';
+  const localMaterials = local.materials.map((item): ProjectMaterial => ({
+    id: item.id, stage: currentStage, kind: 'document', status: 'draft',
+    title: item.kind === 'file' ? item.name : item.url,
+    body: item.kind === 'file' ? `${item.format} · ${item.size} байт. Сохранены сведения о файле.` : item.url
+  }));
+  return { currentStage, materials: localMaterials, stages: stages.map(stage => ({
+    id: stage.id, title: stage.title, subtitle: stage.subtitle, detailTitle: stage.title,
+    status: stage.id === currentStage ? 'active' : 'pending',
+    goal: stage.id === currentStage ? local.details.goal : 'Работы на этом этапе пока не запланированы.',
+    description: stage.id === currentStage
+      ? [local.description, local.details.deadline && 'Сроки · ' + local.details.deadline,
+        local.details.constraints && 'Ограничения · ' + local.details.constraints].filter(Boolean).join('\n\n') : undefined
+  })) };
 }
