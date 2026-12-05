@@ -21,7 +21,7 @@ export function TeamPage({ data, team, tasks, proposals }: {
   const [plan, setPlan] = useState<ProjectPlan>();
   const [planError, setPlanError] = useState(false);
   const active: Tab = query.get('tab') === 'council' ? 'council' : 'members';
-  const members = data.onboarding?.members ?? teamMembers(data.user);
+  const members = data.onboarding?.members ?? teamMembers(data.user, data.memberSkills);
   const documents = plan ? projectMaterials(data, plan, proposals, tasks.get) : [];
 
   useEffect(() => {

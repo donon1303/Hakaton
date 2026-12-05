@@ -14,7 +14,7 @@ async function createProfile(page: Page, name: string) {
 async function createDraft(page: Page, name: string) {
   await page.getByRole('button', { name: '+ Создать проект' }).click();
   await page.getByRole('textbox', { name: 'Название проекта', exact: true }).fill(name);
-  await page.getByRole('textbox', { name: 'Цель', exact: true }).fill('Собрать материалы курса');
+  await page.getByRole('textbox', { name: 'Цель проекта', exact: true }).fill('Собрать материалы курса');
   await page.getByRole('combobox', { name: 'Текущий этап' }).selectOption('Концепция уже сформирована');
   await next(page);
   await expect(page.getByRole('heading', { name: 'Соберём команду' })).toBeVisible();
@@ -89,13 +89,20 @@ test('приглашение, собственный профиль и неск�
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/');
   await createProfile(page, 'Организатор');
+  await page.getByRole('button', { name: 'Локальный профиль: Организатор' }).click();
+  await page.getByRole('button', { name: 'Личный профиль', exact: true }).click();
+  await page.getByRole('dialog').getByRole('textbox', { name: 'Навыки', exact: true }).fill('React, TypeScript');
+  await page.getByRole('button', { name: 'Сохранить изменения' }).click();
   await createDraft(page, 'Практикум');
   await page.getByRole('button', { name: 'Назад', exact: true }).click();
   await page.locator('#setup-attachments').setInputFiles({
     name: 'Требования.md', mimeType: 'text/markdown', buffer: Buffer.from('Условия семинара')
   });
   await next(page);
-  await page.getByLabel('Навыки', { exact: true }).fill('React, TypeScript');
+  await expect(page.getByLabel('Навыки', { exact: true })).toHaveCount(0);
+  await expect(page.getByRole('list', { name: 'Участники проекта' })).toContainText('Организатор проекта · Ты');
+  await page.getByRole('button', { name: 'Пригласить участника' }).click();
+  await expect(page.getByText(/вводит код в разделе/)).toBeVisible();
   const code = await page.getByRole('textbox', { name: 'Код приглашения' }).inputValue();
   await page.getByRole('button', { name: 'Скопировать код' }).click();
   await expect(page.getByText('Код скопирован.')).toBeVisible();
@@ -116,12 +123,13 @@ test('приглашение, собственный профиль и неск�
   await openProfile(page, 'Организатор');
   await page.getByRole('link', { name: /^Практикум/ }).click();
   await expect(page.getByRole('textbox', { name: 'Код приглашения' })).toHaveValue(code);
+  await expect(page.getByRole('list', { name: 'Участники проекта' }).getByRole('listitem')).toHaveCount(2);
   await next(page);
   await page.getByRole('button', { name: 'Принять роль для Организатор' }).click();
   await page.getByRole('button', { name: 'Принять роль для Участник' }).click();
   await page.getByRole('button', { name: '+ Добавить роль Организатор' }).click();
   await page.getByRole('textbox', { name: 'Название: Роль 2 · Организатор' }).fill('Координатор');
-  await page.getByRole('textbox', { name: 'Ответственность: Роль 2 · Организатор' }).fill('Подготовка встреч');
+  await page.getByRole('textbox', { name: 'Зона ответственности: Роль 2 · Организатор', exact: true }).fill('Подготовка встреч');
   await next(page);
   await next(page);
   await page.getByRole('button', { name: 'Начать работу', exact: true }).click();

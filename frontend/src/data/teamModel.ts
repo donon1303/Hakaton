@@ -11,11 +11,11 @@ export interface TeamMember {
 export const assistantName = 'ИИ-тимлид';
 export const intellectualMembers = [{ id: 'assistant', name: assistantName, role: 'Интеллектуальный участник' }];
 
-export function teamMembers(user: User): TeamMember[] {
+export function teamMembers(user: User, memberSkills?: string[]): TeamMember[] {
   return [
     { id: user.id, name: user.name, role: 'Frontend-разработчик',
       responsibility: 'Интерфейс приложения, пользовательские сценарии и интеграция с API.',
-      skills: ['React', 'TypeScript', 'CSS', 'Electron'] },
+      skills: memberSkills ?? ['React', 'TypeScript', 'CSS', 'Electron'] },
     { id: 'lead', name: 'Михаил', role: 'Team Lead', responsibility: 'Координация разработки, планирование спринта и снятие блокировок.', skills: ['Планирование', 'Фасилитация'] },
     { id: 'backend-dan', name: 'Даниил', role: 'Backend-разработчик', responsibility: 'Контракт API и сервис проектов.', skills: ['API', 'Моделирование данных'] },
     { id: 'backend-ilya', name: 'Илья', role: 'Backend-разработчик', responsibility: 'Контракт чата и обработка серверных ошибок.', skills: ['Интеграция', 'Серверная разработка'] },

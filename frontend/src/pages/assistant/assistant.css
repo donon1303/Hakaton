@@ -155,7 +155,6 @@
   border-radius: 1rem;
   background: linear-gradient(105deg,#553b4a9c,#44323f);
 }
-.chat-composer:focus-within { border-color: #efb5bdba; }
 .chat-composer-body { display: flex; align-items: end; gap: .58rem; padding: .46rem .5rem .12rem; }
 .chat-composer textarea {
   flex: 1;
@@ -173,7 +172,6 @@
   line-height: 1.45;
 }
 .chat-composer textarea::placeholder { color: var(--chat-muted); }
-.chat-composer textarea:focus { outline: none; }
 .chat-send, .chat-attachment-toggle {
   width: 2.12rem;
   height: 2.12rem;

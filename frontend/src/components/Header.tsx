@@ -3,6 +3,8 @@ import type { User, Project, Sprint } from '../data/model';
 import { TaskDialog } from '../pages/tasks/TaskDialogs';
 import { Icon } from './Icon';
 import { Button } from './Button';
+import { UserMenu } from './UserMenu';
+import type { ProfileActions } from '../pages/onboarding/PersonalProfile';
 
 export interface ProjectPicker {
   options: { id: string; name: string }[];
@@ -10,21 +12,17 @@ export interface ProjectPicker {
   onProjects: () => void;
 }
 
-export function Header({ user, project, sprint, compact, onReset, onLeave, leaveLabel, picker }: {
-  user: User; project: Project; sprint?: Sprint; compact: boolean; onReset?: () => boolean; onLeave?: () => void; leaveLabel?: string; picker?: ProjectPicker;
+export function Header({ user, project, sprint, compact, onReset, onLeave, leaveLabel, picker, profileActions }: {
+  user: User; project: Project; sprint?: Sprint; compact: boolean; onReset?: () => boolean; onLeave?: () => void; leaveLabel?: string; picker?: ProjectPicker; profileActions: ProfileActions;
 }) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const pickerButton = useRef<HTMLButtonElement>(null);
-  const [profileOpen, setProfileOpen] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const [resetError, setResetError] = useState(false);
-  const hasActions = Boolean(onReset || onLeave);
-  const profile = useRef<HTMLDivElement>(null);
 
   function closeConfirmation() {
     setConfirmReset(false);
     setResetError(false);
-    requestAnimationFrame(() => profile.current?.querySelector('button')?.focus());
   }
 
   return <header className="topbar">
@@ -52,23 +50,8 @@ export function Header({ user, project, sprint, compact, onReset, onLeave, leave
     <div className="personal-tools">
       {!compact && <Button className="tool" aria-label="Поиск" title="Поиск"><Icon name="search" /></Button>}
       <Button className="tool bell" aria-label="Уведомления, есть новое" title="Уведомления"><Icon name="bell" /></Button>
-      <div className="profile-control" ref={profile} onBlur={event => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setProfileOpen(false);
-      }} onKeyDown={event => {
-        if (event.key === 'Escape' && profileOpen) {
-          event.stopPropagation();
-          setProfileOpen(false);
-          profile.current?.querySelector('button')?.focus();
-        }
-      }}>
-        <Button className="avatar" aria-label={user.profileLabel} title={user.name} aria-expanded={hasActions ? profileOpen : undefined}
-          aria-controls={profileOpen ? 'profile-actions' : undefined}
-          onClick={hasActions ? () => setProfileOpen(open => !open) : undefined}>{user.name[0]}</Button>
-        {profileOpen && <div id="profile-actions" className="profile-actions">
-          {onReset && <button type="button" onClick={() => { setProfileOpen(false); setConfirmReset(true); }}>Сбросить демоданные</button>}
-          {onLeave && <button type="button" onClick={() => { setProfileOpen(false); onLeave(); }}>{leaveLabel}</button>}
-        </div>}
-      </div>
+      <UserMenu user={user} {...profileActions} onReset={onReset && (() => setConfirmReset(true))}
+        onLeave={onLeave} leaveLabel={leaveLabel} />
     </div>
     {confirmReset && onReset && <TaskDialog title="Сбросить демоданные?" onClose={closeConfirmation}>
       <p className="task-dialog-summary">Задачи, результаты, диалоги, предложения и настройки ИИ этого демопроекта вернутся к исходному состоянию.</p>

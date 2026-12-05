@@ -261,7 +261,6 @@
   overflow-wrap: anywhere;
 }
 .mentor-modes button:hover { background: #81556364; }
-.mentor-modes button[aria-pressed="true"] { background: linear-gradient(115deg,#91606a,#895962); color: #fff5f4; }
 .mentor-copy {
   margin: 1.1rem 0 1.15rem;
   font-size: clamp(14px, 1.36vw, 23px);
@@ -325,7 +324,7 @@
   border-radius: .6rem;
 }
 .task-review-row legend { padding: 0 .24rem; color: var(--peach); }
-.tasks-view a:focus-visible, .task-field :is(textarea, select):focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+.tasks-view a:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
 
 @media (max-width: 900px) {
   .mentor-modes button { padding-inline: 2px; }

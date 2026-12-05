@@ -1,6 +1,6 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { Icon, type IconName } from '../../components/Icon';
-import { emptyIntake, initialPlan, projectCode, projectRoles, suggestRole,
+import { emptyIntake, initialPlan, projectCode, projectRoles, suggestRole, teamCountLabel, legacyProfileFields,
   type LocalProfile, type MemberIntake, type ProjectDraft, type ProjectSetupState, type RoleAssignment, type SetupStep } from '../../data/onboarding';
 import type { MentorMode } from '../../data/model';
 import { mentorModes } from '../../data/taskService';
@@ -20,16 +20,22 @@ export function StepColumns({ leftTitle, rightTitle, left, right }: {
   </div>;
 }
 
-const intakeFields = [
-  ['skills', 'Навыки'], ['experience', 'Опыт'], ['interests', 'Интересы'],
+const projectPreferenceFields = [
   ['preference', 'Предпочтительная роль'], ['availability', 'Доступное время']
 ] as const;
 
-export function IntakeFields({ value, onChange }: { value: MemberIntake; onChange: (value: MemberIntake) => void }) {
-  return <div className="setup-intake-fields">{intakeFields.map(([key, label]) => <label key={key} className="task-field">{label}
+export function ProjectPreferences({ value, onChange }: { value: MemberIntake; onChange: (value: MemberIntake) => void }) {
+  const previous = legacyProfileFields.filter(field => value[field]?.trim());
+  const labels = { skills: 'Навыки', experience: 'Опыт', interests: 'Интересы' };
+  return <><div className="setup-intake-fields">{projectPreferenceFields.map(([key, label]) => <label key={key} className="task-field">{label}
     <input value={value[key]} maxLength={key === 'preference' ? 70 : 220}
       onChange={event => onChange({ ...value, [key]: event.target.value })} />
-  </label>)}</div>;
+  </label>)}</div>
+    {previous.length > 0 && <details className="legacy-preferences onboarding-muted">
+      <summary>Прежние сведения в этом проекте</summary>
+      {previous.map(field => <p key={field}><strong>{labels[field]}</strong> · {value[field]}</p>)}
+    </details>}
+  </>;
 }
 
 function SetupNote({ name, icon, children }: { name: string; icon: IconName; children: ReactNode }) {
@@ -38,8 +44,8 @@ function SetupNote({ name, icon, children }: { name: string; icon: IconName; chi
   </div>;
 }
 
-export function TeamSetup({ draft, setup, profiles, onChange, onSolo }: {
-  draft: ProjectDraft; setup: ProjectSetupState; profiles: LocalProfile[]; onChange: (value: ProjectSetupState) => void; onSolo: () => void;
+export function TeamSetup({ draft, setup, profiles, onSolo }: {
+  draft: ProjectDraft; setup: ProjectSetupState; profiles: LocalProfile[]; onSolo: () => void;
 }) {
   const [expanded, setExpanded] = useState(false);
   const [feedback, setFeedback] = useState('');
@@ -56,42 +62,59 @@ export function TeamSetup({ draft, setup, profiles, onChange, onSolo }: {
       } catch { setFeedback('Код выделен. Скопируй его вручную.'); }
     }
   }
-  return <StepColumns leftTitle="Соберём команду" rightTitle="Знакомство с командой" left={<>
-    <p className="onboarding-intro">Пригласи участников, чтобы планировать работу и принимать решения вместе.</p>
-    <ul className="setup-members">{profiles.map(profile => <li className="setup-member" key={profile.id}>
-      <TeamAvatar name={profile.name} /><div><strong>{profile.name}</strong>
-        <p className="onboarding-muted">{profile.id === draft.ownerId ? 'Организатор проекта' : 'Участник команды'}</p></div>
-      {profile.id === draft.ownerId && <span className="onboarding-badge active-project">Организатор</span>}
-    </li>)}</ul>
-    <button type="button" className="task-button task-secondary setup-invite-button"
-      aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>+ Пригласить участника</button>
-    <div className="setup-code">
-      <label htmlFor="setup-invite-code">Код приглашения</label>
-      <div><input ref={input} id="setup-invite-code" title={code} value={code} readOnly />
-        <button type="button" className="task-button task-secondary" onClick={() => void copy()} aria-label="Скопировать код">
-          <Icon name="copy" />
+  return <section className="project-intake team-setup" aria-labelledby="setup-team-title">
+    <header className="project-intake-heading">
+      <h2 id="setup-team-title">Соберём команду</h2>
+      <p className="onboarding-intro">Пригласи участников сейчас или продолжи самостоятельно</p>
+    </header>
+    <div className="team-setup-scroll onboarding-scroll">
+      <div className="team-setup-body project-intake-fields">
+        <div className="team-setup-roster-heading">
+          <h3 id="setup-roster-title">Участники проекта</h3>
+          <span>{teamCountLabel(profiles.length)}</span>
+        </div>
+        <ul className="team-setup-roster onboarding-scroll" aria-labelledby="setup-roster-title" tabIndex={0}>
+          {profiles.map((profile, index) => {
+            const organizer = profile.id === draft.ownerId;
+            const roles = (setup.roles[profile.id] ?? []).map(role => role.title.trim()).filter(Boolean);
+            return <li key={profile.id}>
+              <TeamAvatar name={profile.name} index={index} />
+              <div><strong>{profile.name}</strong>
+                <p className="onboarding-muted">{[organizer ? 'Организатор проекта' : roles.length ? '' : 'Участник команды',
+                  ...roles, organizer ? 'Ты' : ''].filter(Boolean).join(' · ')}</p>
+              </div>
+            </li>;
+          })}
+        </ul>
+        <div className="setup-code">
+          <label htmlFor="setup-invite-code">Код приглашения</label>
+          <div><input ref={input} id="setup-invite-code" title={code} value={code} readOnly />
+            <button type="button" className="task-button task-secondary" onClick={() => void copy()} aria-label="Скопировать код">
+              <Icon name="copy" />
+            </button>
+          </div>
+          <p className="onboarding-muted">Код работает для локальных профилей на этом устройстве.</p>
+          {feedback && <p role="status">{feedback}</p>}
+        </div>
+        <button type="button" className="task-button task-primary setup-invite-button"
+          aria-expanded={expanded} aria-controls="setup-invite-help" onClick={() => setExpanded(!expanded)}>
+          <Icon name="people" />Пригласить участника
+        </button>
+        <p hidden={!expanded} id="setup-invite-help" className="onboarding-muted">
+          Участник входит в свой профиль и вводит код в разделе «Твои проекты». Рабочая область откроется после запуска проекта.
+        </p>
+        <button type="button" className="onboarding-text-link setup-inline-link team-setup-solo" onClick={onSolo}>
+          Продолжить самостоятельно <Icon name="arrow" />
         </button>
       </div>
-      <p className="onboarding-muted">Код работает для локальных профилей на этом устройстве.</p>
-      {expanded && <p className="onboarding-muted">Участник входит в свой профиль и вводит код в разделе «Твои проекты». Рабочая область откроется после запуска проекта организатором.</p>}
-      {feedback && <p role="status">{feedback}</p>}
     </div>
-    <button type="button" className="onboarding-text-link setup-inline-link" onClick={onSolo}>Продолжить самостоятельно <Icon name="arrow" /></button>
-  </>} right={<>
-    <div className="setup-notes">
-      <SetupNote name="Единое рабочее пространство" icon="people">Задачи, решения и материалы в контексте одного проекта.</SetupNote>
-      <SetupNote name="Навыки и предпочтения" icon="sparks">Укажи, что умеешь и чем хочешь заниматься. Это поможет предложить роль.</SetupNote>
-      <SetupNote name="Гибкое подключение" icon="layers">Настройку можно продолжить самостоятельно и пригласить команду позже.</SetupNote>
-    </div>
-    <h3 className="setup-subheading">Твой профиль в проекте</h3>
-    <IntakeFields value={setup.intake[draft.ownerId] ?? emptyIntake}
-      onChange={value => onChange({ ...setup, intake: { ...setup.intake, [draft.ownerId]: value } })} />
-  </>} />;
+  </section>;
 }
 
 const customRole = 'Другая роль';
-export function RolesSetup({ setup, profiles, onChange }: {
-  setup: ProjectSetupState; profiles: LocalProfile[]; onChange: (value: ProjectSetupState) => void;
+export function RolesSetup({ setup, profiles, ownerId, onEditProfile, onChange }: {
+  setup: ProjectSetupState; profiles: LocalProfile[]; ownerId: string;
+  onEditProfile: () => void; onChange: (value: ProjectSetupState) => void;
 }) {
   function storeRoles(id: string, roles: RoleAssignment[]) {
     onChange({ ...setup, roles: { ...setup.roles, [id]: roles } });
@@ -106,6 +129,7 @@ export function RolesSetup({ setup, profiles, onChange }: {
     <p className="onboarding-intro">Назначь участникам одну или несколько ролей. Роль можно уточнить позже.</p>
     <ul className="setup-members">{profiles.map(profile => {
       const roles = setup.roles[profile.id] ?? [];
+      const preferences = setup.intake[profile.id] ?? emptyIntake;
       return <li className="setup-role-group" key={profile.id}>
         <header><TeamAvatar name={profile.name} /><div><strong>{profile.name}</strong>
           <p className="onboarding-muted">{roles.map(role => role.title).filter(Boolean).join(' · ') || 'Роль не определена'}</p></div></header>
@@ -120,27 +144,37 @@ export function RolesSetup({ setup, profiles, onChange }: {
               onChange={event => update({ title: event.target.value === customRole ? '' : event.target.value })}>
               {projectRoles.map(option => <option key={option}>{option}</option>)}<option>{customRole}</option>
             </select>
-            <button type="button" className="onboarding-text-link" aria-label={'Убрать ' + label}
-              onClick={() => storeRoles(profile.id, roles.filter(item => item.id !== role.id))}>Убрать</button>
+            <button type="button" className="setup-remove-role" aria-label="Удалить роль" title="Удалить роль"
+              onClick={() => storeRoles(profile.id, roles.filter(item => item.id !== role.id))}><Icon name="trash" /></button>
             {!known && <input aria-label={'Название: ' + label} value={role.title} maxLength={70}
               placeholder="Своя роль" onChange={event => update({ title: event.target.value })} />}
-            <input aria-label={'Ответственность: ' + label} value={role.responsibility} maxLength={140}
-              placeholder="Зона ответственности" onChange={event => update({ responsibility: event.target.value })} />
+            <label className="task-field setup-role-responsibility">Зона ответственности
+              <input aria-label={'Зона ответственности: ' + label} value={role.responsibility} maxLength={140}
+                placeholder="Разработка интерфейса, интеграция с API…" onChange={event => update({ responsibility: event.target.value })} />
+            </label>
           </div>;
         })}
         <button className="onboarding-text-link setup-inline-link" type="button" onClick={() => addRole(profile.id)}>
           + Добавить роль <span className="sr-only">{profile.name}</span>
         </button>
+        {profile.id === ownerId ? <div className="setup-role-preferences">
+          <ProjectPreferences value={preferences} onChange={value => onChange({
+            ...setup, intake: { ...setup.intake, [profile.id]: value }
+          })} />
+        </div> : preferences.availability && <p className="onboarding-muted">Доступное время · {preferences.availability}</p>}
       </li>;
     })}</ul>
   </>} right={<div className="setup-notes">{profiles.map(profile => {
-    const suggestion = suggestRole(setup.intake[profile.id] ?? emptyIntake);
+    const suggestion = suggestRole(profile, setup.intake[profile.id] ?? emptyIntake);
     const accepted = suggestion && setup.roles[profile.id]?.some(role => role.title === suggestion.role);
     return <SetupNote key={profile.id} name={profile.name} icon="sparks">
       {suggestion ? <>{suggestion.reason} Предложение: <strong>{suggestion.role}</strong>.
         {!accepted && <button type="button" className="onboarding-text-link setup-inline-link" onClick={() => addRole(profile.id, suggestion.role)}>
           Принять роль <span className="sr-only">для {profile.name}</span>
         </button>}</> : 'Недостаточно сведений для рекомендации. Роль можно выбрать вручную.'}
+      {profile.id === ownerId && <button type="button" className="onboarding-text-link setup-inline-link" onClick={onEditProfile}>
+        Личный профиль
+      </button>}
     </SetupNote>;
   })}</div>} />;
 }

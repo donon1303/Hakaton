@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Link, Navigate, Route, Routes, useNavigate, useParams } from 'react-router-dom';
+import type { ProfileActions } from '../pages/onboarding/PersonalProfile';
 import type { ProjectPicker } from '../components/Header';
 import type { TeamSettings } from '../data/teamModel';
 import type { WorkspaceData } from '../data/model';
@@ -19,7 +20,7 @@ import { useTeam } from '../data/useTeam';
 import { sharedChatProposals } from '../data/teamModel';
 import { useChat } from '../data/useChat';
 
-interface WorkspaceNavigation { onLeave: () => void; leaveLabel: string; picker: ProjectPicker; onSettingsChange?: (settings: TeamSettings) => boolean }
+interface WorkspaceNavigation { onLeave: () => void; leaveLabel: string; picker: ProjectPicker; profileActions: ProfileActions; onSettingsChange?: (settings: TeamSettings) => boolean }
 
 export function App({ data, ...navigation }: { data: WorkspaceData } & WorkspaceNavigation) {
   const [resetCount, setResetCount] = useState(0);
@@ -33,7 +34,7 @@ export function App({ data, ...navigation }: { data: WorkspaceData } & Workspace
   return <Workspace key={resetCount} data={data} onReset={data.demo ? reset : undefined} {...navigation} />;
 }
 
-function Workspace({ data, onReset, onLeave, leaveLabel, picker, onSettingsChange }: { data: WorkspaceData; onReset?: () => boolean } & WorkspaceNavigation) {
+function Workspace({ data, onReset, onLeave, leaveLabel, picker, profileActions, onSettingsChange }: { data: WorkspaceData; onReset?: () => boolean } & WorkspaceNavigation) {
   const store = useTaskProgress(data.user.id, data.project.id, data.onboarding?.mentorMode);
   const team = useTeam(data, onSettingsChange);
   const chat = useChat(data, store, team.settings);
@@ -54,7 +55,7 @@ function Workspace({ data, onReset, onLeave, leaveLabel, picker, onSettingsChang
     '/tasks': <TaskOverview sprint={sprint} tasks={data.tasks} recommendation={recommendation} store={store} />
   };
   return <Routes>
-    <Route element={<AppLayout data={details} onReset={onReset} onLeave={onLeave} leaveLabel={leaveLabel} picker={picker} />}>
+    <Route element={<AppLayout profileActions={profileActions} data={details} onReset={onReset} onLeave={onLeave} leaveLabel={leaveLabel} picker={picker} />}>
       {sections.map(section =>
         <Route key={section.path} path={section.path} element={pages[section.path] ?? <h1>{section.label}</h1>} />
       )}

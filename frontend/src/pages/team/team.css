@@ -148,7 +148,7 @@
   cursor: pointer;
 }
 .team-segment span:hover { background: #ffb3a125; }
-.team-segment input:checked + span { background: #ad7369; color: #23171d; font-weight: 750; }
+.team-segment input:checked + span { font-weight: 750; }
 .team-segment input:focus-visible + span { outline: var(--focus-ring); outline-offset: -2px; }
 .team-permission {
   display: flex;

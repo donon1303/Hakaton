@@ -3,7 +3,9 @@ import type { ReactNode } from 'react';
 import type { CriterionStatus, Task, TaskProgress, WorkResult } from '../../data/model';
 import { canComplete, emptyResult, uncheckedReview } from '../../data/taskService';
 
-export function TaskDialog({ title, children, onClose }: { title: string; children: ReactNode; onClose: () => void }) {
+export function TaskDialog({ title, children, onClose, className }: {
+  title: string; children: ReactNode; onClose: () => void; className?: string;
+}) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const el = dialog.current!;
@@ -14,7 +16,7 @@ export function TaskDialog({ title, children, onClose }: { title: string; childr
       if (previous instanceof HTMLElement && previous.isConnected) previous.focus({ preventScroll: true });
     };
   }, []);
-  return <dialog className="task-dialog" ref={dialog} aria-labelledby="task-dialog-title"
+  return <dialog className={className ? 'task-dialog ' + className : 'task-dialog'} ref={dialog} aria-labelledby="task-dialog-title"
     onCancel={event => { event.preventDefault(); onClose(); }}>
     <header className="task-dialog-heading">
       <h2 id="task-dialog-title">{title}</h2>

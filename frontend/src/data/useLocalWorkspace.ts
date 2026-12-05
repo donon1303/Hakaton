@@ -1,10 +1,13 @@
 import { useState } from 'react';
-import { blankDraft, demoInvitation, projectCode, requiredProjectDetails, setupFor, type MemberIntake, type LocalProfile, type ProjectDraft, type WorkspaceSession } from './onboarding';
+import { blankDraft, demoInvitation, projectCode, requiredProjectDetails, setupFor, type MemberIntake, type LocalProfile, type PersonalDetails, type ProjectDraft, type WorkspaceSession } from './onboarding';
+
+import { migrateLocalProfiles } from './migrateLocalProfiles';
 
 export const localWorkspaceKey = 'ai-teamlead.local-workspace.v1';
 
 export interface LocalWorkspace {
   profiles: LocalProfile[];
+  demoProfile?: LocalProfile;
   drafts: ProjectDraft[];
   session: WorkspaceSession;
 }
@@ -19,7 +22,7 @@ function readWorkspace(): LocalWorkspace {
       !saved.session || !['demo', 'projects', 'welcome', 'project'].includes(saved.session.mode)) {
     throw new Error('Invalid local workspace');
   }
-  return saved;
+  return { ...saved, ...migrateLocalProfiles(saved.profiles, saved.drafts) };
 }
 
 export function useLocalWorkspace() {
@@ -46,6 +49,21 @@ export function useLocalWorkspace() {
     const id = crypto.randomUUID();
     const next: LocalProfile = { id, name, profileLabel: 'Локальный профиль: ' + name };
     return save({ ...data, profiles: [...data.profiles, next], session: { mode: 'projects', profileId: id } });
+  }
+
+  function updateProfile(current: LocalProfile, value: string, fields: PersonalDetails): string {
+    const guest = data.session.mode === 'demo' && !data.session.profileId;
+    if (!guest && (data.session.mode === 'welcome' || profile?.id !== current.id)) return 'Этот профиль недоступен.';
+    const name = value.trim();
+    if (!name || name.length > 60) return 'Введи имя длиной до 60 символов.';
+    if (!guest && data.profiles.some(item => item.id !== current.id && item.name.toLocaleLowerCase('ru') === name.toLocaleLowerCase('ru'))) {
+      return 'Профиль с таким именем уже есть.';
+    }
+    const next = { ...current, name, personal: fields,
+      profileLabel: name === current.name ? current.profileLabel : (guest ? 'Профиль ' : 'Локальный профиль: ') + name };
+    return save(guest ? { ...data, demoProfile: next }
+      : { ...data, profiles: data.profiles.map(item => item.id === current.id ? next : item) })
+      ? '' : 'Не удалось сохранить личный профиль.';
   }
 
   function openProfile(id: string) {
@@ -107,7 +125,7 @@ export function useLocalWorkspace() {
   }
 
   return { data, profile, error: loaded.error || error,
-    createProfile, openProfile, openDemo, welcome, joinDemo, createDraft, updateDraft, joinProject, updateIntake, openProject };
+    createProfile, updateProfile, openProfile, openDemo, welcome, joinDemo, createDraft, updateDraft, joinProject, updateIntake, openProject };
 }
 
 export type LocalWorkspaceStore = ReturnType<typeof useLocalWorkspace>;

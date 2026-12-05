@@ -7,8 +7,23 @@ export const projectStages = [
 ] as const;
 export type InitialStage = (typeof projectStages)[number];
 
+export interface PersonalDetails {
+  about: string;
+  skills: string;
+  experience: string;
+  interests: string;
+  specialization: string;
+}
+export const emptyPersonalDetails: PersonalDetails = {
+  about: '', skills: '', experience: '', interests: '', specialization: ''
+};
 export interface LocalProfile extends User {
   demoMembership?: boolean;
+  personal?: PersonalDetails;
+}
+
+export function splitProfileSkills(skills: string) {
+  return [...new Set(skills.split(/[,;\n]+/).map(skill => skill.trim()).filter(Boolean))];
 }
 export interface ProjectDetails {
   name: string;
@@ -21,6 +36,7 @@ export type DraftMaterial =
   | { id: string; kind: 'file'; name: string; format: string; size: number }
   | { id: string; kind: 'link'; url: string };
 export interface IntakeMessage { id: string; description: string; reply: string }
+export type ProjectIntakeMode = 'manual' | 'assistant';
 export interface ProjectDraft {
   id: string;
   ownerId: string;
@@ -30,6 +46,7 @@ export interface ProjectDraft {
   messages: IntakeMessage[];
   materials: DraftMaterial[];
   stepComplete: boolean;
+  intakeMode?: ProjectIntakeMode;
   setup?: ProjectSetupState;
   active?: boolean;
 }
@@ -40,11 +57,12 @@ export type WorkspaceSession =
   | { mode: 'project'; profileId: string; projectId: string };
 
 export const projectDetailLabels = {
-  name: 'Название проекта', goal: 'Цель', deadline: 'Сроки', stage: 'Текущий этап', constraints: 'Ограничения'
+  name: 'Название проекта', goal: 'Цель проекта', deadline: 'Сроки', stage: 'Текущий этап', constraints: 'Ограничения'
 };
 const labels = new Map<string, keyof ProjectDetails>(Object.entries(projectDetailLabels)
   .map(([key, label]) => [label.toLocaleLowerCase('ru'), key as keyof ProjectDetails]));
 labels.set('название', 'name');
+labels.set('цель', 'goal');
 labels.set('этап', 'stage');
 
 export const demoInvitation = 'TEAMLEAD-DEMO';
@@ -76,24 +94,32 @@ export function reviewDescription(draft: ProjectDraft, description: string) {
   const missing = requiredProjectDetails.find(field => !draft.details[field].trim() && !suggestions[field]);
   const proposed = Object.keys(suggestions).length > 0;
   const question = missing ? intakeQuestions[missing]
-    : proposed ? 'Проверь и подтверди предложенные сведения справа.' : 'Основные сведения уже заполнены. Проверь их перед продолжением.';
-  const reply = proposed && missing ? 'Справа предложены сведения из твоего сообщения. Проверь их. ' + question : question;
+    : proposed ? 'Основные сведения собраны. Открой «Проверить сведения», чтобы сверить и подтвердить их.' : 'Основные сведения уже заполнены. Проверь их перед продолжением.';
+  const reply = proposed && missing ? 'Я выделил сведения из твоего сообщения. ' + question : question;
   return { suggestions, reply };
 }
 
 export const requiredProjectDetails = ['name', 'goal', 'stage'] as const;
 const intakeQuestions = {
-  name: 'Как называется проект? Укажи название справа или напиши «Название: …».',
-  goal: 'Какой результат должен дать проект? Укажи цель справа или напиши «Цель: …».',
-  stage: 'На каком этапе проект сейчас? Выбери подходящий вариант справа.'
+  name: 'Как называется проект? Напиши «Название: …».',
+  goal: 'Какой результат должен дать проект? Напиши «Цель: …».',
+  stage: 'На каком этапе проект сейчас? Напиши «Этап: Есть только идея» или выбери текущий этап в форме.'
 };
+
+export function detailsForReview({ details, suggestions }: ProjectDraft): ProjectDetails {
+  return {
+    name: details.name || suggestions.name || '',
+    goal: details.goal || suggestions.goal || '',
+    stage: details.stage || suggestions.stage || '',
+    deadline: details.deadline || suggestions.deadline || '',
+    constraints: details.constraints || suggestions.constraints || ''
+  };
+}
 
 export type SetupStep = 1 | 2 | 3 | 4 | 5;
 export type StepState = 'done' | 'skipped';
-export interface MemberIntake {
-  skills: string;
-  experience: string;
-  interests: string;
+export const legacyProfileFields = ['skills', 'experience', 'interests'] as const;
+export interface MemberIntake extends Partial<Pick<PersonalDetails, typeof legacyProfileFields[number]>> {
   preference: string;
   availability: string;
 }
@@ -112,7 +138,7 @@ export interface ProjectSetupState {
   mentorMode: MentorMode;
   planText?: string;
 }
-export const emptyIntake: MemberIntake = { skills: '', experience: '', interests: '', preference: '', availability: '' };
+export const emptyIntake: MemberIntake = { preference: '', availability: '' };
 
 export function setupFor(draft: ProjectDraft): ProjectSetupState {
   return draft.setup ?? {
@@ -120,6 +146,12 @@ export function setupFor(draft: ProjectDraft): ProjectSetupState {
     results: draft.stepComplete ? { 1: 'done' } : {},
     memberIds: [], intake: {}, roles: {}, settings: defaultTeamSettings, mentorMode: 'mentor'
   };
+}
+
+const memberCount = new Intl.PluralRules('ru');
+export function teamCountLabel(count: number) {
+  const form = memberCount.select(count);
+  return count + ' ' + (form === 'one' ? 'участник' : form === 'few' ? 'участника' : 'участников');
 }
 
 export function projectCode(project: ProjectDraft) {
@@ -148,10 +180,22 @@ const skillRoles = [
   ['BPMN|UML', 'Аналитик']
 ] as const;
 
-export function suggestRole(intake: MemberIntake) {
-  if (intake.preference.trim()) return { role: intake.preference.trim(), reason: 'Указана предпочтительная роль.' };
-  for (const [keywords, role] of skillRoles) {
-    const found = keywords.split('|').find(skill => intake.skills.toLowerCase().split(/[,;\s]+/).includes(skill.toLowerCase()));
-    if (found) return { role, reason: 'Указан навык ' + found + '.' };
+export function suggestRole(profile: LocalProfile, intake: MemberIntake) {
+  if (intake.preference.trim()) return { role: intake.preference.trim(), reason: 'Указана предпочтительная роль в проекте.' };
+  const personal = profile.personal;
+  if (!personal) return;
+  if (personal.specialization.trim()) {
+    return { role: personal.specialization.trim(), reason: 'Учтена специализация из личного профиля.' };
+  }
+  const sources = [
+    [personal.skills, 'Учтены навыки из личного профиля.'],
+    [personal.experience, 'Учтён опыт из личного профиля.'],
+    [personal.interests, 'Учтены интересы из личного профиля.']
+  ] as const;
+  for (const [source, reason] of sources) {
+    const words = new Set(source.toLowerCase().split(/[^\p{L}\p{N}.]+/u).map(word => word.replace(/\.$/, '')));
+    for (const [keywords, role] of skillRoles) {
+      if (keywords.split('|').some(skill => words.has(skill.toLowerCase()))) return { role, reason };
+    }
   }
 }

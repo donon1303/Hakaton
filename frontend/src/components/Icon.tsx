@@ -19,6 +19,8 @@ const shapes = {
   'calendar': <><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M8 15h2m4 0h2"/></>,
   'warning': <><path d="m10.4 4.9-8 13.5a1.6 1.6 0 0 0 1.4 2.4h16.4a1.6 1.6 0 0 0 1.4-2.4l-8-13.5a1.8 1.8 0 0 0-3.2 0Z"/><path d="M12 10v4m0 3v.3"/></>,
   'copy': <><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></>,
+  'pen': <path d="m4 20 1-5L16.5 3.5l4 4L9 19zM14.5 5.5l4 4"/>,
+  'trash': <path d="M3.5 6h17M9 6V3.5h6V6M5.5 6l1 13a1.6 1.6 0 0 0 1.6 1.5h7.8a1.6 1.6 0 0 0 1.6-1.5l1-13M10 10v6.5m4-6.5v6.5"/>,
   'external': <><path d="M5 19 18 6M8.5 6H18v9.5"/></>,
 };
 

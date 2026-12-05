@@ -1,37 +1,24 @@
-import { useRef, useState } from 'react';
-import type { FormEvent } from 'react';
+import { useState } from 'react';
 import { Icon } from '../../components/Icon';
 import {
-  allowedFileTypes, detailLimits, projectDetailLabels, projectStages, requiredProjectDetails, reviewDescription, setupFor,
-  type DraftMaterial, type LocalProfile, type ProjectDetails, type ProjectDraft, type ProjectSetupState, type SetupStep, type StepState
+  detailsForReview, requiredProjectDetails, setupFor,
+  type LocalProfile, type ProjectDetails, type ProjectDraft, type ProjectSetupState, type SetupStep, type StepState
 } from '../../data/onboarding';
 import { defaultTeamSettings } from '../../data/teamModel';
 import { AISetup, RolesSetup, StartSetup, TeamSetup } from './SetupSteps';
 import { OnboardingShell } from './OnboardingScreens';
+import { ProjectIntake } from './ProjectIntake';
 
 const steps = ['Проект', 'Команда', 'Роли', 'Настройки ИИ', 'Начало работы'];
-const fields = [
-  ['name', 'folder', 'Пока не определено'], ['goal', 'target', 'Ожидает уточнения'],
-  ['deadline', 'calendar', 'Не указаны'], ['stage', 'layers', 'Не определён'],
-  ['constraints', 'warning', 'Ожидают уточнения']
-] as const;
-
-export function ProjectSetup({ draft, profiles, onSave, onExit, onStart, error }: {
+export function ProjectSetup({ draft, profiles, onSave, onEditProfile, onExit, onStart, error }: {
   draft: ProjectDraft; profiles: LocalProfile[]; onSave: (draft: ProjectDraft) => boolean;
-  onExit: () => void; onStart: () => void; error: string;
+  onEditProfile: () => void; onExit: () => void; onStart: () => void; error: string;
 }) {
   const [feedback, setFeedback] = useState('');
   const setup = setupFor(draft);
   const step = setup.step;
-  const nameInput = useRef<HTMLInputElement>(null);
-
-  function send(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const description = draft.input.trim();
-    if (!description) return;
-    const { suggestions, reply } = reviewDescription(draft, description);
-    onSave({ ...draft, input: '', suggestions, messages: [...draft.messages, { id: crypto.randomUUID(), description, reply }] });
-  }
+  const mode = draft.intakeMode ?? 'manual';
+  const pending = Object.keys(draft.suggestions).length > 0;
 
   function changeDetail<K extends keyof ProjectDetails>(key: K, value: ProjectDetails[K]) {
     const suggestions = { ...draft.suggestions };
@@ -56,8 +43,16 @@ export function ProjectSetup({ draft, profiles, onSave, onExit, onStart, error }
       onStart();
       return;
     }
+    const details = step === 1 ? detailsForReview(draft) : draft.details;
     if (step === 1) {
-      const missing = requiredProjectDetails.find(key => !draft.details[key].trim());
+      const missing = requiredProjectDetails.find(key => !details[key].trim());
+      if (mode === 'assistant' && (pending || missing)) {
+        if (onSave({ ...draft, intakeMode: 'manual' })) {
+          setFeedback(pending ? 'Проверь предложенные значения и нажми «Далее», чтобы подтвердить их.'
+            : 'Заполни название, цель и текущий этап проекта.');
+        }
+        return;
+      }
       if (missing) {
         setFeedback('Укажи ' + (missing === 'name' ? 'название проекта' : missing === 'goal' ? 'цель проекта' : 'текущий этап') + ' или подтверди предложенное значение.');
         document.getElementById('setup-field-' + missing)?.focus();
@@ -65,8 +60,10 @@ export function ProjectSetup({ draft, profiles, onSave, onExit, onStart, error }
       }
     }
     const target = (step + 1) as SetupStep;
-    if (onSave({ ...draft, stepComplete: step === 1 || draft.stepComplete, setup: {
-      ...configuration, step: target, reached: Math.max(target, setup.reached) as SetupStep,
+    if (onSave({ ...draft, details, suggestions: step === 1 ? {} : draft.suggestions,
+      stepComplete: step === 1 || draft.stepComplete, setup: {
+      ...configuration, planText: details.stage !== draft.details.stage ? undefined : configuration.planText,
+      step: target, reached: Math.max(target, setup.reached) as SetupStep,
       results: { ...configuration.results, [step]: result }
     } })) setFeedback('');
   }
@@ -87,68 +84,18 @@ export function ProjectSetup({ draft, profiles, onSave, onExit, onStart, error }
           </button>
         </li>;
       })}</ol>
-      {step === 1 && <div className="onboarding-setup-columns">
-        <section className="onboarding-input-side onboarding-scroll" aria-labelledby="setup-chat-title" tabIndex={0}>
-          <h2 id="setup-chat-title">Над чем будем работать?</h2>
-          <p className="onboarding-intro">Расскажи о своей идее или прикрепи задание.<br />Я помогу определить цели, этапы и составить план.</p>
-          {draft.messages.length > 0 && <div className="onboarding-chat-log" role="log" aria-label="История знакомства с проектом">
-            {draft.messages.map(message => <article key={message.id}>
-              <p className="onboarding-chat-user">{message.description}</p>
-              <p className="onboarding-chat-answer"><Icon name="sparks" /><span>{message.reply}</span></p>
-            </article>)}
-          </div>}
-          <form onSubmit={send} className="onboarding-compose">
-            <label className="sr-only" htmlFor="project-description">Описание проекта</label>
-            <textarea id="project-description" placeholder="Опиши свой проект…" rows={draft.messages.length ? 2 : 3} maxLength={5000} value={draft.input}
-              onChange={event => onSave({ ...draft, input: event.target.value })} />
-            <div className="onboarding-compose-actions">
-              <label htmlFor="setup-attachments" className="onboarding-compose-paperclip" title="Прикрепить файл"><Icon name="paperclip" /><span className="sr-only">Прикрепить файл</span></label>
-              <button type="submit" aria-label="Отправить описание" title="Отправить описание" disabled={!draft.input.trim()}><Icon name="arrow" /></button>
-            </div>
-          </form>
-          <SetupMaterials materials={draft.materials} onChange={materials => onSave({ ...draft, materials })} />
-        </section>
-        <section className="onboarding-detail-side onboarding-scroll" aria-labelledby="setup-details-title" tabIndex={0}>
-          <h2 id="setup-details-title">Что мы уже знаем</h2>
-          {fields.map(([key, icon, placeholder]) => {
-            const id = 'setup-field-' + key;
-            const value = draft.details[key];
-            const suggestion = draft.suggestions[key];
-            return <div className="onboarding-detail" key={key}>
-              <Icon name={icon} />
-              <div>
-                <label htmlFor={id}>{projectDetailLabels[key]}</label>
-                {key === 'stage' ? <select id={id} value={value} onChange={event => {
-                  const stage = projectStages.find(item => item === event.target.value);
-                  changeDetail('stage', stage ?? '');
-                }}>
-                  <option value="">{placeholder}</option>
-                  {projectStages.map(stage => <option key={stage}>{stage}</option>)}
-                </select> : key === 'goal' || key === 'constraints'
-                  ? <textarea id={id} rows={value.length > 44 ? 2 : 1} placeholder={placeholder} maxLength={detailLimits[key]} value={value}
-                    onChange={event => changeDetail(key, event.target.value)} />
-                  : <input id={id} ref={key === 'name' ? nameInput : undefined} placeholder={placeholder} maxLength={detailLimits[key]} value={value}
-                    onChange={event => changeDetail(key, event.target.value)} />}
-                {suggestion && <div className="onboarding-suggestion">
-                  <span>Из твоего описания: <strong>{suggestion}</strong></span>
-                  <button type="button" onClick={() => changeDetail(key, suggestion)} aria-label={'Подтвердить: ' + projectDetailLabels[key]}>
-                    Подтвердить
-                  </button>
-                </div>}
-              </div>
-            </div>;
-          })}
-        </section>
-      </div>}
-      {step === 2 && <TeamSetup draft={draft} setup={setup} profiles={profiles} onChange={changeSetup} onSolo={() => next('skipped')} />}
-      {step === 3 && <RolesSetup setup={setup} profiles={profiles} onChange={changeSetup} />}
+      {step === 1 && <ProjectIntake draft={draft} mode={mode} onSave={onSave} onDetailChange={changeDetail}
+        onModeChange={intakeMode => {
+          if (onSave({ ...draft, intakeMode })) setFeedback('');
+        }} />}
+      {step === 2 && <TeamSetup draft={draft} setup={setup} profiles={profiles} onSolo={() => next('skipped')} />}
+      {step === 3 && <RolesSetup setup={setup} profiles={profiles} ownerId={draft.ownerId} onEditProfile={onEditProfile} onChange={changeSetup} />}
       {step === 4 && <AISetup setup={setup} onChange={changeSetup} />}
       {step === 5 && <StartSetup draft={draft} setup={setup} profiles={profiles} onEdit={goTo} onChange={changeSetup} />}
       {(error || feedback) && <p role="alert" className="onboarding-setup-feedback onboarding-error">{error || feedback}</p>}
       <footer className="onboarding-setup-footer">
         <button type="button" className="onboarding-text-link onboarding-back"
           onClick={() => step === 1 ? onExit() : goTo((step - 1) as SetupStep)}><Icon name="arrow" />Назад</button>
-        {step === 1 && <button type="button" className="onboarding-text-link" onClick={() => nameInput.current?.focus()}>Заполнить вручную</button>}
         {step === 3 && <button type="button" className="onboarding-text-link" onClick={() => next('skipped')}>Пропустить этот шаг</button>}
         {step === 4 && <button type="button" className="onboarding-text-link"
           onClick={() => changeSetup({ ...setup, settings: defaultTeamSettings, mentorMode: 'mentor' })}>
@@ -160,69 +107,4 @@ export function ProjectSetup({ draft, profiles, onSave, onExit, onStart, error }
       </footer>
     </main>
   </OnboardingShell>;
-}
-
-function displaySize(bytes: number) {
-  const format = new Intl.NumberFormat('ru', { maximumFractionDigits: 1 });
-  return bytes < 1024 ? bytes + ' Б' : bytes < 1024 * 1024
-    ? format.format(bytes / 1024) + ' КБ' : format.format(bytes / (1024 * 1024)) + ' МБ';
-}
-function SetupMaterials({ materials, onChange }: { materials: DraftMaterial[]; onChange: (materials: DraftMaterial[]) => void }) {
-  const [link, setLink] = useState('');
-  const [error, setError] = useState('');
-
-  function addFiles(list: FileList | null) {
-    const files = Array.from(list ?? []);
-    const added: DraftMaterial[] = [];
-    let invalid = false;
-    for (const file of files) {
-      const format = file.name.split('.').at(-1)?.toLowerCase() ?? '';
-      if (!allowedFileTypes.some(item => item === format)) {
-        invalid = true;
-        continue;
-      }
-      if ([...materials, ...added].some(item => item.kind === 'file' && item.name === file.name && item.size === file.size)) continue;
-      added.push({ id: crypto.randomUUID(), kind: 'file', name: file.name, size: file.size, format: format.toUpperCase() });
-    }
-    if (added.length) onChange([...materials, ...added]);
-    setError(invalid ? 'Можно прикрепить файлы PDF, DOCX, TXT и MD.' : '');
-  }
-
-  function addLink(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    try {
-      const url = new URL(link.trim());
-      if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password) throw new Error();
-      if (!materials.some(item => item.kind === 'link' && item.url === url.href)) {
-        onChange([...materials, { id: crypto.randomUUID(), kind: 'link', url: url.href }]);
-      }
-      setLink('');
-      setError('');
-    } catch {
-      setError('Укажи ссылку, которая начинается с https:// или http://.');
-    }
-  }
-
-  return <div className="onboarding-attachments">
-    <label className="onboarding-drop" htmlFor="setup-attachments">
-      <Icon name="paperclip" /><span><strong>Прикрепить задание или материалы</strong><small>PDF, DOCX, TXT, MD</small></span>
-    </label>
-    <input className="sr-only" id="setup-attachments" type="file" multiple accept=".pdf,.docx,.txt,.md"
-      onChange={event => { addFiles(event.target.files); event.target.value = ''; }} />
-    <form className="onboarding-add-link" onSubmit={addLink}>
-      <label className="sr-only" htmlFor="setup-material-link">Ссылка на материал</label>
-      <input id="setup-material-link" placeholder="Ссылка на материал" maxLength={2048} value={link} onChange={event => setLink(event.target.value)} />
-      <button type="submit" className="onboarding-text-link" disabled={!link.trim()}>Добавить ссылку</button>
-    </form>
-    <p className="onboarding-muted onboarding-attachment-note">Деморежим · сохраняются ссылки и сведения о файлах. Содержимое файлов не читается.</p>
-    {error && <p role="alert" className="onboarding-error">{error}</p>}
-    {materials.length > 0 && <ul className="onboarding-material-list" aria-label="Прикреплённые материалы">{materials.map(item => {
-      const title = item.kind === 'file' ? item.name : item.url;
-      return <li key={item.id}><Icon name={item.kind === 'file' ? 'document' : 'external'} />
-        <span><strong>{title}</strong><small>{item.kind === 'file' ? item.format + ' · ' + displaySize(item.size) : 'Ссылка'}</small></span>
-        <button type="button" className="onboarding-material-remove" aria-label={'Удалить: ' + title}
-          onClick={() => onChange(materials.filter(material => material.id !== item.id))}>×</button>
-      </li>;
-    })}</ul>}
-  </div>;
 }
