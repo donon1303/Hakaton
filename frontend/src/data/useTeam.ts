@@ -57,7 +57,7 @@ export function useTeam(data: WorkspaceData, onSettingsChange?: (settings: TeamS
     if (!title.trim() || !proposed.trim() || !reason.trim()) return;
     const id = 'council-' + crypto.randomUUID();
     const proposal: CouncilProposal = { ...draft, title: title.trim(), proposed: proposed.trim(), reason: reason.trim(),
-      id, author: data.user.name, status: 'pending' };
+      id, author: data.user.name, status: 'pending', publishedAt: new Date().toISOString() };
     if (save({ ...state, proposals: [proposal, ...state.proposals] })) return id;
   }
 

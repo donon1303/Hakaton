@@ -1,3 +1,4 @@
+import type { MemoryEntry } from './personalMemory';
 import type { CouncilProposal, TeamSettings } from './teamModel';
 import type { Task, TaskProgress, WorkspaceData } from './model';
 import type { ChatAnswer, ChatContext, ChatIntent, ChatReference } from './chatModel';
@@ -20,9 +21,15 @@ interface Request { text: string; context: ChatContext; intent?: ChatIntent }
 
 // Uses workspace facts and current task progress. The interface also supports an asynchronous backend.
 export async function answerFromWorkspace(request: Request, data: WorkspaceData, progressFor: (task: Task) => TaskProgress,
-  settings: TeamSettings, shared: CouncilProposal[]): Promise<ChatAnswer> {
+  settings: TeamSettings, shared: CouncilProposal[], privateMemory?: readonly MemoryEntry[]): Promise<ChatAnswer> {
   const query = request.text.toLowerCase();
   const { context, intent } = request;
+  if (!intent && /что (ты )?(помнишь|знаешь) о(бо)? мне|персональн[а-яё]+ памят[а-яё]*|личн[а-яё]+ памят[а-яё]*/.test(query)) {
+    if (!privateMemory) return { blocks: [text('Персональная память сейчас недоступна для ответа. Проверь переключатель в меню профиля.')] };
+    const entries = privateMemory.filter(entry => entry.ownerId === data.user.id);
+    if (!entries.length) return { blocks: [text('В твоей персональной памяти пока нет записей. Их можно добавить через меню профиля.')] };
+    return { blocks: [heading('Из твоей персональной памяти')], privateMemoryIds: entries.slice(0, 3).map(entry => entry.id) };
+  }
   const idInQuestion = request.text.match(/\bFE-\d+\b/i)?.[0].toUpperCase();
   const decisionTask = data.tasks.find(item => item.id === data.recommendedTaskId);
   const attachedDoc = context.document;

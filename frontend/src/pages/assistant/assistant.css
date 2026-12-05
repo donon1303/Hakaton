@@ -1,5 +1,5 @@
 .assistant-screen .workspace {
-  height: calc(100svh - var(--header));
+  height: calc(var(--window-height) - var(--header));
   min-height: 0;
   padding-block: clamp(19px, 2.55vw, 42px) clamp(12px, 2vh, 22px);
   gap: 0;
@@ -287,7 +287,7 @@
 .chat-history-scroll button:focus-visible { outline-offset: -2px; }
 .assistant-view :is(a, [tabindex]):focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
 @media (max-width: 760px) {
-  .assistant-screen .workspace { height: calc(100svh - var(--header) - 4rem); }
+  .assistant-screen .workspace { height: calc(var(--window-height) - var(--header) - 4rem); }
   .chat-header { align-items: start; }
   .chat-user { max-width: 90%; }
   .chat-layout { --chat-sidebar-width: clamp(118px, 29vw, 190px); --chat-sidebar-gap: 7px; }

@@ -1,3 +1,5 @@
+import { motionChangedEvent } from '../data/appPreferences';
+
 // A glass shell with a slowly turning, warped latitude/longitude lattice.
 export function startSphere(canvas: HTMLCanvasElement) {
   const ctx = canvas.getContext('2d')!;
@@ -5,7 +7,6 @@ export function startSphere(canvas: HTMLCanvasElement) {
   const surface = document.createElement('canvas');
   const surfaceCtx = surface.getContext('2d')!;
   if (!surfaceCtx) return;
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const points: [number, number, number][] = [];
   const rows = 67;
   const columns = 134;
@@ -135,12 +136,12 @@ export function startSphere(canvas: HTMLCanvasElement) {
   function schedule() {
     cancelAnimationFrame(frameId);
     lastFrame = 0;
-    if (!document.hidden && !motion.matches) frameId = requestAnimationFrame(animate);
+    if (!document.hidden && document.documentElement.dataset.motion !== 'minimal') frameId = requestAnimationFrame(animate);
   }
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
   window.addEventListener("resize", resize);
-  motion.addEventListener('change', schedule);
+  document.addEventListener(motionChangedEvent, schedule);
   document.addEventListener('visibilitychange', schedule);
   resize();
   schedule();
@@ -148,7 +149,7 @@ export function startSphere(canvas: HTMLCanvasElement) {
     cancelAnimationFrame(frameId);
     observer.disconnect();
     window.removeEventListener("resize", resize);
-    motion.removeEventListener('change', schedule);
+    document.removeEventListener(motionChangedEvent, schedule);
     document.removeEventListener('visibilitychange', schedule);
   };
 }

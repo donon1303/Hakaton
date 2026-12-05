@@ -1,4 +1,4 @@
-import { app, BrowserWindow, Menu, net, protocol, session } from 'electron';
+import { app, BrowserWindow, Menu, net, protocol, session, ipcMain, shell, Notification } from 'electron';
 import { join, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -26,7 +26,8 @@ function openWindow() {
     title: 'AI TeamLead', width: 1280, height: 800, useContentSize: true,
     minWidth: 960, minHeight: 660, backgroundColor: '#30232d',
     autoHideMenuBar: true, show: false,
-    webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false, webviewTag: false }
+    webPreferences: { preload: join(app.getAppPath(), 'dist-electron', 'preload.cjs'),
+      sandbox: true, contextIsolation: true, nodeIntegration: false, webviewTag: false }
   });
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', (event, url) => {
@@ -60,6 +61,23 @@ app.whenReady().then(() => {
   ].join('; ');
   ses.webRequest.onHeadersReceived((details, callback) => {
     callback({ responseHeaders: { ...details.responseHeaders, 'Content-Security-Policy': [policy] } });
+  });
+
+  const trusted = (frame: Electron.WebFrameMain | null) =>
+    frame && !frame.parent && frame.url.split('#')[0] === entry;
+  ipcMain.handle('teamlead:repository', async event => {
+    if (!trusted(event.senderFrame)) return false;
+    try {
+      await shell.openExternal('https://github.com/donon1303/Hakaton');
+      return true;
+    } catch { return false; }
+  });
+  ipcMain.handle('teamlead:notification-support', event =>
+    !!trusted(event.senderFrame) && Notification.isSupported());
+  ipcMain.on('teamlead:notify', (event, title: unknown, body: unknown) => {
+    if (!trusted(event.senderFrame) || !Notification.isSupported() || typeof title !== 'string' || typeof body !== 'string') return;
+    const notification = new Notification({ title: title.slice(0, 120), body: body.slice(0, 240), silent: true });
+    notification.show();
   });
   if (process.platform !== 'darwin') Menu.setApplicationMenu(null);
   openWindow();

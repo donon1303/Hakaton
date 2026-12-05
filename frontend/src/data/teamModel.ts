@@ -2,20 +2,22 @@ import type { ChatDialogue, ChatProposal } from './chatModel';
 import type { User, WorkspaceData } from './model';
 
 export interface TeamMember {
+  avatar?: User['avatar'];
   id: string;
   name: string;
   role: string;
   responsibility: string;
   skills: string[];
 }
+export const demoSkillNames = ['React', 'TypeScript', 'CSS', 'Electron'] as const;
 export const assistantName = 'ИИ-тимлид';
 export const intellectualMembers = [{ id: 'assistant', name: assistantName, role: 'Интеллектуальный участник' }];
 
 export function teamMembers(user: User, memberSkills?: string[]): TeamMember[] {
   return [
-    { id: user.id, name: user.name, role: 'Frontend-разработчик',
+    { id: user.id, name: user.name, avatar: user.avatar, role: 'Frontend-разработчик',
       responsibility: 'Интерфейс приложения, пользовательские сценарии и интеграция с API.',
-      skills: memberSkills ?? ['React', 'TypeScript', 'CSS', 'Electron'] },
+      skills: memberSkills ?? [...demoSkillNames] },
     { id: 'lead', name: 'Михаил', role: 'Team Lead', responsibility: 'Координация разработки, планирование спринта и снятие блокировок.', skills: ['Планирование', 'Фасилитация'] },
     { id: 'backend-dan', name: 'Даниил', role: 'Backend-разработчик', responsibility: 'Контракт API и сервис проектов.', skills: ['API', 'Моделирование данных'] },
     { id: 'backend-ilya', name: 'Илья', role: 'Backend-разработчик', responsibility: 'Контракт чата и обработка серверных ошибок.', skills: ['Интеграция', 'Серверная разработка'] },
@@ -71,6 +73,8 @@ export interface CouncilProposal extends CouncilDraft {
   current?: string;
   dialogueId?: string;
   status: ChatProposal['status'];
+  publishedAt?: string;
+  resolvedAt?: string;
 }
 export type PositionKind = 'support' | 'amend' | 'oppose';
 export interface CouncilPosition { kind: PositionKind; reason?: string }
@@ -95,7 +99,7 @@ export function sharedChatProposals(dialogues: ChatDialogue[]): CouncilProposal[
     return [{
       id: 'proposal-' + message.id, dialogueId: dialogue.id, author: assistantName,
       title: proposal.title, reason: proposal.reason, current: proposal.current, proposed: proposal.proposed,
-      status: proposal.status, taskIds: taskId ? [taskId] : [], materialIds: documentId ? ['document-' + documentId] : []
+      status: proposal.status, publishedAt: proposal.publishedAt, resolvedAt: proposal.resolvedAt, taskIds: taskId ? [taskId] : [], materialIds: documentId ? ['document-' + documentId] : []
     }];
   }));
 }

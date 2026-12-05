@@ -43,11 +43,16 @@ function Proposal({ proposal, onResolve, onShare }: {
   </section>;
 }
 
-function Answer({ answer, onResolve, onShare }: {
+function Answer({ answer, onResolve, onShare, readMemoryReply }: {
   answer: ChatAnswer; onResolve: (status: 'accepted' | 'rejected') => void; onShare: () => void;
+  readMemoryReply: (ids: string[]) => string[];
 }) {
+  const personal = answer.privateMemoryIds && readMemoryReply(answer.privateMemoryIds);
   return <>
     {answer.blocks.map((block, index) => <AnswerBlock key={index} block={block} />)}
+    {personal && (personal.length ? <ul aria-label="Записи из персональной памяти">
+      {personal.map(item => <li key={item}>{item}</li>)}
+    </ul> : <p>Эти записи сейчас недоступны.</p>)}
     {answer.sources?.length ? <div className="chat-sources" aria-label="Источники">
       <span>Источники</span>
       {answer.sources.map(item => <Link key={routeFor(item)} to={routeFor(item)}>
@@ -61,8 +66,9 @@ function Answer({ answer, onResolve, onShare }: {
   </>;
 }
 
-export function ChatTurn({ message, onRetry, onResolve, onShare, busy }: {
+export function ChatTurn({ message, onRetry, onResolve, onShare, readMemoryReply, busy }: {
   message: ChatMessage; onRetry: () => void; onResolve: (status: 'accepted' | 'rejected') => void; onShare: () => void; busy: boolean;
+  readMemoryReply: (ids: string[]) => string[];
 }) {
   return <article className="chat-turn">
     <p className="chat-user"><span className="sr-only">Ты: </span>{message.text}</p>
@@ -74,7 +80,7 @@ export function ChatTurn({ message, onRetry, onResolve, onShare, busy }: {
           <p role="alert">Ответ не удалось получить.</p>
           <button className="task-button task-secondary" type="button" disabled={busy} onClick={onRetry}>Повторить запрос</button>
         </>}
-        {message.reply.state === 'ready' && <Answer answer={message.reply.answer} onResolve={onResolve} onShare={onShare} />}
+        {message.reply.state === 'ready' && <Answer answer={message.reply.answer} onResolve={onResolve} onShare={onShare} readMemoryReply={readMemoryReply} />}
       </div>
     </div>
   </article>;

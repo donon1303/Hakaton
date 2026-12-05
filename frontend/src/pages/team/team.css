@@ -1,5 +1,5 @@
 .team-screen .workspace {
-  height: calc(100svh - var(--header));
+  height: calc(var(--window-height) - var(--header));
   min-height: 0;
   padding-block: clamp(22px, 2.1vw, 44px) 1rem;
   overflow: clip;
@@ -93,7 +93,7 @@
 .team-avatar[data-tone="4"] { background: #765a50; }
 .team-avatar[data-tone="5"] { background: #66556b; }
 .team-avatar[data-tone="6"] { background: #586b63; }
-.team-avatar img { width: 57%; height: 62%; object-fit: contain; }
+.team-avatar img { width: 72%; height: auto; }
 .team-profile-heading {
   display: flex;
   align-items: center;
@@ -213,7 +213,7 @@
 .team-link-options input { accent-color: var(--peach); }
 .team-error { color: var(--peach); margin-top: .4rem; }
 @media (max-width: 760px) {
-  .team-screen .workspace { height: calc(100svh - var(--header) - 4rem); }
+  .team-screen .workspace { height: calc(var(--window-height) - var(--header) - 4rem); }
   .team-columns:not(.team-council), .team-council-open {
     grid-template-columns: minmax(0,1fr);
     grid-template-rows: minmax(0, 2fr) minmax(0, 3fr);

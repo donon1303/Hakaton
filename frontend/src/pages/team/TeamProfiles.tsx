@@ -1,4 +1,6 @@
 import { Link } from 'react-router-dom';
+import { AvatarPhoto } from '../../components/AvatarPhoto';
+import type { ProfileAvatar } from '../../data/avatar';
 import { Icon } from '../../components/Icon';
 import type { WorkspaceData } from '../../data/model';
 import { autonomyModes, initiativeModes, intellectualMembers, permissionLabels, permissionReason, type Permission, type TeamMember, type TeamSettings } from '../../data/teamModel';
@@ -6,9 +8,9 @@ import { statusLabels } from '../../data/taskService';
 import type { TeamStore } from '../../data/useTeam';
 import type { TaskProgressStore } from '../../data/useTaskProgress';
 
-export function TeamAvatar({ name, index = 0, assistant = false }: { name: string; index?: number; assistant?: boolean }) {
+export function TeamAvatar({ name, index = 0, assistant = false, photo }: { name: string; index?: number; assistant?: boolean; photo?: ProfileAvatar }) {
   return <span className="team-avatar" data-tone={index % 7} aria-hidden="true">
-    {assistant ? <img src="./assets/signal.svg" alt="" /> : name[0]}
+    {assistant ? <img src="./assets/signal.svg" alt="" /> : <AvatarPhoto name={name} photo={photo} />}
   </span>;
 }
 
@@ -20,7 +22,7 @@ export function MemberProfile({ member, index, data, store }: {
 
   return <div className="team-profile team-scroll" role="region" aria-label={'Профиль: ' + member.name} tabIndex={0}>
     <div className="team-profile-heading">
-      <TeamAvatar name={member.name} index={index} />
+      <TeamAvatar name={member.name} photo={member.avatar} index={index} />
       <div><h2>{member.name}</h2><p>{member.role}{own && ' · Ты'}</p></div>
     </div>
     <div className="team-profile-block"><h3>Зона ответственности</h3><p>{member.responsibility || 'Пока не определена.'}</p></div>
@@ -112,7 +114,7 @@ export function Members({ selected, onSelect, data, team, store, members }: {
       <ul className="team-plain-list">
         {members.map((member, i) => <li key={member.id}>
           <button className="team-member" type="button" aria-pressed={!assistant && index === i} onClick={() => onSelect(member.id)}>
-            <TeamAvatar name={member.name} index={i} />
+            <TeamAvatar name={member.name} photo={member.avatar} index={i} />
             <span><strong>{member.name}{member.id === data.user.id && <span className="team-you"> · Ты</span>}</strong><small>{member.role}</small></span>
           </button>
         </li>)}

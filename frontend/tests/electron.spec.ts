@@ -64,3 +64,44 @@ for (const mode of ['production', 'dev'] as const) {
     }
   });
 }
+
+test('Electron · системное уведомление и ссылка GitHub проходят через ограниченный мост', async () => {
+  const profile = await mkdtemp(join(tmpdir(), 'ai-teamlead-settings-'));
+  const app = await electron.launch({
+    args: ['.', '--user-data-dir=' + profile], chromiumSandbox: true,
+    env: { ...process.env, TEAMLEAD_DEV_URL: '' }
+  });
+  try {
+    await app.evaluate(({ Notification, shell }) => {
+      const output = { notifications: 0, links: [] as string[] };
+      Object.assign(globalThis, { settingsTestOutput: output });
+      Notification.isSupported = () => true;
+      Notification.prototype.show = () => { output.notifications++; };
+      shell.openExternal = async url => { output.links.push(url); };
+    });
+    const page = await app.firstWindow();
+    const button = (name: string) => page.getByRole('button', { name, exact: true });
+    await button('Попробовать демоверсию').click();
+    await button('Профиль Артёма').click();
+    await button('Настройки').click();
+    await button('Уведомления').click();
+    await page.getByRole('switch', { name: 'Системные уведомления' }).check();
+    await button('О приложении').click();
+    await page.getByRole('link', { name: 'GitHub проекта' }).click();
+    const output = () => app.evaluate(() => (globalThis as unknown as {
+      settingsTestOutput: { notifications: number; links: string[] };
+    }).settingsTestOutput);
+    await expect.poll(output).toEqual({ notifications: 0, links: ['https://github.com/donon1303/Hakaton'] });
+    await button('Закрыть окно').click();
+    await page.goto('teamlead://app/index.html#/team?tab=council');
+    await button('+ Новое предложение').click();
+    await page.getByLabel('Название предложения').fill('Новый план показа');
+    await page.getByLabel('Предлагаемое изменение').fill('Обновить рабочий план');
+    await page.getByLabel('Обоснование').fill('Проверить сценарий');
+    await button('Создать предложение').click();
+    await expect.poll(output).toEqual({ notifications: 1, links: ['https://github.com/donon1303/Hakaton'] });
+  } finally {
+    await app.close();
+    await rm(profile, { recursive: true, force: true, maxRetries: 3 });
+  }
+});

@@ -41,6 +41,7 @@
   --focus: #f6c3be;
   --serif: "STIX Two Text", Georgia, serif;
   --header: 5.5rem;
+  --window-height: calc(100svh / var(--interface-scale, 1));
   --rail-width: 18.6vw;
   --sans: Manrope, "Helvetica Neue", sans-serif;
   --text-body: 1rem;

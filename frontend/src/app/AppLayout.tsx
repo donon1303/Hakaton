@@ -1,11 +1,13 @@
+import type { SkillDevelopmentActions } from '../components/SkillProposalDetails';
+import type { NotificationStore } from '../data/notifications';
 import { Outlet, useMatch } from 'react-router-dom';
 import { Header, type ProjectPicker } from '../components/Header';
 import { OrbitalNavigation } from '../components/OrbitalNavigation';
 import type { WorkspaceData } from '../data/model';
 import type { ProfileActions } from '../pages/onboarding/PersonalProfile';
 
-export function AppLayout({ data, onReset, onLeave, leaveLabel, picker, profileActions }: {
-  data: WorkspaceData; onReset?: () => boolean; onLeave?: () => void; leaveLabel?: string; picker?: ProjectPicker; profileActions: ProfileActions;
+export function AppLayout({ data, onReset, picker, profileActions, notifications, development }: {
+  data: WorkspaceData; onReset?: () => void; picker?: ProjectPicker; profileActions: ProfileActions; notifications: NotificationStore; development: SkillDevelopmentActions;
 }) {
   const isHome = Boolean(useMatch({ path: '/', end: true }));
   const isTasks = Boolean(useMatch('/tasks/*'));
@@ -16,7 +18,7 @@ export function AppLayout({ data, onReset, onLeave, leaveLabel, picker, profileA
     : isTasks ? ' tasks-screen compact-screen' : isAssistant ? ' assistant-screen compact-screen'
       : isProject ? ' project-screen compact-screen' : isTeam ? ' team-screen compact-screen' : '';
   return <div className={'screen' + sectionClass}>
-    <Header profileActions={profileActions} picker={picker} onReset={onReset} onLeave={onLeave} leaveLabel={leaveLabel} user={data.user} project={data.project} sprint={data.sprint} compact={isHome || isTasks || isAssistant || isProject || isTeam} />
+    <Header development={development} notifications={notifications} profileActions={profileActions} picker={picker} onReset={onReset} user={data.user} project={data.project} sprint={data.sprint} compact={isHome || isTasks || isAssistant || isProject || isTeam} />
     <OrbitalNavigation />
     <img className="foreground" src="./assets/foreground.svg" alt="" />
     <main className="workspace"><Outlet /></main>

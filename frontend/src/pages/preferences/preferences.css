@@ -1,0 +1,112 @@
+.preferences-dialog[open] {
+  width: min(70%, 980px);
+  max-width: calc(100% - 24px);
+  height: min(66%, 600px);
+  max-height: calc(100% - 32px);
+  display: flex;
+  flex-direction: column;
+  padding: clamp(18px, 2vw, 30px);
+  overflow: hidden;
+}
+.preferences-dialog::backdrop { backdrop-filter: blur(5px); }
+.preferences-dialog > .task-dialog-heading { flex: none; }
+.preferences-layout {
+  display: grid;
+  grid-template-columns: minmax(148px, 25%) minmax(0, 1fr);
+  gap: clamp(12px, 2vw, 28px);
+  min-height: 0;
+  flex: 1;
+  align-items: stretch;
+}
+.preferences-nav, .preferences-content { overflow: auto; scrollbar-width: thin; }
+.preferences-nav { display: flex; flex-direction: column; gap: 5px; padding: 3px; }
+.preferences-nav > button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  text-align: left;
+  gap: .55rem;
+  padding: .55rem .7rem;
+  min-height: 40px;
+  border-radius: .55rem;
+  font-size: .9rem;
+}
+.preferences-nav .icon { flex: none; width: 19px; height: 19px; }
+.preferences-nav button:hover { background: #ffb3a113; }
+.preferences-nav button[aria-current] { background: #ffb3a128; color: var(--peach); }
+.preferences-content {
+  padding: clamp(14px, 1.55vw, 24px);
+  border: var(--panel-border);
+  border-radius: .7rem;
+  min-height: 0;
+  background: #261a231f;
+  overscroll-behavior: contain;
+}
+.preferences-content h3 { margin-bottom: .55rem; font-size: 1.24rem; font-weight: 700; }
+.preferences-content h4 { margin-top: 1rem; margin-bottom: .25rem; font-size: 1rem; }
+.preferences-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .8rem;
+  padding: .62rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.preferences-row > div:first-child { min-width: 0; }
+.preferences-row p, .preferences-hint { color: var(--subtle); font-size: .86rem; line-height: 1.45; }
+.preferences-row p { margin-top: .22rem; }
+.preferences-row .task-button { flex: none; }
+.preferences-toggle {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 25px;
+  border: 1px solid #d3a1ad70;
+  border-radius: 20px;
+  background: #664b5e;
+  cursor: pointer;
+}
+.preferences-toggle::after {
+  content: "";
+  position: absolute;
+  inset: 3px auto 3px 3px;
+  width: 17px;
+  border-radius: 50%;
+  background: var(--paper);
+}
+.preferences-toggle:checked { background: var(--peach); }
+.preferences-toggle:checked::after { left: 22px; background: #3b2631; }
+.preferences-toggle:disabled { opacity: .45; cursor: default; }
+.preferences-select { width: min(43%, 230px); flex: none; }
+.preferences-select > button, .preferences-options button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-align: left;
+  width: 100%;
+  min-height: 38px;
+  padding: .35rem .52rem;
+  border-radius: .4rem;
+}
+.preferences-select > button { justify-content: space-between; border: 1px solid #d2a4b35e; background: #ffb3a10b; }
+.preferences-select .icon { flex: none; width: 16px; height: 16px; }
+.preferences-options button:hover, .preferences-options button:focus { background: #ffb3a122; }
+.preferences-options [aria-selected="true"] { color: var(--peach); }
+.preferences-content:has(.preferences-about) { display: flex; flex-direction: column; }
+.preferences-content:has(.preferences-about) h3 { text-align: center; }
+.preferences-about { display: grid; justify-items: center; text-align: center; gap: .75rem; margin: auto; padding-block: .8rem; }
+.preferences-about > div { display: grid; justify-items: center; gap: .55rem; }
+.preferences-about img { width: 42px; height: auto; }
+.preferences-about strong { font: 560 1.75rem/1 var(--serif); }
+.preferences-about p { color: var(--subtle); }
+.preferences-error { margin-top: .6rem; color: var(--peach); }
+@media (max-width: 760px) {
+  .preferences-dialog[open] { width: calc(100% - 28px); }
+}
+@media (max-width: 540px) {
+  .preferences-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .preferences-content { min-height: 0; }
+  .preferences-nav { flex-direction: row; }
+  .preferences-row .task-button { flex-shrink: 1; }
+}

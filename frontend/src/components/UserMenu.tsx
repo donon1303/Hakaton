@@ -1,18 +1,32 @@
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { User } from '../data/model';
+import { Icon } from './Icon';
+import { AvatarPhoto } from './AvatarPhoto';
 
-export function UserMenu({ user, avatarClass = 'avatar', onEdit, onSwitch, onReset, onLeave, leaveLabel }: {
+export function UserMenu({ user, avatarClass = 'avatar', onEdit, onSettings, onMemory, onSwitch, onProjects, onSignOut, onReset }: {
   user: User;
   avatarClass?: string;
   onEdit: () => void;
+  onSettings: () => void;
+  onMemory: () => void;
   onSwitch: () => void;
+  onProjects: () => void;
+  onSignOut: () => void;
   onReset?: () => void;
-  onLeave?: () => void;
-  leaveLabel?: string;
 }) {
   const [open, setOpen] = useState(false);
   const id = useId();
   const avatar = useRef<HTMLButtonElement>(null);
+  const root = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    function outside(event: PointerEvent) {
+      if (event.target instanceof Node && !root.current?.contains(event.target)) setOpen(false);
+    }
+    document.addEventListener('pointerdown', outside);
+    return () => document.removeEventListener('pointerdown', outside);
+  }, [open]);
 
   function choose(action: () => void) {
     avatar.current?.focus();
@@ -20,7 +34,7 @@ export function UserMenu({ user, avatarClass = 'avatar', onEdit, onSwitch, onRes
     action();
   }
 
-  return <div className="profile-control" onBlur={event => {
+  return <div ref={root} className="profile-control" onBlur={event => {
     if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
   }} onKeyDown={event => {
     if (event.key === 'Escape' && open) {
@@ -30,12 +44,20 @@ export function UserMenu({ user, avatarClass = 'avatar', onEdit, onSwitch, onRes
     }
   }}>
     <button type="button" ref={avatar} className={avatarClass} aria-label={user.profileLabel} title={user.name}
-      aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen(!open)}>{Array.from(user.name)[0]}</button>
+      aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen(!open)}><AvatarPhoto name={user.name} photo={user.avatar} /></button>
     {open && <div id={id} className="profile-actions" aria-label="Действия профиля">
-      <button type="button" onClick={() => choose(onEdit)}>Личный профиль</button>
-      <button type="button" onClick={() => choose(onSwitch)}>Сменить профиль</button>
-      {onReset && <button type="button" onClick={() => choose(onReset)}>Сбросить демоданные</button>}
-      {onLeave && <button type="button" onClick={() => choose(onLeave)}>{leaveLabel}</button>}
+      <div className="profile-actions-identity">
+        <span aria-hidden="true"><AvatarPhoto name={user.name} photo={user.avatar} /></span><strong>{user.name}</strong>
+      </div>
+      <button type="button" onClick={() => choose(onEdit)}><Icon name="user-round" />Мой профиль</button>
+      <button type="button" onClick={() => choose(onMemory)}><Icon name="brain" />Персональная память ИИ</button>
+      <button type="button" onClick={() => choose(onSettings)}><Icon name="settings" />Настройки</button>
+      <div className="profile-actions-secondary">
+        <button type="button" onClick={() => choose(onProjects)}><Icon name="folder" />Мои проекты</button>
+        <button type="button" onClick={() => choose(onSwitch)}><Icon name="people" />Сменить профиль</button>
+        {onReset && <button type="button" onClick={() => choose(onReset)}><Icon name="check-check" />Сбросить демоданные</button>}
+        <button type="button" className="profile-sign-out" onClick={() => choose(onSignOut)}><Icon name="log-out" />Выйти</button>
+      </div>
     </div>}
   </div>;
 }

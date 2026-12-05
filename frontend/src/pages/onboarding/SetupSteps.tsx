@@ -78,7 +78,7 @@ export function TeamSetup({ draft, setup, profiles, onSolo }: {
             const organizer = profile.id === draft.ownerId;
             const roles = (setup.roles[profile.id] ?? []).map(role => role.title.trim()).filter(Boolean);
             return <li key={profile.id}>
-              <TeamAvatar name={profile.name} index={index} />
+              <TeamAvatar name={profile.name} photo={profile.avatar} index={index} />
               <div><strong>{profile.name}</strong>
                 <p className="onboarding-muted">{[organizer ? 'Организатор проекта' : roles.length ? '' : 'Участник команды',
                   ...roles, organizer ? 'Ты' : ''].filter(Boolean).join(' · ')}</p>
@@ -131,7 +131,7 @@ export function RolesSetup({ setup, profiles, ownerId, onEditProfile, onChange }
       const roles = setup.roles[profile.id] ?? [];
       const preferences = setup.intake[profile.id] ?? emptyIntake;
       return <li className="setup-role-group" key={profile.id}>
-        <header><TeamAvatar name={profile.name} /><div><strong>{profile.name}</strong>
+        <header><TeamAvatar name={profile.name} photo={profile.avatar} /><div><strong>{profile.name}</strong>
           <p className="onboarding-muted">{roles.map(role => role.title).filter(Boolean).join(' · ') || 'Роль не определена'}</p></div></header>
         {roles.map((role, index) => {
           const known = projectRoles.some(option => option === role.title);

@@ -1,0 +1,33 @@
+.skill-proposal-detail { min-width: 0; display: grid; gap: .48rem; padding: 2px; overflow-wrap: anywhere; }
+.skill-proposal-detail h3 { font-size: 1.24em; }
+.skill-proposal-identity { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 8px; flex-wrap: wrap; }
+.skill-proposal-demo { font-size: .84em; color: var(--peach); }
+.skill-comparison {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: .35rem;
+  padding: .5rem .35rem;
+  border-block: var(--panel-border);
+  text-align: center;
+}
+.skill-comparison > div { display: grid; justify-items: center; gap: .22rem; }
+.skill-comparison .profile-skill-bars { transform: scale(1.2); margin-bottom: .2rem; }
+.skill-comparison small { color: var(--subtle); line-height: 1.28; }
+.skill-comparison > div:last-child strong, .skill-proposal-outcome { color: var(--peach); }
+.skill-comparison > .icon { width: 18px; height: 18px; color: var(--subtle); }
+.skill-proposal-detail p, .skill-proposal-evidence { line-height: 1.4; }
+.skill-proposal-evidence h4 { margin: 0; }
+.skill-proposal-evidence ul { margin: .22rem 0 0; padding-left: 1.1rem; }
+.skill-proposal-evidence li + li { margin-top: .18rem; }
+.skill-proposal-evidence small { display: block; color: var(--subtle); }
+.skill-proposal-buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .38rem; padding-block: .16rem; }
+.skill-proposal-buttons .task-button { min-height: 34px; white-space: normal; padding: .36rem .65rem; font-size: .91em; }
+.skill-proposal-hint { color: var(--subtle); }
+.skill-proposal-picker { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .55rem; }
+.profile-skill-proposals { color: var(--peach); font-size: .86em; text-decoration: underline; text-underline-offset: 3px; }
+.skill-proposal-dialog[open] { width: min(580px, calc(100% - 32px)); }
+
+.notification-detail:has(.skill-proposal-detail) { padding-top: 8px; }
+.notification-detail .skill-proposal-detail { gap: 5px; }
+.notification-detail .skill-proposal-detail h2 { font-size: 23px; }

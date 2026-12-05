@@ -26,7 +26,7 @@ test('чистый старт, компактный локальный вход 
   await page.getByRole('button', { name: 'Открыть задачу' }).click();
   await expect(page.locator('.task-detail-status')).toContainText('FE-12 · Доступна');
   await page.getByRole('button', { name: 'Профиль Артёма' }).click();
-  await page.getByRole('button', { name: 'На экран приветствия' }).click();
+  await page.getByRole('button', { name: 'Выйти', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Создавайте вместе/);
 });
 
@@ -122,7 +122,7 @@ test('приглашение, изоляция черновиков и сохр�
   await page.getByRole('button', { name: 'Сбросить демоданные', exact: true }).click();
   await page.getByRole('button', { name: 'Подтвердить сброс' }).click();
   await page.getByRole('button', { name: 'Локальный профиль: Анна' }).click();
-  await page.getByRole('button', { name: 'Твои проекты' }).click();
+  await page.getByRole('button', { name: 'Мои проекты' }).click();
   await expect(page.getByRole('link', { name: /^Проект Анны/ })).toBeVisible();
   await expect(page.getByRole('link', { name: /^Второй черновик/ })).toBeVisible();
   await page.getByRole('button', { name: 'На экран приветствия' }).click();

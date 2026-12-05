@@ -1,5 +1,5 @@
 .tasks-screen .workspace {
-  height: calc(100vh - var(--header));
+  height: calc(100vh / var(--interface-scale, 1) - var(--header));
   min-height: 0;
   padding-block: clamp(26px, 2.4vw, 50px) 3rem;
   overflow: auto;
@@ -331,7 +331,7 @@
   .task-detail-columns { gap: 18px; }
 }
 @media (max-width: 760px) {
-  .tasks-screen .workspace { padding-block: 1.35rem 2.2rem; height: calc(100vh - var(--header) - 4rem); }
+  .tasks-screen .workspace { padding-block: 1.35rem 2.2rem; height: calc(100vh / var(--interface-scale, 1) - var(--header) - 4rem); }
   .task-detail-columns { grid-template-columns: minmax(0, 1fr); }
   .task-recommendation { flex-wrap: wrap; }
 }

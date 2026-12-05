@@ -19,10 +19,14 @@ export interface ChatProposal {
   proposed: string;
   status: 'pending' | 'accepted' | 'rejected';
   shared?: boolean;
+  publishedAt?: string;
+  resolvedAt?: string;
 }
 
 export interface ChatAnswer {
   blocks: ChatBlock[];
+  // Resolve from active private memory when displayed, without storing copies of the entry text.
+  privateMemoryIds?: string[];
   sources?: ChatReference[];
   actions?: ChatReference[];
   proposal?: ChatProposal;

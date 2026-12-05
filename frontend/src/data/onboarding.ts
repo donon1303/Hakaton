@@ -7,23 +7,28 @@ export const projectStages = [
 ] as const;
 export type InitialStage = (typeof projectStages)[number];
 
+export const skillLevels = ['Изучаю', 'Базовый', 'Средний', 'Продвинутый', 'Эксперт'] as const;
+export type SkillLevel = 1 | 2 | 3 | 4 | 5;
+export interface ProfileSkill { id: string; name: string; level: SkillLevel | null }
+
 export interface PersonalDetails {
   about: string;
-  skills: string;
+  skills: ProfileSkill[];
   experience: string;
   interests: string;
   specialization: string;
+  learningGoals: string;
 }
 export const emptyPersonalDetails: PersonalDetails = {
-  about: '', skills: '', experience: '', interests: '', specialization: ''
+  about: '', skills: [], experience: '', interests: '', specialization: '', learningGoals: ''
 };
 export interface LocalProfile extends User {
   demoMembership?: boolean;
   personal?: PersonalDetails;
 }
 
-export function splitProfileSkills(skills: string) {
-  return [...new Set(skills.split(/[,;\n]+/).map(skill => skill.trim()).filter(Boolean))];
+export function profileSkillNames(profile?: LocalProfile) {
+  return profile?.personal?.skills.map(skill => skill.name) ?? [];
 }
 export interface ProjectDetails {
   name: string;
@@ -119,7 +124,7 @@ export function detailsForReview({ details, suggestions }: ProjectDraft): Projec
 export type SetupStep = 1 | 2 | 3 | 4 | 5;
 export type StepState = 'done' | 'skipped';
 export const legacyProfileFields = ['skills', 'experience', 'interests'] as const;
-export interface MemberIntake extends Partial<Pick<PersonalDetails, typeof legacyProfileFields[number]>> {
+export interface MemberIntake extends Partial<Record<typeof legacyProfileFields[number], string>> {
   preference: string;
   availability: string;
 }
@@ -187,15 +192,23 @@ export function suggestRole(profile: LocalProfile, intake: MemberIntake) {
   if (personal.specialization.trim()) {
     return { role: personal.specialization.trim(), reason: 'Учтена специализация из личного профиля.' };
   }
+  const words = (source: string) =>
+    new Set(source.toLowerCase().split(/[^\p{L}\p{N}.]+/u).map(word => word.replace(/\.$/, '')));
+  function match(source: string) {
+    const tokens = words(source);
+    return skillRoles.find(([keywords]) => keywords.split('|').some(skill => tokens.has(skill.toLowerCase())))?.[1];
+  }
+  const byLevel = [...personal.skills].sort((a, b) => (b.level ?? 0) - (a.level ?? 0));
+  for (const skill of byLevel) {
+    const role = match(skill.name);
+    if (role) return { role, reason: 'Учтены навыки из личного профиля.' };
+  }
   const sources = [
-    [personal.skills, 'Учтены навыки из личного профиля.'],
     [personal.experience, 'Учтён опыт из личного профиля.'],
     [personal.interests, 'Учтены интересы из личного профиля.']
   ] as const;
   for (const [source, reason] of sources) {
-    const words = new Set(source.toLowerCase().split(/[^\p{L}\p{N}.]+/u).map(word => word.replace(/\.$/, '')));
-    for (const [keywords, role] of skillRoles) {
-      if (keywords.split('|').some(skill => words.has(skill.toLowerCase()))) return { role, reason };
-    }
+    const role = match(source);
+    if (role) return { role, reason };
   }
 }

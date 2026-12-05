@@ -113,7 +113,7 @@ function Conversation({ data, chat, dialogue, initialTask, select }: {
 
   return <div className={'chat-main' + (dialogue ? ' chat-active' : ' chat-new')}>
     {dialogue ? <div ref={transcript} className="chat-transcript" role="log" aria-label="Переписка" tabIndex={0}>
-      {dialogue.messages.map(message => <ChatTurn key={message.id} message={message} busy={busy}
+      {dialogue.messages.map(message => <ChatTurn key={message.id} message={message} busy={busy} readMemoryReply={chat.readMemoryReply}
         onShare={() => chat.shareProposal(dialogue.id, message.id)}
         onRetry={() => chat.retry(dialogue.id, message.id)}
         onResolve={status => chat.resolveProposal(dialogue.id, message.id, status)} />)}

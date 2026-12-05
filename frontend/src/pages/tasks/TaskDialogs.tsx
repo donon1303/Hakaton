@@ -1,12 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
+import { Icon, type IconName } from '../../components/Icon';
 import type { CriterionStatus, Task, TaskProgress, WorkResult } from '../../data/model';
 import { canComplete, emptyResult, uncheckedReview } from '../../data/taskService';
 
-export function TaskDialog({ title, children, onClose, className }: {
-  title: string; children: ReactNode; onClose: () => void; className?: string;
+export function TaskDialog({ title, children, onClose, onEscape = onClose, className, titleIcon }: {
+  title: string; children: ReactNode; onClose: () => void; onEscape?: () => void; className?: string; titleIcon?: IconName;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
   useEffect(() => {
     const el = dialog.current!;
     const previous = document.activeElement;
@@ -16,10 +18,10 @@ export function TaskDialog({ title, children, onClose, className }: {
       if (previous instanceof HTMLElement && previous.isConnected) previous.focus({ preventScroll: true });
     };
   }, []);
-  return <dialog className={className ? 'task-dialog ' + className : 'task-dialog'} ref={dialog} aria-labelledby="task-dialog-title"
-    onCancel={event => { event.preventDefault(); onClose(); }}>
+  return <dialog className={className ? 'task-dialog ' + className : 'task-dialog'} ref={dialog} aria-labelledby={titleId}
+    onCancel={event => { event.preventDefault(); event.stopPropagation(); onEscape(); }}>
     <header className="task-dialog-heading">
-      <h2 id="task-dialog-title">{title}</h2>
+      <h2 id={titleId}>{titleIcon && <Icon name={titleIcon} />}{title}</h2>
       <button type="button" aria-label="Закрыть окно" onClick={onClose}>×</button>
     </header>
     {children}

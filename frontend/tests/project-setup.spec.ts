@@ -90,9 +90,12 @@ test('приглашение, собственный профиль и неск�
   await page.goto('/');
   await createProfile(page, 'Организатор');
   await page.getByRole('button', { name: 'Локальный профиль: Организатор' }).click();
-  await page.getByRole('button', { name: 'Личный профиль', exact: true }).click();
-  await page.getByRole('dialog').getByRole('textbox', { name: 'Навыки', exact: true }).fill('React, TypeScript');
-  await page.getByRole('button', { name: 'Сохранить изменения' }).click();
+  await page.getByRole('button', { name: 'Мой профиль', exact: true }).click();
+  await page.getByRole('button', { name: '+ Добавить навык', exact: true }).click();
+  await page.getByLabel('Поиск навыков').fill('React');
+  await page.getByLabel('Поиск навыков').press('Enter');
+  await page.getByRole('button', { name: 'Указать позже', exact: true }).click();
+  await page.getByRole('button', { name: 'Сохранить' }).click();
   await createDraft(page, 'Практикум');
   await page.getByRole('button', { name: 'Назад', exact: true }).click();
   await page.locator('#setup-attachments').setInputFiles({

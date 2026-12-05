@@ -109,6 +109,11 @@ test('из главной до завершения FE-12 с сохранени�
   for (const select of await review.getByRole('combobox').all()) await select.selectOption('passed');
   await complete.click();
   await expect(page.locator('.task-detail-status')).toContainText('Завершена');
+  await page.locator('button.bell').click();
+  await expect(page.getByRole('region', { name: 'Панель уведомлений' }).getByRole('button', {
+    name: /^Результат задачи FE-12 принят/
+  })).toBeVisible();
+  await page.keyboard.press('Escape');
   await expect(page.getByRole('button', { name: 'Подготовить задание агенту' })).toHaveCount(0);
   await page.getByRole('link', { name: 'Все задачи' }).click();
   await expect(page.getByRole('link', { name: /FE-12.*Завершена/ })).toBeVisible();

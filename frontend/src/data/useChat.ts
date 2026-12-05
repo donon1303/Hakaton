@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import type { ChatContext, ChatDialogue, ChatIntent, ChatMessage, ChatProposal } from './chatModel';
+import type { MemoryEntry } from './personalMemory';
 import type { WorkspaceData } from './model';
 import type { TaskProgressStore } from './useTaskProgress';
 import { answerFromWorkspace } from './chatService';
@@ -17,7 +18,7 @@ function readDialogues(key: string): ChatDialogue[] {
   });
 }
 
-export function useChat(data: WorkspaceData, tasks: TaskProgressStore, settings: TeamSettings) {
+export function useChat(data: WorkspaceData, tasks: TaskProgressStore, settings: TeamSettings, privateMemory?: readonly MemoryEntry[]) {
   const key = chatStorageKey(data.user.id, data.project.id);
   const [initial] = useState(() => {
     try { return { dialogues: readDialogues(key), error: '' }; }
@@ -48,7 +49,7 @@ export function useChat(data: WorkspaceData, tasks: TaskProgressStore, settings:
 
   async function reply(dialogueId: string, message: ChatMessage) {
     try {
-      const answer = await answerFromWorkspace(message, data, tasks.get, settings, sharedChatProposals(current.current));
+      const answer = await answerFromWorkspace(message, data, tasks.get, settings, sharedChatProposals(current.current), privateMemory);
       updateMessage(dialogueId, message.id, previous => ({ ...previous, reply: { state: 'ready', answer } }));
     } catch {
       updateMessage(dialogueId, message.id, previous => ({ ...previous, reply: { state: 'error' } }));
@@ -90,18 +91,25 @@ export function useChat(data: WorkspaceData, tasks: TaskProgressStore, settings:
       const answer = message.reply.answer;
       const proposal = answer.proposal;
       if (proposal?.status !== 'pending') return message;
-      return { ...message, reply: { state: 'ready', answer: { ...answer, proposal: { ...proposal, status } } } };
+      return { ...message, reply: { state: 'ready', answer: { ...answer, proposal: { ...proposal, status, resolvedAt: new Date().toISOString() } } } };
     });
   }
 
   function shareProposal(dialogueId: string, messageId: string) {
     return updateMessage(dialogueId, messageId, message => {
-      if (message.reply.state !== 'ready' || !message.reply.answer.proposal) return message;
+      if (message.reply.state !== 'ready' || !message.reply.answer.proposal || message.reply.answer.proposal.shared) return message;
       const answer = message.reply.answer;
-      return { ...message, reply: { state: 'ready', answer: { ...answer, proposal: { ...message.reply.answer.proposal, shared: true } } } };
+      return { ...message, reply: { state: 'ready', answer: { ...answer, proposal: { ...message.reply.answer.proposal, shared: true, publishedAt: new Date().toISOString() } } } };
     });
   }
 
-  return { dialogues, error, send, retry, resolveProposal, shareProposal };
+  function readMemoryReply(ids: string[]) {
+    return ids.flatMap(id => {
+      const entry = privateMemory?.find(item => item.id === id && item.ownerId === data.user.id);
+      return entry ? [entry.text] : [];
+    });
+  }
+
+  return { dialogues, error, send, retry, resolveProposal, shareProposal, readMemoryReply };
 }
 export type ChatStore = ReturnType<typeof useChat>;

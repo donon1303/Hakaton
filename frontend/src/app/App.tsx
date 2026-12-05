@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Link, Navigate, Route, Routes, useNavigate, useParams } from 'react-router-dom';
 import type { ProfileActions } from '../pages/onboarding/PersonalProfile';
 import type { ProjectPicker } from '../components/Header';
@@ -10,7 +10,8 @@ import { sections } from './sections';
 import { TaskOverview } from '../pages/tasks/TaskOverview';
 import { TaskDetails } from '../pages/tasks/TaskDetails';
 import { useTaskProgress, type TaskProgressStore } from '../data/useTaskProgress';
-import { resetDemoState } from '../data/workspaceStorage';
+import type { MemoryEntry } from '../data/personalMemory';
+import type { AppPreferences } from '../data/appPreferences';
 import { recommendTask, sprintWithProgress } from '../data/taskService';
 import '../pages/tasks/tasks.css';
 import { AssistantPage } from '../pages/assistant/AssistantPage';
@@ -19,26 +20,25 @@ import { TeamPage } from '../pages/team/TeamPage';
 import { useTeam } from '../data/useTeam';
 import { sharedChatProposals } from '../data/teamModel';
 import { useChat } from '../data/useChat';
+import type { SkillDevelopmentActions } from '../components/SkillProposalDetails';
+import { notificationEvents, useNotifications } from '../data/notifications';
 
-interface WorkspaceNavigation { onLeave: () => void; leaveLabel: string; picker: ProjectPicker; profileActions: ProfileActions; onSettingsChange?: (settings: TeamSettings) => boolean }
-
-export function App({ data, ...navigation }: { data: WorkspaceData } & WorkspaceNavigation) {
-  const [resetCount, setResetCount] = useState(0);
-  const navigate = useNavigate();
-  function reset() {
-    if (!resetDemoState(data)) return false;
-    navigate('/', { replace: true });
-    setResetCount(count => count + 1);
-    return true;
-  }
-  return <Workspace key={resetCount} data={data} onReset={data.demo ? reset : undefined} {...navigation} />;
+interface WorkspaceNavigation {
+  picker: ProjectPicker;
+  profileActions: ProfileActions;
+  preferences: AppPreferences;
+  development: SkillDevelopmentActions;
+  privateMemory?: readonly MemoryEntry[];
+  onSettingsChange?: (settings: TeamSettings) => boolean;
+  onReset?: () => void;
 }
 
-function Workspace({ data, onReset, onLeave, leaveLabel, picker, profileActions, onSettingsChange }: { data: WorkspaceData; onReset?: () => boolean } & WorkspaceNavigation) {
+export function App({ data, onReset, picker, profileActions, onSettingsChange, preferences, privateMemory, development }: { data: WorkspaceData } & WorkspaceNavigation) {
   const store = useTaskProgress(data.user.id, data.project.id, data.onboarding?.mentorMode);
   const team = useTeam(data, onSettingsChange);
-  const chat = useChat(data, store, team.settings);
+  const chat = useChat(data, store, team.settings, privateMemory);
   const proposals = [...team.proposals, ...sharedChatProposals(chat.dialogues)];
+  const notifications = useNotifications(data, notificationEvents(data, proposals, store.get, development.offers), preferences);
   const navigate = useNavigate();
   const recommendation = recommendTask(data.tasks, data.user.id, store.get);
   const sprint = data.sprint && sprintWithProgress(data.sprint, data.tasks, store.get);
@@ -55,7 +55,7 @@ function Workspace({ data, onReset, onLeave, leaveLabel, picker, profileActions,
     '/tasks': <TaskOverview sprint={sprint} tasks={data.tasks} recommendation={recommendation} store={store} />
   };
   return <Routes>
-    <Route element={<AppLayout profileActions={profileActions} data={details} onReset={onReset} onLeave={onLeave} leaveLabel={leaveLabel} picker={picker} />}>
+    <Route element={<AppLayout development={development} notifications={notifications} profileActions={profileActions} data={details} onReset={onReset} picker={picker} />}>
       {sections.map(section =>
         <Route key={section.path} path={section.path} element={pages[section.path] ?? <h1>{section.label}</h1>} />
       )}

@@ -14,7 +14,10 @@ export function useTaskProgress(userId: string, projectId: string, mode?: Mentor
   const latest = useRef(progress);
   function update(task: Task, change: (current: TaskProgress) => TaskProgress) {
     if (loaded.error) return false;
-    const next = { ...latest.current, [task.id]: change(latest.current[task.id] ?? initialProgress(task, mode)) };
+    const previous = latest.current[task.id] ?? initialProgress(task, mode);
+    const changed = change(previous);
+    const next = { ...latest.current, [task.id]: changed.status === 'done' && previous.status !== 'done'
+      ? { ...changed, completedAt: new Date().toISOString() } : changed };
     try {
       saveTaskProgress(key, next);
       latest.current = next;

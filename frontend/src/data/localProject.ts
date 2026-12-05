@@ -1,5 +1,5 @@
 import type { WorkspaceData } from './model';
-import { initialPlan, setupFor, splitProfileSkills, type LocalProfile, type ProjectDraft } from './onboarding';
+import { initialPlan, setupFor, profileSkillNames, type LocalProfile, type ProjectDraft } from './onboarding';
 
 export function localProjectWorkspace(project: ProjectDraft, user: LocalProfile, profiles: LocalProfile[]): WorkspaceData {
   const setup = setupFor(project);
@@ -8,10 +8,10 @@ export function localProjectWorkspace(project: ProjectDraft, user: LocalProfile,
     if (!profile) return [];
     const roles = (setup.roles[id] ?? []).filter(role => role.title.trim());
     return [{
-      id, name: profile.name,
+      id, name: profile.name, avatar: profile.avatar,
       role: roles.map(role => role.title).join(' · ') || (id === project.ownerId ? 'Организатор проекта' : 'Участник команды'),
       responsibility: roles.map(role => role.responsibility.trim()).filter(Boolean).join(' · '),
-      skills: splitProfileSkills(profile.personal?.skills ?? '')
+      skills: profileSkillNames(profile)
     }];
   });
   return {

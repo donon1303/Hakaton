@@ -96,6 +96,12 @@ test('предложение из чата публикуется явно и п
   await offer.getByRole('button', { name: 'Подтвердить', exact: true }).click();
   await offer.getByRole('link', { name: 'Открыть совет команды' }).click();
   await expect(row).toContainText('Подтверждено в демо');
+  await page.locator('button.bell').click();
+  const notifications = page.getByRole('region', { name: 'Панель уведомлений' });
+  await expect(notifications.getByRole('button', { name: /^Предложение подтверждено/ })).toBeVisible();
+  await expect(notifications.getByRole('button', { name: /^Новое предложение.*FE-12/ })).toBeVisible();
+  await expect(notifications).not.toContainText('Моя личная заметка');
+  await page.keyboard.press('Escape');
   await row.click();
   await expect(page.getByRole('button', { name: 'Поддержать' })).toHaveCount(0);
   await page.getByRole('link', { name: 'Открыть в коллективной памяти' }).click();

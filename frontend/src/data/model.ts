@@ -1,7 +1,8 @@
+import type { ProfileAvatar } from './avatar';
 import type { DraftMaterial, ProjectDetails } from './onboarding';
 import type { TeamMember, TeamSettings } from './teamModel';
 
-export interface User { id: string; name: string; profileLabel: string }
+export interface User { id: string; name: string; profileLabel: string; avatar?: ProfileAvatar }
 export interface Project { id: string; name: string }
 export interface Sprint {
   id: string; number: number; title: string;
@@ -39,6 +40,7 @@ export interface TaskProgress {
   selfChecks?: Partial<Record<string, boolean>>;
   resultVersion?: number;
   reviewVersion?: number;
+  completedAt?: string;
   reviews: Partial<Record<string, CriterionReview>>;
 }
 export interface ProjectEvent { id: string; label: string; summary: string }
