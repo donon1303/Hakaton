@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Zazhigalochki — ИИ-тимлид для вашей команды</title>
+<style>
+  :root {
+    --bg: #0d0a0f;
+    --bg-2: #1a1218;
+    --fire-1: #ff6a00;
+    --fire-2: #ff2d55;
+    --fire-3: #ffb400;
+    --text: #f5f1ea;
+    --muted: #a89f95;
+    --card: rgba(255, 255, 255, 0.04);
+    --border: rgba(255, 106, 0, 0.25);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+    line-height: 1.6;
+  }
+
+  /* Анимированный фон с «огоньками» */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(circle at 20% 30%, rgba(255, 106, 0, 0.15), transparent 40%),
+      radial-gradient(circle at 80% 70%, rgba(255, 45, 85, 0.12), transparent 40%),
+      radial-gradient(circle at 50% 100%, rgba(255, 180, 0, 0.08), transparent 50%);
+    z-index: -1;
+    animation: bgShift 15s ease-in-out infinite alternate;
+  }
+
+  @keyframes bgShift {
+    0% { transform: scale(1) rotate(0deg); }
+    100% { transform: scale(1.1) rotate(2deg); }
+  }
+
+  /* Навигация */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+    background: rgba(13, 10, 15, 0.7);
+    border-bottom: 1px solid var(--border);
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .logo {
+    font-size: 1.4rem;
+    font-weight: 800;
+    background: linear-gradient(90deg, var(--fire-3), var(--fire-1), var(--fire-2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    letter-spacing: 0.5px;
+  }
+
+  .logo::before { content: '🔥 '; -webkit-text-fill-color: initial; }
+
+  nav ul { display: flex; gap: 2rem; list-style: none; }
+  nav a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.95rem;
+    transition: color 0.2s;
+  }
+  nav a:hover { color: var(--fire-1); }
+
+  /* Hero */
+  .hero {
+    min-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 4rem 2rem;
+    position: relative;
+  }
+
+  .hero-logo {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--fire-3), var(--fire-1), var(--fire-2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 0 60px rgba(255, 106, 0, 0.5);
+    animation: pulse 3s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 60px rgba(255, 106, 0, 0.5); }
+    50% { box-shadow: 0 0 90px rgba(255, 45, 85, 0.7); }
+  }
+
+  .hero h1 {
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    font-weight: 900;
+    background: linear-gradient(90deg, var(--fire-3), var(--fire-1), var(--fire-2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 1rem;
+    letter-spacing: -1px;
+  }
+
+  .hero p {
+    font-size: 1.25rem;
+    color: var(--muted);
+    max-width: 700px;
+    margin-bottom: 2.5rem;
+  }
+
+  .cta {
+    display: inline-block;
+    padding: 1rem 2.5rem;
+    background: linear-gradient(90deg, var(--fire-1), var(--fire-2));
+    color: white;
+    text-decoration: none;
+    border-radius: 50px;
+    font-weight: 600;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 10px 30px rgba(255, 45, 85, 0.3);
+  }
+  .cta:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 40px rgba(255, 45, 85, 0.5);
+  }
+
+  /* Секции */
+  section { padding: 6rem 2rem; max-width: 1200px; margin: 0 auto; }
+
+  .section-title {
+    font-size: 2.5rem;
+    font-weight: 800;
+    margin-bottom: 1rem;
+    text-align: center;
+  }
+  .section-title span {
+    background: linear-gradient(90deg, var(--fire-3), var(--fire-1));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .section-subtitle {
+    text-align: center;
+    color: var(--muted);
+    margin-bottom: 3.5rem;
+    font-size: 1.1rem;
+  }
+
+  /* О проекте */
+  .features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .feature {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2rem;
+    transition: transform 0.3s, border-color 0.3s;
+  }
+  .feature:hover {
+    transform: translateY(-5px);
+    border-color: var(--fire-1);
+  }
+
+  .feature-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--fire-1), var(--fire-2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .feature h3 { font-size: 1.25rem; margin-bottom: 0.5rem; }
+  .feature p { color: var(--muted); font-size: 0.95rem; }
+
+  /* Команда */
+  .team {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .member {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2rem 1.5rem;
+    text-align: center;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .member::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255, 106, 0, 0.1), transparent 60%);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .member:hover::before { opacity: 1; }
+  .member:hover {
+    transform: translateY(-5px);
+    border-color: var(--fire-1);
+  }
+
+  .avatar {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--fire-3), var(--fire-2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    font-weight: 700;
+    color: white;
+    margin: 0 auto 1rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .member.teamlead .avatar {
+    box-shadow: 0 0 30px rgba(255, 180, 0, 0.6);
+  }
+
+  .member h3 { font-size: 1.1rem; margin-bottom: 0.3rem; position: relative; z-index: 1; }
+  .member .role {
+    color: var(--fire-1);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Футер */
+  footer {
+    text-align: center;
+    padding: 3rem 2rem;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  footer .logo { font-size: 1.2rem; margin-bottom: 0.5rem; display: inline-block; }
+
+  @media (max-width: 600px) {
+    nav ul { display: none; }
+    section { padding: 4rem 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Zazhigalochki</div>
+  <ul>
+    <li><a href="#about">О проекте</a></li>
+    <li><a href="#team">Команда</a></li>
+  </ul>
+</nav>
+
+<section class="hero">
+  <div class="hero-logo">🔥</div>
+  <h1>Zazhigalochki</h1>
+  <p>Искусственный интеллект, который берёт на себя роль тимлида: распределяет задачи, следит за прогрессом и помогает команде работать как единый механизм.</p>
+  <a href="#about" class="cta">Узнать больше</a>
+</section>
+
+<section id="about">
+  <h2 class="section-title">Наш <span>проект</span></h2>
+  <p class="section-subtitle">ИИ-тимлид, который зажигает продуктивность команды</p>
+  <div class="features">
+    <div class="feature">
+      <div class="feature-icon">🧠</div>
+      <h3>Умное распределение задач</h3>
+      <p>Анализирует навыки участников и нагрузку, чтобы назначать задачи тем, кто справится лучше всего.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">📊</div>
+      <h3>Мониторинг прогресса</h3>
+      <p>Отслеживает статус задач, подсвечивает узкие места и напоминает о дедлайнах.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">💬</div>
+      <h3>Командная коммуникация</h3>
+      <p>Помогает формулировать ТЗ, резюмирует встречи и синхронизирует ожидания внутри команды.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">⚡</div>
+      <h3>Быстрая адаптация</h3>
+      <p>Подстраивается под стиль работы конкретной команды и её процессы с первых дней.</p>
+    </div>
+  </div>
+</section>
+
+<section id="team">
+  <h2 class="section-title">Наша <span>команда</span></h2>
+  <p class="section-subtitle">7 человек, которые создают будущее управления командами</p>
+  <div class="team">
+    <div class="member teamlead">
+      <div class="avatar">ЯД</div>
+      <h3>Язубец Даниил</h3>
+      <div class="role">Teamlead</div>
+    </div>
+    <div class="member">
+      <div class="avatar">БМ</div>
+      <h3>Бабкин Матвей</h3>
+      <div class="role">Backend Developer</div>
+    </div>
+    <div class="member">
+      <div class="avatar">ПВ</div>
+      <h3>Пашкин Всеволод</h3>
+      <div class="role">Backend Developer</div>
+    </div>
+    <div class="member">
+      <div class="avatar">ВС</div>
+      <h3>Ваулин Степан</h3>
+      <div class="role">Frontend Developer</div>
+    </div>
+    <div class="member">
+      <div class="avatar">ГД</div>
+      <h3>Гибадуллин Дамир</h3>
+      <div class="role">Frontend Developer</div>
+    </div>
+    <div class="member">
+      <div class="avatar">ПЛ</div>
+      <h3>Пятанов Лев</h3>
+      <div class="role">UI/UX Designer</div>
+    </div>
+    <div class="member">
+      <div class="avatar">БВ</div>
+      <h3>Бузыканов Владислав</h3>
+      <div class="role">QA Engineer</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="logo">Zazhigalochki</div>
+  <p>© 2026 · Хакатон · Сделано с 🔥 командой</p>
+</footer>
+
+</body>
+</html>
