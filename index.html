@@ -8,12 +8,10 @@
   :root {
     --bg: #1a1025;
     --bg-2: #2a1f35;
-    --bg-3: #3a2a45;
     --peach: #f4a88a;
     --peach-light: #ffc4a8;
     --peach-dark: #e89070;
     --lavender: #c4a8c4;
-    --lavender-light: #d8c0d8;
     --text: #f5f0f5;
     --muted: #a898a8;
     --card: rgba(58, 42, 69, 0.6);
@@ -30,7 +28,6 @@
     line-height: 1.6;
   }
 
-  /* Градиентный фон как в интерфейсе */
   body::before {
     content: '';
     position: fixed;
@@ -42,7 +39,6 @@
     z-index: -1;
   }
 
-  /* Навигация */
   nav {
     position: sticky;
     top: 0;
@@ -56,29 +52,13 @@
     align-items: center;
   }
 
-  .logo-wrap {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-  }
-
-  .logo-text {
-    font-size: 1.3rem;
-    font-weight: 700;
-    color: var(--text);
-    letter-spacing: 0.3px;
-  }
+  .logo-wrap { display: flex; align-items: center; gap: 0.75rem; }
+  .logo-text { font-size: 1.3rem; font-weight: 700; color: var(--text); letter-spacing: 0.3px; }
 
   nav ul { display: flex; gap: 2rem; list-style: none; }
-  nav a {
-    color: var(--muted);
-    text-decoration: none;
-    font-size: 0.95rem;
-    transition: color 0.2s;
-  }
+  nav a { color: var(--muted); text-decoration: none; font-size: 0.95rem; transition: color 0.2s; }
   nav a:hover { color: var(--peach); }
 
-  /* Hero */
   .hero {
     min-height: 90vh;
     display: flex;
@@ -87,217 +67,80 @@
     align-items: center;
     text-align: center;
     padding: 4rem 2rem;
-    position: relative;
   }
 
-  .hero-logo {
-    margin-bottom: 2rem;
-    animation: float 4s ease-in-out infinite;
-  }
+  .hero-logo { margin-bottom: 2rem; animation: float 4s ease-in-out infinite; }
+  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 
-  @keyframes float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-10px); }
-  }
-
-  .hero h1 {
-    font-size: clamp(2.5rem, 6vw, 4.5rem);
-    font-weight: 800;
-    margin-bottom: 1rem;
-    letter-spacing: -1px;
-  }
-
-  .hero h1 span {
-    background: linear-gradient(90deg, var(--peach-light), var(--peach));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-
-  .hero p {
-    font-size: 1.2rem;
-    color: var(--muted);
-    max-width: 700px;
-    margin-bottom: 2.5rem;
-  }
+  .hero h1 { font-size: clamp(2.5rem, 6vw, 4.5rem); font-weight: 800; margin-bottom: 1rem; letter-spacing: -1px; }
+  .hero h1 span { background: linear-gradient(90deg, var(--peach-light), var(--peach)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero p { font-size: 1.2rem; color: var(--muted); max-width: 700px; margin-bottom: 2.5rem; }
 
   .cta {
-    display: inline-block;
-    padding: 1rem 2.5rem;
+    display: inline-block; padding: 1rem 2.5rem;
     background: linear-gradient(90deg, var(--peach), var(--peach-dark));
-    color: var(--bg);
-    text-decoration: none;
-    border-radius: 50px;
-    font-weight: 600;
+    color: var(--bg); text-decoration: none; border-radius: 50px; font-weight: 600;
     transition: transform 0.2s, box-shadow 0.2s;
     box-shadow: 0 10px 30px rgba(244, 168, 138, 0.3);
   }
-  .cta:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 15px 40px rgba(244, 168, 138, 0.5);
-  }
+  .cta:hover { transform: translateY(-3px); box-shadow: 0 15px 40px rgba(244, 168, 138, 0.5); }
 
-  /* Секции */
   section { padding: 6rem 2rem; max-width: 1200px; margin: 0 auto; }
+  .section-title { font-size: 2.5rem; font-weight: 800; margin-bottom: 1rem; text-align: center; }
+  .section-title span { color: var(--peach); }
+  .section-subtitle { text-align: center; color: var(--muted); margin-bottom: 3.5rem; font-size: 1.1rem; }
 
-  .section-title {
-    font-size: 2.5rem;
-    font-weight: 800;
-    margin-bottom: 1rem;
-    text-align: center;
-  }
-  .section-title span {
-    color: var(--peach);
-  }
-  .section-subtitle {
-    text-align: center;
-    color: var(--muted);
-    margin-bottom: 3.5rem;
-    font-size: 1.1rem;
-  }
-
-  /* О проекте */
-  .features {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 1.5rem;
-  }
-
+  .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
   .feature {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    padding: 2rem;
+    background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 2rem;
     transition: transform 0.3s, border-color 0.3s;
   }
-  .feature:hover {
-    transform: translateY(-5px);
-    border-color: var(--peach);
-  }
-
+  .feature:hover { transform: translateY(-5px); border-color: var(--peach); }
   .feature-icon {
-    width: 50px;
-    height: 50px;
-    border-radius: 12px;
+    width: 50px; height: 50px; border-radius: 12px;
     background: linear-gradient(135deg, var(--peach), var(--peach-dark));
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.5rem;
-    margin-bottom: 1rem;
-    color: var(--bg);
+    display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin-bottom: 1rem; color: var(--bg);
   }
-
   .feature h3 { font-size: 1.25rem; margin-bottom: 0.5rem; }
   .feature p { color: var(--muted); font-size: 0.95rem; }
 
-  /* Команда */
-  .team {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 1.5rem;
-  }
-
+  .team { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; }
   .member {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    padding: 2rem 1.5rem;
-    text-align: center;
-    transition: all 0.3s;
-    position: relative;
-    overflow: hidden;
+    background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 2rem 1.5rem;
+    text-align: center; transition: all 0.3s; position: relative; overflow: hidden;
   }
   .member::before {
-    content: '';
-    position: absolute;
-    top: -50%;
-    left: -50%;
-    width: 200%;
-    height: 200%;
-    background: radial-gradient(circle, rgba(244, 168, 138, 0.08), transparent 60%);
-    opacity: 0;
-    transition: opacity 0.3s;
+    content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+    background: radial-gradient(circle, rgba(244, 168, 138, 0.08), transparent 60%); opacity: 0; transition: opacity 0.3s;
   }
   .member:hover::before { opacity: 1; }
-  .member:hover {
-    transform: translateY(-5px);
-    border-color: var(--peach);
-  }
-
+  .member:hover { transform: translateY(-5px); border-color: var(--peach); }
   .avatar {
-    width: 90px;
-    height: 90px;
-    border-radius: 50%;
+    width: 90px; height: 90px; border-radius: 50%;
     background: linear-gradient(135deg, var(--peach), var(--peach-dark));
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 2rem;
-    font-weight: 700;
-    color: var(--bg);
-    margin: 0 auto 1rem;
-    position: relative;
-    z-index: 1;
+    display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 700;
+    color: var(--bg); margin: 0 auto 1rem; position: relative; z-index: 1;
   }
-
-  .member.teamlead .avatar {
-    box-shadow: 0 0 30px rgba(244, 168, 138, 0.4);
-  }
-
+  .member.teamlead .avatar { box-shadow: 0 0 30px rgba(244, 168, 138, 0.4); }
   .member h3 { font-size: 1.1rem; margin-bottom: 0.3rem; position: relative; z-index: 1; }
-  .member .role {
-    color: var(--peach);
-    font-size: 0.85rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    position: relative;
-    z-index: 1;
-  }
+  .member .role { color: var(--peach); font-size: 0.85rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; position: relative; z-index: 1; }
 
-  /* Футер */
-  footer {
-    text-align: center;
-    padding: 3rem 2rem;
-    border-top: 1px solid var(--border);
-    color: var(--muted);
-    font-size: 0.9rem;
-  }
+  footer { text-align: center; padding: 3rem 2rem; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.9rem; }
 
-  @media (max-width: 600px) {
-    nav ul { display: none; }
-    section { padding: 4rem 1.5rem; }
-  }
+  @media (max-width: 600px) { nav ul { display: none; } section { padding: 4rem 1.5rem; } }
 </style>
 </head>
 <body>
 
 <nav>
   <div class="logo-wrap">
-    <svg width="40" height="28" viewBox="0 0 200 140" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <!-- Стрелка -->
-      <path d="M80 10 L170 10 Q185 10 190 25 L190 115 Q185 130 170 130 L80 130 L130 70 Z" fill="#f4a88a"/>
-      <!-- Звёздочка внутри стрелки -->
-      <path d="M155 70 L160 62 L165 70 L173 75 L165 80 L160 88 L155 80 L147 75 Z" fill="#1a1025"/>
-      <!-- Точки слева (сетка 3x6 + 2 по бокам) -->
-      <circle cx="30" cy="70" r="6" fill="#c4a8c4"/>
-      <circle cx="50" cy="50" r="6" fill="#c4a8c4"/>
-      <circle cx="50" cy="70" r="6" fill="#c4a8c4"/>
-      <circle cx="50" cy="90" r="6" fill="#c4a8c4"/>
-      <circle cx="70" cy="50" r="6" fill="#c4a8c4"/>
-      <circle cx="70" cy="70" r="6" fill="#c4a8c4"/>
-      <circle cx="70" cy="90" r="6" fill="#c4a8c4"/>
-      <circle cx="90" cy="50" r="6" fill="#c4a8c4"/>
-      <circle cx="90" cy="70" r="6" fill="#c4a8c4"/>
-      <circle cx="90" cy="90" r="6" fill="#c4a8c4"/>
-      <circle cx="110" cy="50" r="6" fill="#c4a8c4"/>
-      <circle cx="110" cy="70" r="6" fill="#c4a8c4"/>
-      <circle cx="110" cy="90" r="6" fill="#c4a8c4"/>
-      <circle cx="130" cy="50" r="6" fill="#c4a8c4"/>
-      <circle cx="130" cy="70" r="6" fill="#c4a8c4"/>
-      <circle cx="130" cy="90" r="6" fill="#c4a8c4"/>
-      <circle cx="150" cy="70" r="6" fill="#c4a8c4"/>
+    <!-- ЛОГОТИП: стрелка с торцами лучей + глубокий вырез + искра -->
+    <svg width="44" height="28" viewBox="0 0 200 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M70 10 L181 10 Q195 10 195 24 L195 96 Q195 110 181 110 L70 110 L70 88 L145 60 L70 32 L70 10 Z" fill="#f4a88a"/>
+      <path d="M165 48 Q167 58 177 60 Q167 62 165 72 Q163 62 153 60 Q163 58 165 48 Z" fill="#1a1025"/>
+      <circle cx="10" cy="40" r="6" fill="#c4a8c4"/><circle cx="24" cy="40" r="6" fill="#c4a8c4"/><circle cx="38" cy="40" r="6" fill="#c4a8c4"/><circle cx="52" cy="40" r="6" fill="#c4a8c4"/>
+      <circle cx="3"  cy="60" r="6" fill="#c4a8c4"/><circle cx="17" cy="60" r="6" fill="#c4a8c4"/><circle cx="31" cy="60" r="6" fill="#c4a8c4"/><circle cx="45" cy="60" r="6" fill="#c4a8c4"/><circle cx="59" cy="60" r="6" fill="#c4a8c4"/>
+      <circle cx="10" cy="80" r="6" fill="#c4a8c4"/><circle cx="24" cy="80" r="6" fill="#c4a8c4"/><circle cx="38" cy="80" r="6" fill="#c4a8c4"/><circle cx="52" cy="80" r="6" fill="#c4a8c4"/>
     </svg>
     <div class="logo-text">AI TeamLead</div>
   </div>
@@ -309,26 +152,12 @@
 
 <section class="hero">
   <div class="hero-logo">
-    <svg width="180" height="120" viewBox="0 0 200 140" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M80 10 L170 10 Q185 10 190 25 L190 115 Q185 130 170 130 L80 130 L130 70 Z" fill="#f4a88a"/>
-      <path d="M155 70 L160 62 L165 70 L173 75 L165 80 L160 88 L155 80 L147 75 Z" fill="#1a1025"/>
-      <circle cx="30" cy="70" r="6" fill="#c4a8c4"/>
-      <circle cx="50" cy="50" r="6" fill="#c4a8c4"/>
-      <circle cx="50" cy="70" r="6" fill="#c4a8c4"/>
-      <circle cx="50" cy="90" r="6" fill="#c4a8c4"/>
-      <circle cx="70" cy="50" r="6" fill="#c4a8c4"/>
-      <circle cx="70" cy="70" r="6" fill="#c4a8c4"/>
-      <circle cx="70" cy="90" r="6" fill="#c4a8c4"/>
-      <circle cx="90" cy="50" r="6" fill="#c4a8c4"/>
-      <circle cx="90" cy="70" r="6" fill="#c4a8c4"/>
-      <circle cx="90" cy="90" r="6" fill="#c4a8c4"/>
-      <circle cx="110" cy="50" r="6" fill="#c4a8c4"/>
-      <circle cx="110" cy="70" r="6" fill="#c4a8c4"/>
-      <circle cx="110" cy="90" r="6" fill="#c4a8c4"/>
-      <circle cx="130" cy="50" r="6" fill="#c4a8c4"/>
-      <circle cx="130" cy="70" r="6" fill="#c4a8c4"/>
-      <circle cx="130" cy="90" r="6" fill="#c4a8c4"/>
-      <circle cx="150" cy="70" r="6" fill="#c4a8c4"/>
+    <svg width="240" height="144" viewBox="0 0 200 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M70 10 L181 10 Q195 10 195 24 L195 96 Q195 110 181 110 L70 110 L70 88 L145 60 L70 32 L70 10 Z" fill="#f4a88a"/>
+      <path d="M165 48 Q167 58 177 60 Q167 62 165 72 Q163 62 153 60 Q163 58 165 48 Z" fill="#1a1025"/>
+      <circle cx="10" cy="40" r="6" fill="#c4a8c4"/><circle cx="24" cy="40" r="6" fill="#c4a8c4"/><circle cx="38" cy="40" r="6" fill="#c4a8c4"/><circle cx="52" cy="40" r="6" fill="#c4a8c4"/>
+      <circle cx="3"  cy="60" r="6" fill="#c4a8c4"/><circle cx="17" cy="60" r="6" fill="#c4a8c4"/><circle cx="31" cy="60" r="6" fill="#c4a8c4"/><circle cx="45" cy="60" r="6" fill="#c4a8c4"/><circle cx="59" cy="60" r="6" fill="#c4a8c4"/>
+      <circle cx="10" cy="80" r="6" fill="#c4a8c4"/><circle cx="24" cy="80" r="6" fill="#c4a8c4"/><circle cx="38" cy="80" r="6" fill="#c4a8c4"/><circle cx="52" cy="80" r="6" fill="#c4a8c4"/>
     </svg>
   </div>
   <h1>AI <span>TeamLead</span></h1>
@@ -340,26 +169,10 @@
   <h2 class="section-title">Наш <span>проект</span></h2>
   <p class="section-subtitle">ИИ-тимлид, который зажигает продуктивность команды</p>
   <div class="features">
-    <div class="feature">
-      <div class="feature-icon">🧠</div>
-      <h3>Умное распределение задач</h3>
-      <p>Анализирует навыки участников и нагрузку, чтобы назначать задачи тем, кто справится лучше всего.</p>
-    </div>
-    <div class="feature">
-      <div class="feature-icon">📊</div>
-      <h3>Мониторинг прогресса</h3>
-      <p>Отслеживает статус задач, подсвечивает узкие места и напоминает о дедлайнах.</p>
-    </div>
-    <div class="feature">
-      <div class="feature-icon">💬</div>
-      <h3>Командная коммуникация</h3>
-      <p>Помогает формулировать ТЗ, резюмирует встречи и синхронизирует ожидания внутри команды.</p>
-    </div>
-    <div class="feature">
-      <div class="feature-icon">⚡</div>
-      <h3>Быстрая адаптация</h3>
-      <p>Подстраивается под стиль работы конкретной команды и её процессы с первых дней.</p>
-    </div>
+    <div class="feature"><div class="feature-icon">🧠</div><h3>Умное распределение задач</h3><p>Анализирует навыки участников и нагрузку, чтобы назначать задачи тем, кто справится лучше всего.</p></div>
+    <div class="feature"><div class="feature-icon">📊</div><h3>Мониторинг прогресса</h3><p>Отслеживает статус задач, подсвечивает узкие места и напоминает о дедлайнах.</p></div>
+    <div class="feature"><div class="feature-icon">💬</div><h3>Командная коммуникация</h3><p>Помогает формулировать ТЗ, резюмирует встречи и синхронизирует ожидания внутри команды.</p></div>
+    <div class="feature"><div class="feature-icon">⚡</div><h3>Быстрая адаптация</h3><p>Подстраивается под стиль работы конкретной команды и её процессы с первых дней.</p></div>
   </div>
 </section>
 
@@ -367,47 +180,17 @@
   <h2 class="section-title">Команда <span>Zazhigalochki</span></h2>
   <p class="section-subtitle">7 человек, которые создают будущее управления командами</p>
   <div class="team">
-    <div class="member teamlead">
-      <div class="avatar">ЯД</div>
-      <h3>Язубец Даниил</h3>
-      <div class="role">Teamlead</div>
-    </div>
-    <div class="member">
-      <div class="avatar">БМ</div>
-      <h3>Бабкин Матвей</h3>
-      <div class="role">Backend Developer</div>
-    </div>
-    <div class="member">
-      <div class="avatar">ПВ</div>
-      <h3>Пашкин Всеволод</h3>
-      <div class="role">Backend Developer</div>
-    </div>
-    <div class="member">
-      <div class="avatar">ВС</div>
-      <h3>Ваулин Степан</h3>
-      <div class="role">Frontend Developer</div>
-    </div>
-    <div class="member">
-      <div class="avatar">ГД</div>
-      <h3>Гибадуллин Дамир</h3>
-      <div class="role">Frontend Developer</div>
-    </div>
-    <div class="member">
-      <div class="avatar">ПЛ</div>
-      <h3>Пятанов Лев</h3>
-      <div class="role">UI/UX Designer</div>
-    </div>
-    <div class="member">
-      <div class="avatar">БВ</div>
-      <h3>Бузыканов Владислав</h3>
-      <div class="role">QA Engineer</div>
-    </div>
+    <div class="member teamlead"><div class="avatar">ЯД</div><h3>Язубец Даниил</h3><div class="role">Teamlead</div></div>
+    <div class="member"><div class="avatar">БМ</div><h3>Бабкин Матвей</h3><div class="role">Backend Developer</div></div>
+    <div class="member"><div class="avatar">ПВ</div><h3>Пашкин Всеволод</h3><div class="role">Backend Developer</div></div>
+    <div class="member"><div class="avatar">ВС</div><h3>Ваулин Степан</h3><div class="role">Frontend Developer</div></div>
+    <div class="member"><div class="avatar">ГД</div><h3>Гибадуллин Дамир</h3><div class="role">Frontend Developer</div></div>
+    <div class="member"><div class="avatar">ПЛ</div><h3>Пятанов Лев</h3><div class="role">UI/UX Designer</div></div>
+    <div class="member"><div class="avatar">БВ</div><h3>Бузыканов Владислав</h3><div class="role">QA Engineer</div></div>
   </div>
 </section>
 
-<footer>
-  <p>© 2026 · AI TeamLead · Сделано командой Zazhigalochki</p>
-</footer>
+<footer><p>© 2026 · AI TeamLead · Сделано командой Zazhigalochki</p></footer>
 
 </body>
 </html>
