@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { localWorkspaceKey } from '../src/data/useLocalWorkspace';
+import { savedWorkspace } from './workspaceFixture';
 
 test.use({ storageState: { cookies: [], origins: [] } });
 
@@ -49,7 +49,7 @@ test('уточнение, подтверждение сведений, мате�
   await page.getByRole('button', { name: 'Отправить описание' }).click();
   await expect(page.getByRole('log')).toContainText('На каком этапе проект сейчас?');
   await expect(page.getByRole('heading', { name: 'Расскажи о своей идее' })).toHaveCount(0);
-  const pending = await page.evaluate(key => JSON.parse(localStorage.getItem(key)!).drafts[0], localWorkspaceKey);
+  const pending = (await savedWorkspace(page)).drafts[0];
   expect(pending.details.name).toBe('');
   expect(pending.suggestions.name).toBe('Доска семинара');
   await page.getByRole('button', { name: 'Сохранить и выйти' }).click();
@@ -94,7 +94,7 @@ test('уточнение, подтверждение сведений, мате�
   await expect(page.getByRole('list', { name: 'Прикреплённые материалы' })).toContainText('https://example.com/assignment');
   await expect(page.getByRole('list', { name: 'Прикреплённые материалы' })).not.toContainText('заметки.txt');
   await expect(page.getByRole('textbox', { name: 'Название проекта', exact: true })).toHaveValue('Доска семинара');
-  const stored = await page.evaluate(key => localStorage.getItem(key), localWorkspaceKey);
+  const stored = JSON.stringify(await savedWorkspace(page));
   expect(stored).not.toContain('Бинарные данные не сохраняются');
   await page.getByRole('button', { name: 'Удалить: https://example.com/assignment' }).click();
   await expect(page.getByRole('list', { name: 'Прикреплённые материалы' })).not.toContainText('https://example.com/assignment');

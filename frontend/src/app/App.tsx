@@ -37,7 +37,7 @@ export function App({ data, onReset, picker, profileActions, onSettingsChange, p
   const store = useTaskProgress(data.user.id, data.project.id, data.onboarding?.mentorMode);
   const team = useTeam(data, onSettingsChange);
   const chat = useChat(data, store, team.settings, privateMemory);
-  const proposals = [...team.proposals, ...sharedChatProposals(chat.dialogues)];
+  const proposals = [...new Map([...team.proposals, ...sharedChatProposals(chat.dialogues)].map(p => [p.id, p])).values()];
   const notifications = useNotifications(data, notificationEvents(data, proposals, store.get, development.offers), preferences);
   const navigate = useNavigate();
   const recommendation = recommendTask(data.tasks, data.user.id, store.get);

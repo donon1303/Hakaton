@@ -1,3 +1,4 @@
+import { priorityText } from './taskService';
 import type { ChatDialogue, ChatProposal } from './chatModel';
 import type { User, WorkspaceData } from './model';
 
@@ -86,7 +87,7 @@ export function demoCouncilProposals(data: WorkspaceData): CouncilProposal[] {
     id: 'council-demo-chat-priority', author: assistantName, title: 'Повысить приоритет задачи ' + task.id,
     proposed: 'Рассмотреть высокий приоритет для интеграции чата в текущем спринте.',
     reason: 'Интеграция чата нужна для демонстрации MVP. Перед началом работы нужно согласовать контракт сервиса.',
-    current: 'Приоритет отсутствует в демоданных', status: 'pending', taskIds: [task.id], materialIds: []
+    current: priorityText(task), status: 'pending', taskIds: [task.id], materialIds: []
   }];
 }
 

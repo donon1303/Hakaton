@@ -57,11 +57,15 @@ export function saveWorkResult(progress: TaskProgress, result: WorkResult, submi
 }
 
 export function canComplete(task: Task, progress: TaskProgress) {
-  return progress.status === 'in-review' && Boolean(progress.result)
+  return progress.status === 'in-review' && !!progress.result && !!(progress.result.description.trim() || progress.result.output.trim() || progress.result.link.trim())
     && progress.resultVersion !== undefined && progress.reviewVersion === progress.resultVersion
     && task.dependencies.every(dependency => dependency.satisfied)
     && task.criteria.length > 0
     && task.criteria.every(criterion => criterion.optional || progress.reviews[criterion.id]?.status === 'passed');
+}
+
+export function priorityText(task: Task) {
+  return task.priority === undefined ? 'Приоритет не указан' : 'Приоритет: ' + task.priority;
 }
 
 export function createAgentPrompt(task: Task, mode: MentorMode) {
@@ -84,24 +88,40 @@ export type ProgressByTask = Partial<Record<string, TaskProgress>>;
 export function readTaskProgress(key: string): ProgressByTask {
   const value: unknown = JSON.parse(localStorage.getItem(key) ?? '{}');
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid progress');
-  return Object.fromEntries(Object.entries(value as Record<string, TaskProgress>).map(([id, progress]) => {
-    if (progress.selfChecks !== undefined) return [id, progress];
-    // Old records mixed executor checkmarks with review decisions. Only completed work has a final confirmation.
-    const finished = progress.status === 'done';
-    const resultVersion = progress.result ? 1 : undefined;
-    const selfChecks = Object.fromEntries(Object.entries(progress.reviews ?? {}).flatMap(([key, review]) =>
-      review?.status === 'passed' ? [[key, true]] : []));
-    const notes = Object.fromEntries(Object.entries(progress.reviews ?? {}).flatMap(([key, review]) =>
-      review?.comment ? [[key, { status: 'unchecked' as const, comment: review.comment }]] : []));
-    return [id, { ...progress, selfChecks, resultVersion,
-      reviewVersion: finished || progress.status === 'in-review' || Object.keys(notes).length ? resultVersion : undefined,
-      reviews: finished ? progress.reviews : notes
-    }];
+  const record = (v: unknown) => !!v && typeof v === 'object' && !Array.isArray(v);
+  const version = (v: unknown) => Number.isSafeInteger(v) && Number(v) > 0;
+  return Object.fromEntries(Object.entries(value as Record<string, TaskProgress>).flatMap(([id, p]) => {
+    if (!record(p)) return [];
+    const status = Object.hasOwn(statusLabels, p.status) ? p.status : 'in-progress';
+    const legacy = p.selfChecks === undefined && p.reviewVersion === undefined && p.resultVersion === undefined;
+    let result: WorkResult | undefined;
+    if (p.result && record(p.result)) {
+      result = { ...emptyResult };
+      for (const key of Object.keys(emptyResult) as (keyof WorkResult)[]) {
+        if (typeof p.result[key] === 'string') result[key] = p.result[key];
+      }
+    }
+    const resultVersion = result ? version(p.resultVersion) ? p.resultVersion : 1 : undefined;
+    const validReview = version(p.resultVersion) && p.reviewVersion === p.resultVersion;
+    const reviews: TaskProgress['reviews'] = {};
+    const selfChecks = Object.fromEntries(Object.entries(record(p.selfChecks) ? p.selfChecks! : {}).filter(([, v]) => typeof v === 'boolean'));
+    for (const [key, r] of Object.entries(record(p.reviews) ? p.reviews : {})) {
+      if (!r || !record(r)) continue;
+      if (legacy && r.status === 'passed') selfChecks[key] = true;
+      const trusted = validReview || (legacy && p.status === 'done');
+      reviews[key] = { status: trusted && ['passed','failed','insufficient'].includes(r.status) ? r.status : 'unchecked',
+        comment: typeof r.comment === 'string' ? r.comment : '' };
+    }
+    return [[id, { ...p, status, mode: Object.hasOwn(mentorModes, p.mode) ? p.mode : 'mentor',
+      step: Number.isInteger(p.step) && p.step >= 0 ? p.step : 0,
+      result, resultVersion, selfChecks, reviews, reviewVersion: p.status === 'in-review' || validReview || (legacy && p.status === 'done')
+        ? resultVersion : undefined }]];
   }));
 }
 
 export function saveTaskProgress(key: string, progress: ProgressByTask) {
-  localStorage.setItem(key, JSON.stringify(progress));
+  const records = JSON.parse(localStorage.getItem(key) ?? '{}');
+  localStorage.setItem(key, JSON.stringify({ ...records, ...progress }));
 }
 
 export function documentsFor(task: Task) {

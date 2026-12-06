@@ -6,6 +6,7 @@ import type { TaskProgressStore } from './useTaskProgress';
 import { answerFromWorkspace } from './chatService';
 import { sharedChatProposals, type TeamSettings } from './teamModel';
 
+import { projectProposals, publish } from './projectCouncil';
 import { chatStorageKey } from './workspaceStorage';
 
 function readDialogues(key: string): ChatDialogue[] {
@@ -42,14 +43,22 @@ export function useChat(data: WorkspaceData, tasks: TaskProgressStore, settings:
   }
 
   function updateMessage(dialogueId: string, messageId: string, change: (message: ChatMessage) => ChatMessage) {
-    return commit(current.current.map(dialogue => dialogue.id === dialogueId
+    const next = current.current.map(dialogue => dialogue.id === dialogueId
       ? { ...dialogue, updatedAt: new Date().toISOString(), messages: dialogue.messages.map(message => message.id === messageId ? change(message) : message) }
-      : dialogue));
+      : dialogue);
+    if (!commit(next)) return false;
+    const item = sharedChatProposals(next).find(p => p.id === 'proposal-' + messageId);
+    if (item) {
+      try { publish(data.project.id, data.user.id, item); globalThis.window?.dispatchEvent?.(new Event('council-publication')); }
+      catch { setError('Не удалось обновить публикацию совета.'); return false; }
+    }
+    return true;
   }
 
   async function reply(dialogueId: string, message: ChatMessage) {
     try {
-      const answer = await answerFromWorkspace(message, data, tasks.get, settings, sharedChatProposals(current.current), privateMemory);
+      const shared = projectProposals(data.project.id);
+      const answer = await answerFromWorkspace(message, data, tasks.get, settings, shared, privateMemory);
       updateMessage(dialogueId, message.id, previous => ({ ...previous, reply: { state: 'ready', answer } }));
     } catch {
       updateMessage(dialogueId, message.id, previous => ({ ...previous, reply: { state: 'error' } }));

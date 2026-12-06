@@ -145,9 +145,18 @@ function ProposalForm({ data, documents, planError, onCreate, onCancel }: {
   data: WorkspaceData; documents: ProjectMaterial[]; planError: boolean;
   onCreate: (draft: Parameters<TeamStore['createProposal']>[0]) => void; onCancel: () => void;
 }) {
+  const messages = { title: 'Введи название предложения.', proposed: 'Опиши предлагаемое изменение.', reason: 'Укажи обоснование.' };
+  type Field = keyof typeof messages;
+  const [invalid, setInvalid] = useState<Field[]>([]);
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
+    const missing = (Object.keys(messages) as Field[]).filter(key => !String(form.get(key) ?? '').trim());
+    setInvalid(missing);
+    if (missing.length) {
+      (event.currentTarget.elements.namedItem(missing[0]) as HTMLElement)?.focus();
+      return;
+    }
     onCreate({ title: String(form.get('title')), proposed: String(form.get('proposed')), reason: String(form.get('reason')),
       taskIds: form.getAll('task').map(String), materialIds: form.getAll('material').map(String) });
   }
@@ -155,10 +164,16 @@ function ProposalForm({ data, documents, planError, onCreate, onCancel }: {
   return <>
     <h2>Новое предложение</h2>
     <p className="team-muted team-council-meta">Автор · {data.user.name}</p>
-    <form className="team-proposal-form" onSubmit={submit}>
-      <label className="task-field">Название предложения<input name="title" required maxLength={160} /></label>
-      <label className="task-field">Предлагаемое изменение<textarea name="proposed" rows={3} required maxLength={3000} /></label>
-      <label className="task-field">Обоснование<textarea name="reason" rows={3} required maxLength={3000} /></label>
+    <form className="team-proposal-form" noValidate onSubmit={submit} onInput={event => {
+      const field = event.target as HTMLInputElement;
+      if (field.value.trim()) setInvalid(current => current.filter(k => k !== field.name));
+    }}>
+      <label className="task-field">Название предложения<input name="title" required maxLength={160} aria-invalid={invalid.includes('title')} aria-describedby={invalid.includes('title') ? 'council-title-error' : undefined} />
+        {invalid.includes('title') && <span id="council-title-error" role="alert">{messages.title}</span>}</label>
+      <label className="task-field">Предлагаемое изменение<textarea name="proposed" rows={3} required maxLength={3000} aria-invalid={invalid.includes('proposed')} aria-describedby={invalid.includes('proposed') ? 'council-proposed-error' : undefined} />
+        {invalid.includes('proposed') && <span id="council-proposed-error" role="alert">{messages.proposed}</span>}</label>
+      <label className="task-field">Обоснование<textarea name="reason" rows={3} required maxLength={3000} aria-invalid={invalid.includes('reason')} aria-describedby={invalid.includes('reason') ? 'council-reason-error' : undefined} />
+        {invalid.includes('reason') && <span id="council-reason-error" role="alert">{messages.reason}</span>}</label>
       <details className="team-link-options">
         <summary>Связанные задачи и материалы</summary>
         {data.tasks.length > 0 && <fieldset><legend>Задачи</legend>{data.tasks.map(task =>

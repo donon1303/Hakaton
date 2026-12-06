@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { savedWorkspace } from './workspaceFixture';
 import { blankDraft } from '../src/data/onboarding';
 import { localWorkspaceKey } from '../src/data/useLocalWorkspace';
 
@@ -90,7 +91,7 @@ test('последний доступный проект восстанавли�
   await expect(button(page, label).locator('canvas')).toBeVisible();
   await settings(page, label);
   await dialog.getByRole('button', { name: 'Управление данными' }).click();
-  const workspace = () => page.evaluate(key => localStorage.getItem(key), localWorkspaceKey);
+  const workspace = async () => JSON.stringify(await savedWorkspace(page));
   await page.evaluate(() => localStorage.setItem('ai-teamlead.tasks.v1:trainer:owner', '{}'));
   const before = await workspace();
   await dialog.getByRole('button', { name: 'Сбросить демоданные' }).click();
@@ -112,12 +113,14 @@ test('последний доступный проект восстанавли�
   await expect(launch).toBeChecked();
   await dialog.getByRole('button', { name: 'Управление данными' }).click();
   await expect(dialog.getByRole('button', { name: 'Сбросить демоданные' })).toBeDisabled();
-  await page.evaluate(key => {
-    const data = JSON.parse(localStorage.getItem(key)!);
+  const persisted = await savedWorkspace(page);
+  await page.evaluate(({ key, data }) => {
+    for (const k of Object.keys(localStorage)) if (k.startsWith('ai-teamlead.workspace-')) localStorage.removeItem(k);
+    sessionStorage.removeItem(key + '.tab');
     data.session = { mode: 'project', profileId: 'owner', projectId: 'lab' };
     data.drafts[0].ownerId = 'another-user';
     localStorage.setItem(key, JSON.stringify(data));
-  }, localWorkspaceKey);
+  }, { key: localWorkspaceKey, data: persisted });
   await page.goto('/?restart=4');
   await expect(page.getByRole('heading', { name: 'Твои проекты' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-scale', '110');
@@ -172,7 +175,7 @@ test('доставка реагирует на новые события и ка
 
   await settings(page);
   await category('Управление данными').click();
-  const snapshot = () => page.evaluate(key => localStorage.getItem(key), localWorkspaceKey);
+  const snapshot = async () => JSON.stringify(await savedWorkspace(page));
   const before = await snapshot();
   const reset = () => dialog.getByRole('button', { name: 'Сбросить демоданные' }).click();
   await reset();

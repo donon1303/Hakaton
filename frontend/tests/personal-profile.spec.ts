@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { migrateLocalProfiles, normalizeProfile } from '../src/data/migrateLocalProfiles';
 import { blankDraft, emptyIntake, emptyPersonalDetails, setupFor, suggestRole, type LocalProfile } from '../src/data/onboarding';
-import { localWorkspaceKey } from '../src/data/useLocalWorkspace';
+import { savedWorkspace } from './workspaceFixture';
 
 test.use({ storageState: { cookies: [], origins: [] } });
 
@@ -141,8 +141,8 @@ test('личный профиль общий для проектов, назна
   await guestAvatar.click();
   await button(page, 'Мой профиль').click();
   await expect(personal(page).getByLabel('О себе', { exact: true })).toHaveValue('Отдельный демопрофиль');
-  const saved = await page.evaluate(key => JSON.parse(localStorage.getItem(key)!), localWorkspaceKey);
-  expect(saved.profiles.find((item: LocalProfile) => item.name === 'Марина').personal.about).toBe('Личная заметка Марии');
+  const saved = await savedWorkspace(page);
+  expect(saved.profiles.find((item: LocalProfile) => item.name === 'Марина')?.personal?.about).toBe('Личная заметка Марии');
   expect(saved.drafts.map((project: { details: { name: string } }) => project.details.name)).toEqual(['Практикум', 'Семинар']);
 });
 
@@ -299,9 +299,9 @@ test('аватар проверяет файлы, сохраняет кадри�
   await button(page, 'Сохранить').click();
   await page.reload();
   await expect(navAvatar.locator('canvas')).toBeVisible();
-  const saved = await page.evaluate(key => JSON.parse(localStorage.getItem(key)!), localWorkspaceKey);
-  expect(saved.profiles[0].avatar.image).toMatch(/^data:image\/jpeg;base64,/);
-  expect(saved.profiles[0].avatar.crop.zoom).toBe(1.05);
+  const saved = await savedWorkspace(page);
+  expect(saved.profiles[0].avatar?.image).toMatch(/^data:image\/jpeg;base64,/);
+  expect(saved.profiles[0].avatar?.crop.zoom).toBe(1.05);
 
   await navAvatar.click();
   await button(page, 'Сменить профиль').click();

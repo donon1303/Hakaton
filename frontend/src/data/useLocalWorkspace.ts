@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { normalizeAppPreferences, type AppPreferences } from './appPreferences';
 import type { ProfileAvatar } from './avatar';
 import type { User } from './model';
@@ -8,7 +8,9 @@ import { blankDraft, demoInvitation, projectCode, requiredProjectDetails, setupF
 
 import { migrateLocalProfiles, normalizeProfile, type StoredProfile } from './migrateLocalProfiles';
 
-export const localWorkspaceKey = 'ai-teamlead.local-workspace.v1';
+import { backupKey, localWorkspaceKey, readJournal, saveAction, workspaceEvent } from './workspaceJournal';
+import { validDraft, validProfile } from './workspaceValidation';
+export { localWorkspaceKey };
 
 type LastProject = { mode: 'demo' } | { mode: 'project'; projectId: string };
 
@@ -24,16 +26,22 @@ export interface LocalWorkspace {
 
 const emptyWorkspace: LocalWorkspace = { profiles: [], drafts: [], session: { mode: 'welcome' } };
 
-function readWorkspace(): LocalWorkspace {
-  const raw = localStorage.getItem(localWorkspaceKey);
-  if (!raw) return emptyWorkspace;
+const recoveryMessage = 'Повреждённые записи пропущены. Исходные данные сохранены для восстановления.';
+function readBase(): { data: LocalWorkspace; warning: string } {
+  const raw = localStorage.getItem(backupKey) ?? localStorage.getItem(localWorkspaceKey);
+  if (!raw) return { data: emptyWorkspace, warning: '' };
   const saved = JSON.parse(raw) as Omit<LocalWorkspace, 'profiles' | 'demoProfile'> & { profiles: StoredProfile[]; demoProfile?: StoredProfile };
   if (!saved || !Array.isArray(saved.profiles) || !Array.isArray(saved.drafts) ||
       !saved.session || !['demo', 'projects', 'welcome', 'project'].includes(saved.session.mode)) {
     throw new Error('Invalid local workspace');
   }
-  return { ...saved, ...migrateLocalProfiles(saved.profiles, saved.drafts),
-    demoProfile: saved.demoProfile && normalizeProfile(saved.demoProfile) };
+  const profiles = saved.profiles.filter(validProfile);
+  const drafts = saved.drafts.filter(validDraft);
+  const demoProfile = validProfile(saved.demoProfile) ? normalizeProfile(saved.demoProfile) : undefined;
+  const damaged = profiles.length !== saved.profiles.length || drafts.length !== saved.drafts.length || (!!saved.demoProfile && !demoProfile);
+  // The v1 key is retained byte-for-byte, including quarantined records.
+  return { data: { ...saved, ...migrateLocalProfiles(profiles, drafts), demoProfile },
+    warning: damaged ? recoveryMessage : '' };
 }
 
 function restoreWorkspace(data: LocalWorkspace, path: string): LocalWorkspace {
@@ -49,7 +57,7 @@ function restoreWorkspace(data: LocalWorkspace, path: string): LocalWorkspace {
 
   const fromSession: LastProject | undefined = session.mode === 'demo' ? { mode: 'demo' }
     : session.mode === 'project' && session.projectId ? { mode: 'project', projectId: session.projectId } : undefined;
-  const lastProject = data.lastProjects?.[key] ?? fromSession;
+  const lastProject = fromSession ?? data.lastProjects?.[key];
   const lastProjects = lastProject ? { ...data.lastProjects, [key]: lastProject } : data.lastProjects;
   const project = lastProject?.mode === 'project' && data.drafts.find(item => item.id === lastProject.projectId && item.active &&
     (item.ownerId === profile.id || setupFor(item).memberIds.includes(profile.id)));
@@ -59,32 +67,94 @@ function restoreWorkspace(data: LocalWorkspace, path: string): LocalWorkspace {
     ? { ...lastProject, profileId: profile.id } : { mode: 'projects', profileId: profile.id } };
 }
 
+function baseFor(demoUser?: User) {
+  const source = readBase();
+  const { warning } = source;
+  const drafts = source.data.drafts.map(draft => draft.setup ? draft : { ...draft, setup: setupFor(draft) });
+  const data = { ...source.data, drafts, preferences: source.data.preferences ?? {}, lastProjects: { ...source.data.lastProjects } };
+  const last = data.session;
+  if (last.profileId && (last.mode === 'demo' || last.mode === 'project')) {
+    data.lastProjects['profile:' + last.profileId] ??= last.mode === 'demo' ? { mode: 'demo' } : { mode: 'project', projectId: last.projectId };
+  }
+  if (!demoUser) return { data, warning };
+  const guest = data.demoProfile ?? defaultDemoProfile(demoUser);
+  const reconciled = data.profiles.reduce((items, profile) => reconcileSkillProposals(items, profile, false), data.skillProposals ?? []);
+  return { data: { ...data, skillProposals: withDemoSkillProposal(reconciled, guest) }, warning };
+}
+
+export function readStoredWorkspace(demoUser?: User) {
+  return readJournal(baseFor(demoUser).data).workspace;
+}
+
+const tabSessionKey = localWorkspaceKey + '.tab';
+function tabSession(fallback: WorkspaceSession): WorkspaceSession {
+  try {
+    const raw = globalThis.sessionStorage?.getItem(tabSessionKey);
+    const tab = raw && JSON.parse(raw);
+    if (tab && ['welcome','demo','project','projects'].includes(tab.mode)) return tab;
+  } catch { /* The shared workspace can still be opened when tab storage is unavailable. */ }
+  return fallback;
+}
+
+function rememberTab(session: WorkspaceSession) {
+  const value = JSON.stringify(session);
+  if (globalThis.sessionStorage && sessionStorage.getItem(tabSessionKey) !== value) sessionStorage.setItem(tabSessionKey, value);
+}
+const conflictMessage = 'Эти данные изменились в другой вкладке. Проверь актуальные значения и повтори изменение.';
 export function useLocalWorkspace(demoUser?: User) {
   const [loaded] = useState(() => {
     try {
-      const restored = restoreWorkspace(readWorkspace(), location.hash.slice(1).split('?')[0]);
-      if (!demoUser) return { data: restored, error: '' };
-      const guest = restored.demoProfile ?? defaultDemoProfile(demoUser);
-      const reconciled = restored.profiles.reduce((items, profile) => reconcileSkillProposals(items, profile, false),
-        restored.skillProposals ?? []);
-      const skillProposals = withDemoSkillProposal(reconciled, guest);
-      return { data: { ...restored, skillProposals }, error: '' };
+      const base = baseFor(demoUser);
+      const { workspace: saved, recovery, conflicts } = readJournal(base.data);
+      const restored = restoreWorkspace({ ...saved, session: tabSession(saved.session) }, location.hash.slice(1).split('?')[0]);
+      return { data: restored, base: base.data, warning: base.warning || (recovery.length ? recoveryMessage : conflicts.size ? 'Конфликтующие локальные правки сохранены для восстановления.' : ''), error: '' };
     }
-    catch { return { data: emptyWorkspace, error: 'Не удалось прочитать локальное рабочее пространство.' }; }
+    catch { return { data: emptyWorkspace, base: emptyWorkspace, warning: '', error: 'Не удалось прочитать локальное рабочее пространство.' }; }
   });
   const [data, setData] = useState(loaded.data);
   const latest = useRef(loaded.data);
   const [error, setError] = useState('');
   const profile = data.profiles.find(item => item.id === data.session.profileId);
 
-  function save(next: LocalWorkspace) {
+  const ownActions = useRef(new Set<string>());
+  useEffect(() => {
+    function refresh(event?: StorageEvent) {
+      if (event && !workspaceEvent(event.key)) return;
+      try {
+        const { workspace, conflicts, keys, recovery } = readJournal(loaded.base);
+        const current = latest.current.session;
+        const session = current.profileId && !workspace.profiles.some(p => p.id === current.profileId)
+          ? { mode: 'welcome' } as const : current;
+        const next = { ...workspace, session };
+        latest.current = next;
+        setData(next);
+        if (event) rememberTab(session);
+        if (recovery.length) setError(recoveryMessage);
+        if ([...ownActions.current].some(id => conflicts.has(id))) setError(conflictMessage);
+        ownActions.current = new Set(keys.filter(id => ownActions.current.has(id)));
+      } catch { setError('Не удалось обновить локальные данные.'); }
+    }
+    window.addEventListener('storage', refresh);
+    // Subscribe before reconciling changes which arrived between mount and this effect.
+    refresh();
+    return () => window.removeEventListener('storage', refresh);
+  }, [loaded]);
+
+  function save(next: LocalWorkspace, previous = data) {
     if (loaded.error) return false;
-    try { localStorage.setItem(localWorkspaceKey, JSON.stringify(next)); }
-    catch { setError('Не удалось сохранить локальные данные.'); return false; }
-    latest.current = next;
-    setData(next);
-    setError('');
-    return true;
+    try {
+      const committed = saveAction(loaded.base, previous, next);
+      ownActions.current.add(committed.key);
+      latest.current = committed.workspace;
+      setData(committed.workspace);
+      setError('');
+      try { rememberTab(next.session); }
+      catch { setError('Данные сохранены. Не удалось запомнить профиль вкладки.'); }
+      return true;
+    } catch (e) {
+      setError(e instanceof Error && e.message === 'conflict' ? conflictMessage : 'Не удалось сохранить локальные данные. Проверь свободное место.');
+      return false;
+    }
   }
 
   const preferenceKey = profile ? 'profile:' + profile.id : 'guest';
@@ -101,7 +171,7 @@ export function useLocalWorkspace(demoUser?: User) {
     return save({ ...data, profiles: [...data.profiles, next], session: { mode: 'projects', profileId: id } });
   }
 
-  function updateProfile(current: LocalProfile, value: string, fields: PersonalDetails, avatar?: ProfileAvatar): string {
+  function updateProfile(current: LocalProfile, value: string, fields: PersonalDetails, avatar?: ProfileAvatar, original = current): string {
     const guest = data.session.mode === 'demo' && !data.session.profileId;
     if (!guest && (data.session.mode === 'welcome' || profile?.id !== current.id)) return 'Этот профиль недоступен.';
     const name = value.trim();
@@ -109,13 +179,15 @@ export function useLocalWorkspace(demoUser?: User) {
     if (!guest && data.profiles.some(item => item.id !== current.id && item.name.toLocaleLowerCase('ru') === name.toLocaleLowerCase('ru'))) {
       return 'Профиль с таким именем уже есть.';
     }
-    const next = { ...current, name, personal: fields, avatar,
+    const next = { ...original, name, personal: fields, avatar,
       profileLabel: name === current.name ? current.profileLabel : (guest ? 'Профиль ' : 'Локальный профиль: ') + name };
     const skillProposals = reconcileSkillProposals(data.skillProposals ?? [], next, guest);
     const updated = { ...data, skillProposals };
+    const before = guest ? { ...data, demoProfile: data.demoProfile ? original : undefined }
+      : { ...data, profiles: data.profiles.map(p => p.id === original.id ? original : p) };
     return save(guest ? { ...updated, demoProfile: next }
-      : { ...updated, profiles: data.profiles.map(item => item.id === current.id ? next : item) })
-      ? '' : 'Не удалось сохранить личный профиль.';
+      : { ...updated, profiles: data.profiles.map(item => item.id === current.id ? next : item) }, before)
+      ? '' : 'Не удалось сохранить профиль. Проверь изменения из другой вкладки и доступное место.';
   }
 
   function decideSkillProposal(id: string, decision: SkillProposalDecision): string {
@@ -133,12 +205,12 @@ export function useLocalWorkspace(demoUser?: User) {
     const resolved: LocalWorkspace = { ...snapshot, skillProposals: proposals.map(item => item === offer
       ? { ...offer, status, decidedAt: current ? new Date().toISOString() : undefined } : item) };
     if (status !== 'accepted' || !owner.personal) {
-      return save(resolved) ? '' : 'Не удалось сохранить решение.';
+      return save(resolved, snapshot) ? '' : 'Не удалось сохранить решение.';
     }
     const updated = { ...owner, personal: { ...owner.personal, skills: skills.map(skill =>
       skill.id === offer.skillId ? { ...skill, level: offer.to } : skill) } };
     return save(guest ? { ...resolved, demoProfile: updated }
-      : { ...resolved, profiles: resolved.profiles.map(item => item.id === updated.id ? updated : item) })
+      : { ...resolved, profiles: resolved.profiles.map(item => item.id === updated.id ? updated : item) }, snapshot)
       ? '' : 'Не удалось обновить уровень.';
   }
 
@@ -162,7 +234,8 @@ export function useLocalWorkspace(demoUser?: User) {
 
   function createDraft() {
     if (!profile) return;
-    const draft = blankDraft(crypto.randomUUID(), profile.id);
+    const blank = blankDraft(crypto.randomUUID(), profile.id);
+    const draft = { ...blank, setup: setupFor(blank) };
     if (save({ ...data, session: { mode: 'projects', profileId: profile.id }, drafts: [draft, ...data.drafts] })) return draft;
   }
   function updateDraft(draft: ProjectDraft) {
@@ -203,7 +276,7 @@ export function useLocalWorkspace(demoUser?: User) {
       drafts: project.active ? data.drafts : data.drafts.map(item => item.id === id ? { ...item, active: true } : item) });
   }
 
-  return { data, profile, preferences, updatePreferences, error: loaded.error || error,
+  return { data, profile, preferences, updatePreferences, error: loaded.error || error || loaded.warning,
     createProfile, updateProfile, decideSkillProposal, openProfile, openDemo, welcome, joinDemo, createDraft, updateDraft, joinProject, updateIntake, openProject };
 }
 

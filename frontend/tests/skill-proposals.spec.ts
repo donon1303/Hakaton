@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { savedWorkspace } from './workspaceFixture';
 import { blankDraft, setupFor } from '../src/data/onboarding';
 import { localWorkspaceKey } from '../src/data/useLocalWorkspace';
 import { personalMemoryKey } from '../src/data/personalMemory';
@@ -19,8 +20,7 @@ async function demoOffer(page: Page) {
   await row(page).click();
   return notifications(page);
 }
-const records = (page: Page): Promise<SkillProposal[]> => page.evaluate(key =>
-  JSON.parse(localStorage.getItem(key)!).skillProposals, localWorkspaceKey);
+const records = async (page: Page): Promise<SkillProposal[]> => (await savedWorkspace(page)).skillProposals ?? [];
 
 test('предложение из уведомления остаётся в профиле после прочтения, принятие меняет только уровень', async ({ page }) => {
   await page.goto('/');
@@ -160,7 +160,7 @@ test('хранимое предложение изолировано по вла
   await expect(button(page, 'CSS · Продвинутый')).toBeVisible();
   await page.keyboard.press('Escape');
   expect(await page.evaluate(key => localStorage.getItem(key), memoryKey)).toBe(before);
-  const roles = await page.evaluate(key => JSON.parse(localStorage.getItem(key)!).drafts[0].setup.roles, localWorkspaceKey);
+  const roles = (await savedWorkspace(page)).drafts[0].setup?.roles;
   expect(roles).toEqual(project.setup.roles);
   await button(page, maria).click();
   await button(page, 'Сменить профиль').click();

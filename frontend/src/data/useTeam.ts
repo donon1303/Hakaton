@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { teamStorageKey } from './workspaceStorage';
 import type { WorkspaceData } from './model';
 import type { CouncilDraft, CouncilPosition, CouncilProposal, TeamSettings } from './teamModel';
 import { autonomyModes, defaultTeamSettings, demoCouncilProposals, initiativeModes, normalizeTeamSettings } from './teamModel';
+
+import { importCouncil, projectProposals, publish } from './projectCouncil';
 
 interface TeamState {
   settings: TeamSettings;
@@ -35,6 +37,25 @@ export function useTeam(data: WorkspaceData, onSettingsChange?: (settings: TeamS
   const [state, setState] = useState<TeamState>(initial.state);
   const [saveError, setSaveError] = useState('');
 
+  const [published, setPublished] = useState(() => {
+    try { return projectProposals(data.project.id); } catch { return []; }
+  });
+  const memberIds = data.onboarding?.members.map(m => m.id).join(',');
+  useEffect(() => {
+    function refresh() {
+      try { setPublished(projectProposals(data.project.id)); setState(readTeam(key)); }
+      catch { setSaveError('Не удалось прочитать публикации совета.'); }
+    }
+    try { importCouncil(data); } catch { setSaveError('Не удалось перенести часть публикаций совета.'); }
+    refresh();
+    function onStorage(event: StorageEvent) {
+      if (!event.key || event.key === key || event.key.startsWith('ai-teamlead.council.v2:')) refresh();
+    }
+    window.addEventListener('storage', onStorage);
+    window.addEventListener('council-publication', refresh);
+    return () => { window.removeEventListener('storage', onStorage); window.removeEventListener('council-publication', refresh); };
+  }, [key, memberIds]);
+
   function save(next: TeamState) {
     if (initial.error) return false;
     try { localStorage.setItem(key, JSON.stringify(next)); }
@@ -58,7 +79,12 @@ export function useTeam(data: WorkspaceData, onSettingsChange?: (settings: TeamS
     const id = 'council-' + crypto.randomUUID();
     const proposal: CouncilProposal = { ...draft, title: title.trim(), proposed: proposed.trim(), reason: reason.trim(),
       id, author: data.user.name, status: 'pending', publishedAt: new Date().toISOString() };
-    if (save({ ...state, proposals: [proposal, ...state.proposals] })) return id;
+    try {
+      publish(data.project.id, data.user.id, proposal);
+      setPublished(projectProposals(data.project.id));
+      setSaveError('');
+      return id;
+    } catch { setSaveError('Не удалось сохранить предложение совета.'); }
   }
 
   function setPosition(id: string, position: CouncilPosition) {
@@ -67,7 +93,7 @@ export function useTeam(data: WorkspaceData, onSettingsChange?: (settings: TeamS
 
   return {
     settings: data.onboarding?.settings ?? state.settings, settingsEditable: !data.onboarding || !!onSettingsChange,
-    proposals: [...state.proposals, ...(data.demo ? demoCouncilProposals(data) : [])], positions: state.positions,
+    proposals: [...published, ...(data.demo ? demoCouncilProposals(data) : [])], positions: state.positions,
     changeSettings, createProposal, setPosition, error: initial.error || saveError
   };
 }

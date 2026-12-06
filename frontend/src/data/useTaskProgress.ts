@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { taskProgressKey } from './workspaceStorage';
 import type { MentorMode, Task, TaskProgress } from './model';
-import { initialProgress, readTaskProgress, saveTaskProgress } from './taskService';
+import { canComplete, initialProgress, readTaskProgress, saveTaskProgress } from './taskService';
 
 export function useTaskProgress(userId: string, projectId: string, mode?: MentorMode) {
   const key = taskProgressKey(userId, projectId);
@@ -12,14 +12,23 @@ export function useTaskProgress(userId: string, projectId: string, mode?: Mentor
   const [progress, setProgress] = useState(loaded.progress);
   const [error, setError] = useState(loaded.error);
   const latest = useRef(progress);
+  function current(task: Task, saved = progress[task.id]) {
+    if (!saved) return initialProgress(task, mode);
+    if (saved.status === 'done' && (saved.result || task.status !== 'done')) {
+      const review = { ...saved, status: 'in-review' as const };
+      if (!canComplete(task, review)) return { ...review, completedAt: undefined };
+    }
+    return saved;
+  }
   function update(task: Task, change: (current: TaskProgress) => TaskProgress) {
     if (loaded.error) return false;
-    const previous = latest.current[task.id] ?? initialProgress(task, mode);
+    const previous = current(task, latest.current[task.id]);
     const changed = change(previous);
+    if (changed.status === 'done' && previous.status !== 'done' && !canComplete(task, previous)) return false;
     const next = { ...latest.current, [task.id]: changed.status === 'done' && previous.status !== 'done'
       ? { ...changed, completedAt: new Date().toISOString() } : changed };
     try {
-      saveTaskProgress(key, next);
+      saveTaskProgress(key, { [task.id]: next[task.id] });
       latest.current = next;
       setProgress(next);
       setError('');
@@ -29,6 +38,6 @@ export function useTaskProgress(userId: string, projectId: string, mode?: Mentor
       return false;
     }
   }
-  return { get: (task: Task) => progress[task.id] ?? initialProgress(task, mode), update, error };
+  return { get: (task: Task) => current(task), update, error };
 }
 export type TaskProgressStore = ReturnType<typeof useTaskProgress>;

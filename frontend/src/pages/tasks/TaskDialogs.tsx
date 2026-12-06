@@ -68,10 +68,11 @@ const reviewLabels: Record<CriterionStatus, string> = {
   unchecked: 'Не проверен', passed: 'Выполнен', failed: 'Не выполнен', insufficient: 'Недостаточно данных'
 };
 
-export function TaskResult({ task, progress, editable, onSave, onReview, onChange, onReturn, onComplete }: {
+export function TaskResult({ task, progress, editable, onSave, onReview, onChange, onReturn, onComplete, onDirty }: {
   task: Task; progress: TaskProgress; editable: boolean;
   onSave: (result: WorkResult) => boolean; onReview: (result: WorkResult) => boolean;
   onChange: (change: (item: TaskProgress) => TaskProgress) => boolean;
+  onDirty?: (dirty: boolean) => void;
   onReturn: () => void; onComplete: () => void;
 }) {
   const [result, setResult] = useState(progress.result ?? emptyResult);
@@ -81,12 +82,19 @@ export function TaskResult({ task, progress, editable, onSave, onReview, onChang
   const evidence = Boolean(result.description.trim() || result.output.trim() || result.link.trim());
   const showForm = editable || Boolean(progress.result);
 
+  function edit(key: keyof WorkResult, value: string) {
+    const next = { ...result, [key]: value };
+    setResult(next);
+    onDirty?.(resultFields.some(([field]) => next[field] !== (progress.result ?? emptyResult)[field]));
+    setFeedback('');
+  }
+
   const fields = showForm ? <div className="result-fields">{resultFields.map(([key, label]) => <label key={key} className="task-field">{label}
       {key === 'link'
         ? <input type="text" inputMode="url" readOnly={!editable} value={result[key]}
-          onChange={event => { setResult({ ...result, [key]: event.target.value }); setFeedback(''); }} />
+          onChange={event => edit(key, event.target.value)} />
         : <textarea rows={key === 'output' ? 4 : 2} readOnly={!editable} value={result[key]}
-          onChange={event => { setResult({ ...result, [key]: event.target.value }); setFeedback(''); }} />}
+          onChange={event => edit(key, event.target.value)} />}
     </label>)}</div> : <p className="task-message">Сохранённого результата пока нет.</p>;
 
   return <>
@@ -95,9 +103,9 @@ export function TaskResult({ task, progress, editable, onSave, onReview, onChang
     </details> : fields}
     {editable && <div className="task-dialog-actions">
       <button className="task-button task-secondary" type="button" disabled={!evidence}
-        onClick={() => { if (onSave(result)) setFeedback('Результат сохранён.'); }}>Сохранить результат</button>
+        onClick={() => { if (onSave(result)) { onDirty?.(false); setFeedback('Результат сохранён.'); } }}>Сохранить результат</button>
       <button className="task-button task-primary" type="button" disabled={!evidence || progress.status !== 'in-progress'}
-        onClick={() => { if (onReview(result)) { setFeedback('Результат передан на ручную приёмку.'); } }}>
+        onClick={() => { if (onReview(result)) { onDirty?.(false); setFeedback('Результат передан на ручную приёмку.'); } }}>
         Проверить результат
       </button>
       {progress.status === 'available' && <p className="mentor-explanation">Для передачи на проверку сначала начни выполнение задачи.</p>}

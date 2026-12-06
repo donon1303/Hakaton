@@ -20,8 +20,9 @@ export function PersonalProfile({ profile, onClose, onSave, development }: {
   profile: LocalProfile;
   development: SkillDevelopmentActions;
   onClose: () => void;
-  onSave: (name: string, details: PersonalDetails, avatar?: ProfileAvatar) => string;
+  onSave: (name: string, details: PersonalDetails, avatar?: ProfileAvatar, original?: LocalProfile) => string;
 }) {
+  const [opened] = useState(profile);
   const original = profile.personal ?? emptyPersonalDetails;
   const [avatar, setAvatar] = useState(profile.avatar);
   const [name, setName] = useState(profile.name);
@@ -43,7 +44,7 @@ export function PersonalProfile({ profile, onClose, onSave, development }: {
   }
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const error = onSave(name, details, avatar);
+    const error = onSave(name, details, avatar, opened);
     if (error) setError(error);
     else onClose();
   }

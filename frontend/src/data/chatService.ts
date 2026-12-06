@@ -2,7 +2,7 @@ import type { MemoryEntry } from './personalMemory';
 import type { CouncilProposal, TeamSettings } from './teamModel';
 import type { Task, TaskProgress, WorkspaceData } from './model';
 import type { ChatAnswer, ChatContext, ChatIntent, ChatReference } from './chatModel';
-import { canWork, createAgentPrompt, documentsFor, mentorModes, recommendTask, statusLabels } from './taskService';
+import { canWork, createAgentPrompt, documentsFor, mentorModes, priorityText, recommendTask, statusLabels } from './taskService';
 
 export const quickActions = [
   { intent: 'recommendation', label: 'Что мне сейчас делать?' },
@@ -93,7 +93,7 @@ export async function answerFromWorkspace(request: Request, data: WorkspaceData,
       sources: [taskLink(task)], proposal: {
         title: `Приоритет задачи ${task.id}`,
         reason: 'Если от задачи зависит ближайшая работа, высокий приоритет поможет выделить её при планировании.',
-        current: 'Приоритет отсутствует в демоданных', proposed: 'Высокий', status: 'pending'
+        current: priorityText(task), proposed: 'Рассмотреть повышение приоритета', status: 'pending'
       } };
   }
   if (/спецификац|контракт api|адрес.*запрос|эндпоинт/.test(query) || doc && /документ|источник/.test(query)) {

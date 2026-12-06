@@ -138,9 +138,10 @@ export function EntryRouter({ demo }: { demo: WorkspaceData }) {
       picker={{ options, onSelect: openProject, onProjects: leaveProject }}
       /> : <Navigate to={startPage} replace />} />
   </Routes>
+    {scope && store.error && <p role="alert" className="onboarding-error">{store.error}</p>}
     {editableProfile && editingProfile === editableProfile.id && <PersonalProfile key={editableProfile.id}
       profile={editableProfile} development={development} onClose={() => setEditingProfile(undefined)}
-      onSave={(name, details, avatar) => store.updateProfile(editableProfile, name, details, avatar)} />}
+      onSave={(name, details, avatar, original) => store.updateProfile(editableProfile, name, details, avatar, original)} />}
     {editableProfile && settingsOwner === editableProfile.id && <AppSettings key={editableProfile.id} preferences={preferences}
       guest={!profile} onClose={() => setSettingsOwner(undefined)} onChange={store.updatePreferences}
       onReset={profile ? profile.demoMembership ? resetDemo : undefined : resetDemo} />}

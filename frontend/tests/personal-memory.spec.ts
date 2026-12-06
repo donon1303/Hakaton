@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { personalMemoryKey } from '../src/data/personalMemory';
 import { blankDraft } from '../src/data/onboarding';
+import { savedWorkspace } from './workspaceFixture';
 import { localWorkspaceKey } from '../src/data/useLocalWorkspace';
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
@@ -158,8 +159,7 @@ test('память общая для проектов владельца, но �
 
   await project('AI-native PDLC тренер');
   const memoryKey = personalMemoryKey('owner', false);
-  const snapshot = () => page.evaluate(({ workspace, memory }) => [localStorage.getItem(workspace), localStorage.getItem(memory)],
-    { workspace: localWorkspaceKey, memory: memoryKey });
+  const snapshot = async () => [await savedWorkspace(page), await page.evaluate(key => localStorage.getItem(key), memoryKey)];
   const beforeReset = await snapshot();
   await button(page, maria).click();
   await button(page, 'Сбросить демоданные').click();

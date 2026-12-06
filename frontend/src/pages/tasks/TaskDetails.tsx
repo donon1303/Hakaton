@@ -30,6 +30,12 @@ export function TaskDetails({ task, store, decision }: { task: Task; store: Task
   const [query, setQuery] = useSearchParams();
   const projectSearch = useLocation().state?.projectMaterialSearch;
   const [overlay, setOverlay] = useState<Overlay>();
+  const dirtyResult = useRef(false);
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
+  function closeResult() {
+    if (dirtyResult.current) setConfirmDiscard(true);
+    else setOverlay(undefined);
+  }
   const mentorTrigger = useRef<HTMLElement | null>(null);
   const available = canWork(task, progress);
   const source = task.document;
@@ -130,11 +136,20 @@ export function TaskDetails({ task, store, decision }: { task: Task; store: Task
       onClose={overlay?.type === 'document' ? () => setOverlay(undefined) : closeLinkedSource}>
       <p className="task-dialog-summary">{viewedDocument.body}</p>
     </TaskDialog>}
-    {overlay?.type === 'result' && <TaskDialog title={reviewing ? 'Приёмка результата' : 'Результат задачи'} onClose={() => setOverlay(undefined)}>
+    {overlay?.type === 'result' && <TaskDialog title={reviewing ? 'Приёмка результата' : 'Результат задачи'} onClose={closeResult}>
       {store.error && <p role="alert">{store.error}</p>}
-      <TaskResult task={task} progress={progress} editable={available}
+      <TaskResult onDirty={value => { dirtyResult.current = value; }} task={task} progress={progress} editable={available}
         onSave={result => saveResult(result, false)} onReview={result => saveResult(result, true)}
         onChange={update} onReturn={returnToWork} onComplete={complete} />
+    </TaskDialog>}
+    {confirmDiscard && <TaskDialog title="Закрыть без сохранения?" onClose={() => setConfirmDiscard(false)}>
+      <p>Введённые изменения результата будут потеряны.</p>
+      <div className="task-dialog-actions">
+        <button type="button" className="task-button task-secondary" autoFocus onClick={() => setConfirmDiscard(false)}>Продолжить редактирование</button>
+        <button type="button" className="task-button task-primary" onClick={() => {
+          dirtyResult.current = false; setConfirmDiscard(false); setOverlay(undefined);
+        }}>Не сохранять</button>
+      </div>
     </TaskDialog>}
     {decisionFromChat && <TaskDialog title="Решение команды" onClose={closeLinkedSource}>
       <p className="task-dialog-summary">{decisionFromChat.description}</p>
