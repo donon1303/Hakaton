@@ -3,10 +3,11 @@ import type { User } from '../data/model';
 import { Icon } from './Icon';
 import { AvatarPhoto } from './AvatarPhoto';
 
-export function UserMenu({ user, avatarClass = 'avatar', onEdit, onSettings, onMemory, onSwitch, onProjects, onSignOut, onReset }: {
+export function UserMenu({ user, avatarClass = 'avatar', onEdit, onContribution, onSettings, onMemory, onSwitch, onProjects, onSignOut, onReset }: {
   user: User;
   avatarClass?: string;
   onEdit: () => void;
+  onContribution: () => void;
   onSettings: () => void;
   onMemory: () => void;
   onSwitch: () => void;
@@ -50,6 +51,7 @@ export function UserMenu({ user, avatarClass = 'avatar', onEdit, onSettings, onM
         <span aria-hidden="true"><AvatarPhoto name={user.name} photo={user.avatar} /></span><strong>{user.name}</strong>
       </div>
       <button type="button" onClick={() => choose(onEdit)}><Icon name="user-round" />Мой профиль</button>
+      <button type="button" onClick={() => choose(onContribution)}><Icon name="layers" />Мой вклад</button>
       <button type="button" onClick={() => choose(onMemory)}><Icon name="brain" />Персональная память ИИ</button>
       <button type="button" onClick={() => choose(onSettings)}><Icon name="settings" />Настройки</button>
       <div className="profile-actions-secondary">

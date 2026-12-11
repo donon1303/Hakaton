@@ -1,9 +1,10 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { taskProgressKey } from './workspaceStorage';
-import type { MentorMode, Task, TaskProgress } from './model';
+import { contributionFromReview } from './contributions';
+import type { MentorMode, Task, TaskProgress, WorkspaceData } from './model';
 import { canComplete, initialProgress, readTaskProgress, saveTaskProgress } from './taskService';
 
-export function useTaskProgress(userId: string, projectId: string, mode?: MentorMode) {
+export function useTaskProgress(userId: string, projectId: string, mode?: MentorMode, workspace?: WorkspaceData) {
   const key = taskProgressKey(userId, projectId);
   const [loaded] = useState(() => {
     try { return { progress: readTaskProgress(key), error: '' }; }
@@ -11,7 +12,6 @@ export function useTaskProgress(userId: string, projectId: string, mode?: Mentor
   });
   const [progress, setProgress] = useState(loaded.progress);
   const [error, setError] = useState(loaded.error);
-  const latest = useRef(progress);
   function current(task: Task, saved = progress[task.id]) {
     if (!saved) return initialProgress(task, mode);
     if (saved.status === 'done' && (saved.result || task.status !== 'done')) {
@@ -22,15 +22,20 @@ export function useTaskProgress(userId: string, projectId: string, mode?: Mentor
   }
   function update(task: Task, change: (current: TaskProgress) => TaskProgress) {
     if (loaded.error) return false;
-    const previous = current(task, latest.current[task.id]);
-    const changed = change(previous);
-    if (changed.status === 'done' && previous.status !== 'done' && !canComplete(task, previous)) return false;
-    const next = { ...latest.current, [task.id]: changed.status === 'done' && previous.status !== 'done'
-      ? { ...changed, completedAt: new Date().toISOString() } : changed };
     try {
-      saveTaskProgress(key, { [task.id]: next[task.id] });
-      latest.current = next;
-      setProgress(next);
+      const saved = readTaskProgress(key);
+      const previous = current(task, saved[task.id] ?? initialProgress(task, mode));
+      const changed = change(previous);
+      const completed = changed.status === 'done' && previous.status !== 'done';
+      if (completed && !canComplete(task, previous)) return false;
+      let next = completed ? { ...changed, completedAt: new Date().toISOString() } : changed;
+      const acceptance = completed && workspace ? contributionFromReview(workspace, task, next) : undefined;
+      const archive = Array.isArray(next.contributionAcceptances) ? next.contributionAcceptances : [];
+      if (acceptance && !archive.some(entry => entry?.id === acceptance.id)) {
+        next = { ...next, contributionAcceptances: [...archive, acceptance] };
+      }
+      saveTaskProgress(key, { [task.id]: next });
+      setProgress({ ...saved, [task.id]: next });
       setError('');
       return true;
     } catch {

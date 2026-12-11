@@ -9,6 +9,7 @@ import type { ProfileAvatar } from '../../data/avatar';
 
 export interface ProfileActions {
   onEdit: () => void;
+  onContribution: () => void;
   onSettings: () => void;
   onMemory: () => void;
   onSwitch: () => void;

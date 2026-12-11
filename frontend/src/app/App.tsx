@@ -34,7 +34,7 @@ interface WorkspaceNavigation {
 }
 
 export function App({ data, onReset, picker, profileActions, onSettingsChange, preferences, privateMemory, development }: { data: WorkspaceData } & WorkspaceNavigation) {
-  const store = useTaskProgress(data.user.id, data.project.id, data.onboarding?.mentorMode);
+  const store = useTaskProgress(data.user.id, data.project.id, data.onboarding?.mentorMode, data);
   const team = useTeam(data, onSettingsChange);
   const chat = useChat(data, store, team.settings, privateMemory);
   const proposals = [...new Map([...team.proposals, ...sharedChatProposals(chat.dialogues)].map(p => [p.id, p])).values()];

@@ -1,4 +1,4 @@
-import { app, BrowserWindow, Menu, net, protocol, session, ipcMain, shell, Notification } from 'electron';
+import { app, BrowserWindow, Menu, net, protocol, session, ipcMain, shell, Notification, dialog } from 'electron';
 import { join, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -34,6 +34,17 @@ function openWindow() {
     if (url.split('#')[0] !== entry) event.preventDefault();
   });
   win.webContents.on('will-redirect', event => event.preventDefault());
+  win.webContents.on('will-prevent-unload', event => {
+    const response = dialog.showMessageBoxSync(win, {
+      type: 'warning',
+      message: 'Отказаться от изменений?',
+      detail: 'Несохранённое описание будет потеряно.',
+      buttons: ['Продолжить редактирование', 'Не сохранять'],
+      defaultId: 0,
+      cancelId: 0
+    });
+    if (response === 1) event.preventDefault();
+  });
   win.once('ready-to-show', () => win.show());
   void win.loadURL(entry);
 }

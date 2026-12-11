@@ -1,3 +1,4 @@
+import type { ContributionAcceptance } from './contributions';
 import type { ProfileAvatar } from './avatar';
 import type { DraftMaterial, ProjectDetails } from './onboarding';
 import type { TeamMember, TeamSettings } from './teamModel';
@@ -41,6 +42,7 @@ export interface TaskProgress {
   resultVersion?: number;
   reviewVersion?: number;
   completedAt?: string;
+  contributionAcceptances?: ContributionAcceptance[];
   reviews: Partial<Record<string, CriterionReview>>;
 }
 export interface ProjectEvent { id: string; label: string; summary: string }

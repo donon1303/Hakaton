@@ -9,6 +9,7 @@ import { useLocalWorkspace, type LocalWorkspaceStore } from '../data/useLocalWor
 import { LocalProfileForm, Projects, Welcome } from '../pages/onboarding/OnboardingScreens';
 import { ProjectSetup } from '../pages/onboarding/ProjectSetup';
 import { PersonalProfile } from '../pages/onboarding/PersonalProfile';
+import { ContributionDialog } from '../pages/contribution/ContributionDialog';
 import { AppSettings } from '../pages/preferences/AppSettings';
 import { DemoResetDialog } from '../components/DemoResetDialog';
 import { PersonalMemoryDialog } from '../pages/memory/PersonalMemoryDialog';
@@ -25,6 +26,7 @@ export function EntryRouter({ demo }: { demo: WorkspaceData }) {
   const navigate = useNavigate();
   const [editingProfile, setEditingProfile] = useState<string>();
   const [memoryOwner, setMemoryOwner] = useState<string>();
+  const [contributionOwner, setContributionOwner] = useState<string>();
   const [settingsOwner, setSettingsOwner] = useState<string>();
   const [confirmReset, setConfirmReset] = useState(false);
   const [resetCount, setResetCount] = useState(0);
@@ -74,6 +76,7 @@ export function EntryRouter({ demo }: { demo: WorkspaceData }) {
   const memory = usePersonalMemory(editableProfile?.id, !profile);
   const profileActions = {
     onEdit: () => setEditingProfile(editableProfile?.id),
+    onContribution: () => setContributionOwner(editableProfile?.id),
     onSettings: () => setSettingsOwner(editableProfile?.id),
     onMemory: () => setMemoryOwner(editableProfile?.id),
     onSwitch: () => navigate('/welcome/sign-in'),
@@ -145,6 +148,12 @@ export function EntryRouter({ demo }: { demo: WorkspaceData }) {
     {editableProfile && settingsOwner === editableProfile.id && <AppSettings key={editableProfile.id} preferences={preferences}
       guest={!profile} onClose={() => setSettingsOwner(undefined)} onChange={store.updatePreferences}
       onReset={profile ? profile.demoMembership ? resetDemo : undefined : resetDemo} />}
+    {editableProfile && contributionOwner === editableProfile.id && <ContributionDialog key={(!profile ? 'demo:' : 'profile:') + editableProfile.id}
+      ownerId={editableProfile.id} guest={!profile} onClose={() => setContributionOwner(undefined)}
+      scopes={[
+        ...(!profile || profile.demoMembership ? [demoScope] : []),
+        ...(profile ? projects.filter(project => project.active).map(project => localProjectWorkspace(project, profile, store.data.profiles)) : [])
+      ]} />}
     {editableProfile && memoryOwner === editableProfile.id && <PersonalMemoryDialog key={editableProfile.id} guest={!profile}
       memory={memory} isSourceAvailable={isMemorySourceAvailable} onClose={() => setMemoryOwner(undefined)} />}
     {confirmReset && showingDemo && <DemoResetDialog onReset={resetDemo} onClose={() => setConfirmReset(false)} />}
