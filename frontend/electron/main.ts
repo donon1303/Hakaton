@@ -67,7 +67,7 @@ app.whenReady().then(() => {
   ses.setPermissionCheckHandler(() => false);
   const policy = [
     "default-src 'self'", "script-src 'self'", devURL ? "style-src 'self' 'unsafe-inline'" : "style-src 'self'",
-    "img-src 'self'", "font-src 'self'", devURL ? "connect-src 'self' " + devURL.replace('http:', 'ws:') : "connect-src 'none'",
+    "img-src 'self'", "font-src 'self'", "connect-src 'self' http://127.0.0.1:8000 http://localhost:8000" + (devURL ? ' ' + devURL.replace('http:', 'ws:') : ''),
     "object-src 'none'", "frame-src 'none'", "frame-ancestors 'none'", "base-uri 'none'", "form-action 'none'"
   ].join('; ');
   ses.webRequest.onHeadersReceived((details, callback) => {
