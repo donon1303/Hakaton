@@ -30,7 +30,8 @@ const advantages = [
 ] as const;
 
 export function Welcome({ onDemo, error }: { onDemo: () => void; error: string }) {
-  return <OnboardingShell welcome>
+  return <OnboardingShell welcome action={<Link className="workspace-source" to="/server">
+    <Icon name="plug" />Подключиться к серверу</Link>}>
     <main className="onboarding-content onboarding-welcome">
       <div className="onboarding-hero" aria-hidden="true">
         <div className="onboarding-planet"><AISphere /><img src="./assets/signal.svg" alt="" /></div>

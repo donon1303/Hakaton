@@ -1,6 +1,9 @@
 import type { SkillDevelopmentActions } from './SkillProposalDetails';
 import { useRef, useState } from 'react';
-import type { User, Project, Sprint } from '../data/model';
+import type { User, Project, Sprint, Task } from '../data/model';
+import { Link } from 'react-router-dom';
+import { QuickSwitch } from './QuickSwitch';
+import './workspaceTools.css';
 import { Icon } from './Icon';
 import { Button } from './Button';
 import { Notifications } from './Notifications';
@@ -14,8 +17,8 @@ export interface ProjectPicker {
   onProjects: () => void;
 }
 
-export function Header({ user, project, sprint, compact, onReset, picker, profileActions, notifications, development }: {
-  user: User; project: Project; sprint?: Sprint; compact: boolean; onReset?: () => void; picker?: ProjectPicker; profileActions: ProfileActions; notifications: NotificationStore; development: SkillDevelopmentActions;
+export function Header({ user, tasks, project, sprint, compact, onReset, picker, profileActions, notifications, development }: {
+  user: User; tasks: Task[]; project: Project; sprint?: Sprint; compact: boolean; onReset?: () => void; picker?: ProjectPicker; profileActions: ProfileActions; notifications: NotificationStore; development: SkillDevelopmentActions;
 }) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const pickerButton = useRef<HTMLButtonElement>(null);
@@ -42,6 +45,10 @@ export function Header({ user, project, sprint, compact, onReset, picker, profil
     </div>
     {!compact && sprint && <span className="sprint-tag">Спринт {sprint.number} · {sprint.title}</span>}
     <div className="personal-tools">
+      <Link className="workspace-source" to="/server" title="Открыть проект на сервере">
+        <Icon name="plug" />{onReset ? 'Локальное демо' : 'На устройстве'}
+      </Link>
+      <QuickSwitch tasks={tasks} />
       {!compact && <Button className="tool" aria-label="Поиск" title="Поиск"><Icon name="search" /></Button>}
       <Notifications development={development} {...notifications} />
       <UserMenu user={user} {...profileActions} onReset={onReset} />

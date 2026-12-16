@@ -32,9 +32,10 @@ function measure(graph: HTMLDivElement) {
 
 interface Props {
   change: ProjectEvent; decision: ProjectEvent; task: Pick<Task, 'id'> & { statusLabel: string };
+  description?: string;
   pulse: NodeKey | null; onPulse: (key: NodeKey) => void;
 }
-export function DependencyGraph({ change, decision, task, pulse, onPulse }: Props) {
+export function DependencyGraph({ change, decision, task, pulse, onPulse, description }: Props) {
   const graph = useRef<HTMLDivElement>(null);
   const [lines, setLines] = useState<ReturnType<typeof measure>>();
   const [hover, setHover] = useState<NodeKey | null>(null);
@@ -62,7 +63,7 @@ export function DependencyGraph({ change, decision, task, pulse, onPulse }: Prop
       onBlur: () => setFocus(null), onClick: () => onPulse(key)
     };
   }
-  return <div ref={graph} className="memory" role="group" aria-label={`Коллективная память. Изменение и решение команды через ИИ-тимлида разблокировали задачу ${task.id}.`}>
+  return <div ref={graph} className="memory" role="group" aria-label={description ?? `Коллективная память. Изменение и решение команды через ИИ-тимлида разблокировали задачу ${task.id}.`}>
     <svg className="links" aria-hidden="true">{lines && <>
       {(['change', 'decision', 'result'] as const).map(key =>
         <path key={key} id={'wire-' + key} className="wire" data-lit={lit(key)} d={lines[key]} />)}

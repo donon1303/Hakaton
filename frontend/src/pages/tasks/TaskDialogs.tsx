@@ -28,7 +28,7 @@ export function TaskDialog({ title, children, onClose, onEscape = onClose, class
   </dialog>;
 }
 
-export function AgentPrompt({ task, prompt, onChange }: { task: Task; prompt: string; onChange: (value: string) => void }) {
+export function AgentPrompt({ task, prompt, onChange, fromServer }: { task: Pick<Task, 'id' | 'title'>; fromServer?: boolean; prompt: string; onChange: (value: string) => void }) {
   const [feedback, setFeedback] = useState('');
   const field = useRef<HTMLTextAreaElement>(null);
   async function copy() {
@@ -48,7 +48,7 @@ export function AgentPrompt({ task, prompt, onChange }: { task: Task; prompt: st
     }
   }
   return <>
-    <p className="task-dialog-summary">{task.id} · {task.title}. Поручение подготовлено по демонстрационному шаблону.</p>
+    <p className="task-dialog-summary">{task.id} · {task.title}. {fromServer ? 'Составлено по данным сервера. Отредактируй и передай агенту вручную.' : 'Поручение подготовлено по демонстрационному шаблону.'}</p>
     <label className="task-field">Текст поручения<textarea ref={field} value={prompt} rows={12}
       onChange={event => { onChange(event.target.value); setFeedback(''); }} /></label>
     <div className="task-dialog-actions">

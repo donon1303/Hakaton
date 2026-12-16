@@ -18,7 +18,7 @@ export function AppLayout({ data, onReset, picker, profileActions, notifications
     : isTasks ? ' tasks-screen compact-screen' : isAssistant ? ' assistant-screen compact-screen'
       : isProject ? ' project-screen compact-screen' : isTeam ? ' team-screen compact-screen' : '';
   return <div className={'screen' + sectionClass}>
-    <Header development={development} notifications={notifications} profileActions={profileActions} picker={picker} onReset={onReset} user={data.user} project={data.project} sprint={data.sprint} compact={isHome || isTasks || isAssistant || isProject || isTeam} />
+    <Header tasks={data.tasks} development={development} notifications={notifications} profileActions={profileActions} picker={picker} onReset={onReset} user={data.user} project={data.project} sprint={data.sprint} compact={isHome || isTasks || isAssistant || isProject || isTeam} />
     <OrbitalNavigation />
     <img className="foreground" src="./assets/foreground.svg" alt="" />
     <main className="workspace"><Outlet /></main>

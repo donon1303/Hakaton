@@ -25,6 +25,7 @@ const shapes = {
   'paperclip': <path d="m8.5 13.7 5.3-5.3a2 2 0 0 1 2.8 2.8l-6.9 6.9a3.5 3.5 0 0 1-5-5l7.7-7.7a4.8 4.8 0 0 1 6.8 6.8l-7.1 7.1"/>,
   'panel-right': <><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M14 4v16"/></>,
   'square-pen': <><path d="M11 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/><path d="m9 15 .6-3.6 7.5-7.5a2 2 0 0 1 2.8 2.8l-7.5 7.5Z"/></>,
+  'plug': <path d="M8 3v5m8-5v5M5 8h14m-1 0v4a6 6 0 0 1-12 0V8m6 10v3"/>,
   'document': <path d="M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10zM13 3v7h7M8 14h8m-8 3h6"/>,
   'folder': <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>,
   'target': <><circle cx="11" cy="13" r="8"/><circle cx="11" cy="13" r="4"/><path d="m11 13 8-8m-2 0h2v2"/></>,

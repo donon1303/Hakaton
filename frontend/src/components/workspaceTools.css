@@ -1,0 +1,43 @@
+.workspace-source, .quick-trigger {
+  display: inline-flex; gap: .45rem; align-items: center; justify-content: center;
+  border: 1px solid var(--line); border-radius: 2rem; color: var(--subtle);
+  min-height: 2.45rem; padding: .4rem .88rem; font-weight: 575; font-size: .875rem;
+  white-space: nowrap; text-decoration: none;
+}
+.workspace-source .icon, .quick-trigger .icon { width: 1.1rem; height: 1.1rem; }
+.workspace-source .icon { color: var(--peach); }
+.workspace-source:is(:hover, :focus-visible), .quick-trigger:is(:hover, :focus-visible) {
+  color: var(--paper); background: #ffc0b113; border-color: #efa29873;
+}
+.workspace-source:focus-visible { outline: var(--focus-ring); outline-offset: 3px; }
+.quick-trigger { border-color: transparent; padding-inline: .45rem; }
+.quick-trigger kbd { font: 600 .8rem var(--sans); color: var(--subtle); }
+.quick-dialog { max-width: 36rem; }
+.quick-dialog #quick-options { display: grid; max-height: 48dvh; overflow: auto; margin-block-start: .8rem; }
+.quick-dialog [role="option"] {
+  display: flex; text-align: start; gap: .75rem; align-items: center; padding: .68rem;
+  border-radius: .55rem; color: var(--subtle); min-height: 2.75rem;
+}
+.quick-dialog [role="option"] span { overflow-wrap: anywhere; }
+.quick-dialog [role="option"] small { margin-inline-start: auto; white-space: nowrap; }
+.quick-dialog [role="option"] .icon { width: 1.1rem; height: 1.1rem; }
+.quick-dialog [role="option"][aria-selected="true"] { color: var(--paper); background: #ffb3a11c; }
+.quick-dialog [aria-selected="true"] .icon { color: var(--peach); }
+.compact-screen .topbar .personal-tools { flex-shrink: 0; gap: clamp(.6rem, 1.3vw, 1.35rem); }
+.compact-screen .topbar .project-control { min-width: 0; }
+.compact-screen .topbar .project-control .project { max-width: 100%; }
+.compact-screen .topbar .project-name { overflow: hidden; text-overflow: ellipsis; }
+.server-loading { padding: 3rem; }
+@media (max-width: 1080px) {
+  .personal-tools .quick-trigger kbd { display: none; }
+  .compact-screen .topbar:has(.quick-trigger) { gap: 1.3rem; padding-inline: 1.4rem; }
+}
+@media (max-width: 750px) {
+  .personal-tools .workspace-source { font-size: 0; gap: 0; padding-inline: .64rem; }
+  .compact-screen .topbar .personal-tools { gap: .4rem; }
+  .compact-screen .topbar:has(.quick-trigger) { gap: .6rem; padding-inline: .8rem; }
+}
+@media (max-width: 460px) {
+  .onboarding-header-action .workspace-source { white-space: normal; font-size: .8rem; }
+  .topbar:has(.quick-trigger) .identity span { display: none; }
+}

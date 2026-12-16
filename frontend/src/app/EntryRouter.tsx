@@ -1,6 +1,7 @@
-import { useLayoutEffect, useState } from 'react';
-import { Navigate, Route, Routes, useNavigate, useParams } from 'react-router-dom';
+import { lazy, Suspense, useLayoutEffect, useState } from 'react';
+import { Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { App } from './App';
+import { rememberWorkspace } from '../data/activeWorkspace';
 import { localProjectWorkspace } from '../data/localProject';
 import type { WorkspaceData } from '../data/model';
 import { setupFor, profileSkillNames } from '../data/onboarding';
@@ -21,9 +22,13 @@ import type { SkillDevelopmentActions } from '../components/SkillProposalDetails
 import { applyAppearance, motionQuery } from '../data/appPreferences';
 import '../pages/onboarding/onboarding.css';
 
+const ServerWorkspace = lazy(() => import('../pages/server/ServerWorkspace'));
+
 export function EntryRouter({ demo }: { demo: WorkspaceData }) {
   const store = useLocalWorkspace(demo.user);
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  useLayoutEffect(() => rememberWorkspace(pathname), [pathname]);
   const [editingProfile, setEditingProfile] = useState<string>();
   const [memoryOwner, setMemoryOwner] = useState<string>();
   const [contributionOwner, setContributionOwner] = useState<string>();
@@ -124,6 +129,9 @@ export function EntryRouter({ demo }: { demo: WorkspaceData }) {
   ];
 
   return <><Routes>
+    <Route path="/server/*" element={<Suspense fallback={<p className="server-loading" role="status">Открываем серверный проект…</p>}>
+      <ServerWorkspace leave={scope ? '/' : startPage} openDemo={() => enterDemo(false)} />
+    </Suspense>} />
     <Route path="/welcome" element={<Welcome onDemo={() => enterDemo(false)} error={store.error} />} />
     <Route path="/welcome/new" element={<LocalProfileForm key="new" mode="new" store={store} onSuccess={() => navigate('/projects')} />} />
     <Route path="/welcome/sign-in" element={<LocalProfileForm key="sign-in" mode="sign-in" store={store} onSuccess={() => navigate('/projects')} />} />

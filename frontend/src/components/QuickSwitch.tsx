@@ -1,0 +1,61 @@
+import { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { sections } from '../app/sections';
+import type { Task } from '../data/model';
+import { TaskDialog } from '../pages/tasks/TaskDialogs';
+import { Icon } from './Icon';
+
+export function QuickSwitch({ tasks }: { tasks: Task[] }) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const [active, setActive] = useState(0);
+  const filter = query.trim().toLocaleLowerCase('ru');
+  const rows = [
+    ...sections.map(s => ({ to: s.path, label: s.label, icon: s.icon, detail: 'Раздел' })),
+    ...tasks.map(task => ({ to: '/tasks/' + encodeURIComponent(task.id), label: task.title,
+      icon: 'square-check' as const, detail: task.id }))
+  ].filter(row => (row.detail + ' ' + row.label).toLocaleLowerCase('ru').includes(filter));
+  const input = useRef<HTMLInputElement>(null);
+  const navigate = useNavigate();
+  function show() { setQuery(''); setActive(0); setOpen(true); }
+  useEffect(() => {
+    function shortcut(e: KeyboardEvent) {
+      if (e.defaultPrevented || e.repeat || e.isComposing || (!e.metaKey && !e.ctrlKey)
+        || e.code !== 'KeyK' || document.querySelector('dialog[open]')) return;
+      e.preventDefault(); show();
+    }
+    window.addEventListener('keydown', shortcut);
+    return () => window.removeEventListener('keydown', shortcut);
+  }, []);
+  useEffect(() => {
+    if (open) input.current?.focus();
+  }, [open]);
+  useEffect(() => {
+    if (open) document.getElementById('quick-row-' + active)?.scrollIntoView({ block: 'nearest' });
+  }, [active, open]);
+  function go(path: string) { setOpen(false); navigate(path); }
+  return <>
+    <button className="quick-trigger" onClick={show} title="Быстрый переход · ⌘K или Ctrl K" aria-label="Быстрый переход">
+      <Icon name="search" /><kbd>{/Mac/.test(navigator.platform) ? '⌘ K' : 'Ctrl K'}</kbd>
+    </button>
+    {open && <TaskDialog title="Быстрый переход" className="quick-dialog" onClose={() => setOpen(false)}>
+      <label className="task-field"><span className="sr-only">Раздел или задача</span>
+        <input role="combobox" aria-expanded="true" aria-controls="quick-options"
+          aria-activedescendant={rows[active] ? 'quick-row-' + active : undefined} autoComplete="off"
+          aria-autocomplete="list" ref={input} value={query} placeholder="Номер задачи или название раздела"
+          onChange={e => { setQuery(e.target.value); setActive(0); }} onKeyDown={e => {
+            if (!rows.length) return;
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+              e.preventDefault(); setActive((active + (e.key === 'ArrowDown' ? 1 : -1) + rows.length) % rows.length);
+            }
+            if (e.key === 'Enter' && rows[active]) { e.preventDefault(); go(rows[active].to); }
+          }} /></label>
+      <div id="quick-options" role="listbox" aria-label="Результаты">
+        {rows.map((row, i) => <button key={row.to} id={'quick-row-' + i} role="option" tabIndex={-1} aria-selected={i === active}
+          onMouseMove={() => setActive(i)} onClick={() => go(row.to)}><Icon name={row.icon} />
+          <span>{row.label}</span><small>{row.detail}</small></button>)}
+      </div>
+      {!rows.length && <p role="status">Ничего не найдено. Попробуй номер задачи.</p>}
+    </TaskDialog>}
+  </>;
+}
