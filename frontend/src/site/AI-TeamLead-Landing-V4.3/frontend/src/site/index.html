@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#211720">
+  <title>AI TeamLead | Проект команды Zazhigalochki</title>
+  <meta name="description" content="AI TeamLead, студенческий проект команды Zazhigalochki. Идея помощника, который помогает планировать работу, распределять задачи и следить за общим прогрессом.">
+  <link rel="icon" href="./assets/mark.webp" type="image/webp">
+  <link rel="stylesheet" href="./site.css">
+  <script src="./site.js" defer></script>
+</head>
+<body id="top">
+  <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><symbol id="i-code" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-2-15-4 18"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol><symbol id="i-lens" viewBox="0 0 24 24"><circle cx="10" cy="10" r="5.5"/><path d="m14 14 5 5"/></symbol><symbol id="i-box" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 9h16m-9 0v11"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M19 4H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2v4l5-4h7a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Z"/><path d="M8 9h8m-8 3h5"/></symbol><symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4h14l-3 4 3 4H5"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="11" cy="13" r="8"/><circle cx="11" cy="13" r="4"/><path d="m11 13 9-9m-4 0h4v4"/></symbol><symbol id="i-stack" viewBox="0 0 24 24"><path d="m3 8 9-5 9 5-9 5-9-5Zm0 4 9 5 9-5M3 16l9 5 9-5"/></symbol><symbol id="i-branch" viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7 6h3a3 3 0 0 1 3 3v1a2 2 0 0 0 2 2h2M7 18h3a3 3 0 0 0 3-3v-1a2 2 0 0 1 2-2"/></symbol><symbol id="i-warn" viewBox="0 0 24 24"><path d="m12 4 9 15H3l9-15Zm0 5v3m0 3v.1"/></symbol><symbol id="i-people" viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><path d="M2 19v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2m3-13a2.5 2.5 0 0 1 0 5m0 3h1a4 4 0 0 1 4 4v1"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-5-5 5 5-5 5"/></symbol><symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v5h4m-9 5h6m-6 4h6"/></symbol></defs></svg>
+  <a class="skip" href="#main">К содержанию</a>
+  <header class="mast">
+    <div class="wrap mast-row">
+      <button class="menu" type="button" aria-controls="navLinks" aria-expanded="false" hidden><span>Меню</span><i aria-hidden="true"></i></button>
+      <nav id="navLinks" aria-label="Главная навигация">
+        <a href="#about">О проекте</a>
+        <a href="#how">Как это работает</a>
+        <a href="#team">Команда</a>
+        <a href="#faq">Вопросы</a>
+      </nav>
+      <a class="wordmark" href="#top" aria-label="AI TeamLead, в начало">AI <span>TeamLead</span></a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-inner">
+        <div class="hero-copy">
+          <h1 id="hero-title">Вернись в&nbsp;проект <br><span>без догадок.</span></h1>
+          <p>AI TeamLead показывает, что решила команда, какая задача открылась и с чего начать.</p>
+          <div class="hero-actions">
+            <a class="button" href="#how">Посмотреть сценарий <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-arrow"/></svg></a>
+            <a class="quiet-link" href="#about">О проекте</a>
+          </div>
+          <p class="hero-origin">Студенческий прототип · УрФУ</p>
+        </div>
+        <div class="hero-visual" data-motion-scene>
+          <svg class="hero-orbits" viewBox="0 0 540 440" aria-hidden="true">
+            <ellipse cx="271" cy="219" rx="229" ry="112" transform="rotate(-31 271 219)"/>
+            <ellipse cx="271" cy="219" rx="190" ry="135" transform="rotate(45 271 219)"/>
+            <ellipse class="orbit-far" cx="271" cy="219" rx="155" ry="188" transform="rotate(13 271 219)"/>
+            <circle class="orbital-point" cx="485" cy="133" r="3.3"/><circle cx="86" cy="296" r="2.9"/>
+          </svg>
+          <div class="hero-core" aria-hidden="true">
+            <img src="./assets/app-sphere.webp" width="550" height="550" alt="" fetchpriority="high" decoding="async">
+            <img class="mark" src="./assets/mark.webp" width="380" height="272" alt="">
+          </div>
+          <aside class="hero-task native-node" aria-label="Пример из локального демо">
+            <b><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-stack"/></svg></b>
+            <div><small>Задача FE-12</small><strong>Подключить API проектов</strong></div>
+            <span class="hero-task-state">Доступна</span>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="about section-scene" id="about" aria-labelledby="about-title" tabindex="-1">
+      <div class="wrap">
+        <div class="scene-head"><h2 id="about-title">Цифровой помощник тимлида</h2><p>Данные локального демо</p></div>
+        <div class="product-layout">
+          <article class="workspace-demo">
+            <div class="workspace-top">
+              <h3>Задачи и зависимости</h3>
+              <p>Спринт 2 · Разработка MVP</p>
+            </div>
+            <fieldset class="native-task-list">
+              <legend class="sr-only">Фильтр демонстрационных задач</legend>
+              <input class="choice" type="radio" name="task-filter" id="tasks-all" checked>
+              <input class="choice" type="radio" name="task-filter" id="tasks-active">
+              <input class="choice" type="radio" name="task-filter" id="tasks-blocked">
+              <input class="choice" type="radio" name="task-filter" id="tasks-done">
+              <div class="task-filter">
+                <label for="tasks-all">Все задачи</label><label for="tasks-active">В работе</label><label for="tasks-blocked">Заблокированы</label><label for="tasks-done">Завершены</label>
+              </div>
+              <ul aria-label="Демонстрационные задачи">
+                <li class="task-pill available" data-task="FE-12"><i class="task-dot" aria-hidden="true"></i><div><small>FE-12</small><strong>Подключить API проектов</strong></div><span class="task-tag">Доступна</span></li>
+<li class="task-pill active" data-task="FE-13"><i class="task-dot" aria-hidden="true"></i><div><small>FE-13</small><strong>Обновить интерфейс главной</strong></div><span class="task-tag">В работе</span></li>
+<li class="task-pill blocked" data-task="FE-14"><i class="task-dot" aria-hidden="true"></i><div><small>FE-14</small><strong>Подключить чат с ИИ</strong></div><span class="task-tag">Заблокирована</span></li>
+<li class="task-pill done" data-task="FE-15"><i class="task-dot" aria-hidden="true"></i><div><small>FE-15</small><strong>Настроить навигацию</strong></div><span class="task-tag">Завершена</span></li>
+              </ul>
+            </fieldset>
+            
+            <fieldset class="dep-panel">
+              <legend class="sr-only">Причина статуса задачи</legend>
+              <input class="choice" type="radio" name="dependency" id="dep12" checked>
+              <input class="choice" type="radio" name="dependency" id="dep14">
+              <div class="dep-heading"><strong>Почему такой статус?</strong><div class="dependency-choices"><label for="dep12">FE-12</label><label for="dep14">FE-14</label></div></div>
+              <div class="dependency-explainer">
+                <p class="dep-output dep-out12"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-check"/></svg><span><strong>API согласован.</strong> Задача доступна.</span></p>
+                <p class="dep-output dep-out14"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-warn"/></svg><span><strong>Контракт сервиса чата не согласован.</strong> Задача заблокирована.</span></p>
+              </div>
+            </fieldset>
+
+            <p class="proof-caption">Подбор исполнителя по навыкам и загрузке пока часть концепции.</p>
+          </article>
+          <div class="project-evidence">
+            <article class="decision-proof">
+              <h3>Решения команды</h3>
+              <div class="doc-artifact">
+                <p class="doc-title"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-doc"/></svg><strong>Спецификация API</strong></p>
+                <p class="doc-decision"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-check"/></svg> Формат API согласован</p>
+              </div>
+              <p class="evidence-note">Решение остаётся рядом с источником.</p>
+            </article>
+            <article class="lifecycle-proof">
+              <h3>Жизненный цикл</h3>
+              <div class="lifecycle">
+                <ul aria-label="Фрагмент жизненного цикла">
+                  <li><i aria-hidden="true"></i>Проектирование <span class="sr-only">завершено</span></li>
+                  <li class="lifecycle-active"><i aria-hidden="true"></i>Разработка MVP <span class="sr-only">текущий этап</span></li>
+                  <li><i aria-hidden="true"></i>Проверка и развитие <span class="sr-only">ожидает</span></li>
+                </ul>
+                <div class="stage-material"><small>Материалы этапа</small><strong>Спринт 2 · Разработка MVP</strong><span>Коллективная память</span></div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="flow section-scene" id="how" aria-labelledby="how-title" tabindex="-1">
+      <div class="wrap">
+        <div class="scene-head"><h2 id="how-title">Как появляется понятный план</h2><p>Демосценарий FE-12</p></div>
+        <div class="native-flow" data-motion-scene>
+          <div class="flow-in">
+            <div class="native-node"><b><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-code"/></svg></b><span><small>Изменение</small><strong>Формат API согласован</strong></span></div>
+            <div class="native-node"><b><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-check"/></svg></b><span><small>Решение</small><strong>Утверждено командой</strong></span></div>
+          </div>
+          <svg class="flow-curve input-curve" viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true"><path d="M0 24C46 24 50 70 100 70M0 116C46 116 50 70 100 70"/></svg>
+          <svg class="flow-curve output-curve" viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70C50 70 54 24 95 24M0 70C50 70 54 116 95 116"/><path d="m89 19 6 5-6 5m0 82 6 5-6 5"/></svg>
+          <div class="flow-orb">
+            <svg class="sphere-orbit" viewBox="0 0 300 240" aria-hidden="true">
+   <ellipse cx="150" cy="120" rx="141" ry="66" transform="rotate(-26 150 120)"/>
+   <ellipse cx="150" cy="120" rx="121" ry="83" transform="rotate(36 150 120)"/>
+   <circle cx="259" cy="65" r="3"/><circle cx="55" cy="172" r="2.6"/>
+ </svg>
+            <img src="./assets/app-sphere.webp" width="550" height="550" alt="" decoding="async">
+            <span>AI TeamLead</span>
+          </div>
+          <div class="flow-out">
+            <div class="native-node flow-task"><b><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-stack"/></svg></b><span><small>FE-12 · Разблокирована</small><strong>Подключить API проектов</strong></span></div>
+            <div class="native-node flow-next"><b><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-flag"/></svg></b><span><small>Следующий шаг</small><strong>Создать API-клиент и проверить ответ</strong></span></div>
+          </div>
+        </div>
+        <div class="sprint-context">
+          <div><small>Контекст спринта</small><strong>Разработка MVP</strong></div>
+          <ul>
+            <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-check"/></svg> Согласовать API</li>
+            <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-code"/></svg> Реализовать интеграцию</li>
+          </ul>
+          <p>Можно подготовить задание агенту. Приёмка результата остаётся ручной.</p>
+        </div>
+        <p class="decision">Решения остаются за командой.</p>
+      </div>
+    </section>
+
+
+    <section class="benefits section-scene" id="benefits" aria-labelledby="benefits-title" tabindex="-1">
+      <div class="wrap benefit-wrap">
+        <div class="scene-head"><h2 id="benefits-title">Понятно, с чего продолжить</h2></div>
+        <div class="return-story">
+          <div class="story-before">
+            <h3>До: искать по переписке</h3>
+            <ul aria-label="Примеры вопросов после паузы">
+              <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-chat"/></svg> Что я пропустил?</li>
+              <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-chat"/></svg> На чём остановились?</li>
+              <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-chat"/></svg> С чего начать?</li>
+            </ul>
+          </div>
+          <div class="story-after">
+            <h3>С AI TeamLead: открыть сводку</h3>
+            <div class="return-brief">
+              <p><small>Что изменилось</small><strong>Команда согласовала решение</strong></p>
+              <p><small>Что делать дальше</small><strong>Взять задачу, которая открылась</strong></p>
+            </div>
+          </div>
+        </div>
+        <p class="benefit-takeaway">Общие приоритеты, меньше повторных уточнений.</p>
+      </div>
+    </section>
+
+    <section class="team section-scene" id="team" aria-labelledby="team-title" tabindex="-1">
+      <div class="wrap team-layout">
+        <div class="team-intro"><h2 id="team-title">Команда <span lang="en">Zazhigalochki</span></h2><p>Студенческая команда УрФУ</p></div>
+        <div class="team-authors" aria-label="Авторы проекта"><dl class="role-column"><div class="role-group"><dt lang="en">Backend Developer</dt><dd>Бабкин Матвей</dd><dd>Пашкин Всеволод</dd></div><div class="role-group"><dt lang="en">Frontend Developer</dt><dd>Ваулин Степан</dd><dd>Гибадуллин Дамир</dd></div></dl><dl class="role-column"><div class="role-group"><dt lang="en">Teamlead</dt><dd>Язубец Даниил</dd></div><div class="role-group"><dt lang="en">UI/UX Designer</dt><dd>Пятанов Лев</dd></div><div class="role-group"><dt lang="en">QA Engineer</dt><dd>Бузыканов Владислав</dd></div></dl></div>
+      </div>
+    </section>
+    <section class="faq" id="faq" aria-labelledby="faq-title" tabindex="-1">
+      <div class="wrap faq-layout">
+        <h2 id="faq-title">Частые вопросы</h2>
+        <div class="answers">
+          <details><summary>Заменит ли он тимлида?</summary><p>Нет. Он помогает с планом и общением. Решения и ответственность остаются за людьми.</p></details>
+          <details><summary>Для каких команд?</summary><p>Для небольших проектных и IT-команд с общими задачами и сроками.</p></details>
+          <details><summary>Это готовый продукт?</summary><p>Сейчас это рабочий прототип студенческого проекта. Набор функций зависит от версии разработки.</p></details>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="wrap closing" aria-labelledby="closing-title">
+      <div class="closing-inner">
+        <h2 id="closing-title">От решения команды к следующей задаче</h2>
+        <a class="quiet-link" href="#how">Вернуться к сценарию <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-arrow"/></svg></a>
+      </div>
+    </section>
+  </main>
+  <footer class="footer">
+    <div class="wrap footer-row"><span>AI TeamLead</span><span>Zazhigalochki · 2026</span><a class="quiet-link" href="#top">Наверх</a></div>
+  </footer>
+</body>
+</html>

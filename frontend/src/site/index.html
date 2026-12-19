@@ -1,535 +1,215 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#1a1017">
-  <meta name="description" content="AI TeamLead — концепция ИИ-помощника для планирования задач, контроля прогресса и командной коммуникации.">
-  <title>AI TeamLead — умный помощник вашей команды</title>
-  <style>
-    :root {
-      color-scheme: dark;
-      --bg: #1a1017;
-      --bg-soft: #21151f;
-      --surface: rgba(48, 34, 48, .72);
-      --surface-strong: #2a1d2a;
-      --peach: #ffa982;
-      --peach-2: #f28f70;
-      --lavender: #d3b8cf;
-      --text: #fbf5f7;
-      --muted: #b7a7b3;
-      --line: rgba(255, 169, 130, .19);
-      --max: 1160px;
-      --radius: 24px;
-      --shadow: 0 24px 70px rgba(0,0,0,.24);
-    }
-
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; scroll-padding-top: 100px; }
-    body {
-      margin: 0;
-      min-width: 320px;
-      background:
-        radial-gradient(ellipse at 12% 8%, rgba(255,169,130,.09), transparent 34rem),
-        radial-gradient(ellipse at 88% 48%, rgba(211,184,207,.07), transparent 38rem),
-        var(--bg);
-      color: var(--text);
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      line-height: 1.65;
-      overflow-x: hidden;
-    }
-    a { color: inherit; }
-    button, a { -webkit-tap-highlight-color: transparent; }
-    .container { width: min(var(--max), calc(100% - 48px)); margin-inline: auto; }
-    .eyebrow {
-      display: inline-flex; align-items: center; gap: 9px;
-      color: var(--peach); font-size: .78rem; font-weight: 800;
-      letter-spacing: .14em; text-transform: uppercase;
-    }
-    .eyebrow::before { content: ""; width: 22px; height: 1px; background: currentColor; }
-    .gradient-text {
-      color: var(--peach);
-      background: linear-gradient(100deg, #ffd0b5, var(--peach), #e9b5cb);
-      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
-    }
-
-    /* Шапка */
-    .site-header {
-      position: sticky; top: 0; z-index: 20;
-      background: rgba(26,16,23,.82); backdrop-filter: blur(18px);
-      border-bottom: 1px solid rgba(255,255,255,.055);
-    }
-    .nav {
-      min-height: 78px; display: flex; align-items: center;
-      justify-content: space-between; gap: 24px;
-    }
-    .nav-links { display: flex; align-items: center; gap: clamp(18px, 3vw, 36px); }
-    .nav-links a {
-      color: var(--muted); text-decoration: none; font-size: .92rem;
-      transition: color .2s ease;
-    }
-    .nav-links a:hover, .nav-links a:focus-visible { color: var(--peach); }
-    .brand {
-      display: inline-flex; align-items: center; gap: 12px;
-      text-decoration: none; margin-left: auto;
-    }
-    .brand img { width: 58px; height: 52px; object-fit: contain; display: block; }
-    .brand-name { font-size: 1.05rem; font-weight: 850; letter-spacing: -.025em; white-space: nowrap; }
-    .brand-name span { color: var(--peach); }
-    .menu-toggle {
-      display: none; border: 1px solid var(--line); background: var(--surface);
-      color: var(--text); border-radius: 12px; padding: 9px 12px; font-size: 1.1rem;
-    }
-
-    /* Первый экран */
-    .hero {
-      min-height: min(790px, calc(100svh - 78px));
-      display: grid; place-items: center; text-align: center;
-      padding: 74px 0 96px; position: relative; isolation: isolate;
-    }
-    .hero::after {
-      content: ""; position: absolute; z-index: -1; width: min(720px, 90vw);
-      aspect-ratio: 1; border-radius: 50%;
-      background: radial-gradient(circle, rgba(255,169,130,.10), transparent 66%);
-      filter: blur(10px);
-    }
-    .hero-content { max-width: 900px; }
-    .hero-logo {
-      width: clamp(180px, 23vw, 270px); height: auto; display: block;
-      margin: 0 auto 28px; filter: drop-shadow(0 16px 36px rgba(255,169,130,.10));
-      animation: float 5s ease-in-out infinite;
-    }
-    @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
-    .hero h1 {
-      margin: 0; font-size: clamp(2.7rem, 7vw, 5.7rem);
-      line-height: 1.02; letter-spacing: -.065em; font-weight: 900;
-    }
-    .hero-lead {
-      max-width: 720px; margin: 24px auto 32px;
-      color: var(--muted); font-size: clamp(1.05rem, 2vw, 1.25rem);
-    }
-    .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-      min-height: 52px; padding: 0 24px; border-radius: 999px;
-      text-decoration: none; font-weight: 800; border: 1px solid transparent;
-      transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
-    }
-    .btn:hover { transform: translateY(-3px); }
-    .btn-primary {
-      color: #24151c; background: linear-gradient(110deg, #ffc19e, var(--peach-2));
-      box-shadow: 0 12px 34px rgba(242,143,112,.22);
-    }
-    .btn-primary:hover { box-shadow: 0 16px 42px rgba(242,143,112,.34); }
-    .btn-secondary { border-color: var(--line); background: rgba(255,255,255,.035); color: var(--text); }
-    .hero-note { margin-top: 28px; color: #8f7e8b; font-size: .84rem; }
-
-    /* Общие секции */
-    section { padding: 104px 0; }
-    .section-heading { max-width: 720px; margin: 0 auto 48px; text-align: center; }
-    .section-heading h2 {
-      margin: 13px 0 12px; font-size: clamp(2rem, 4.5vw, 3.35rem);
-      line-height: 1.12; letter-spacing: -.045em;
-    }
-    .section-heading p { color: var(--muted); margin: 0; font-size: 1.05rem; }
-    .section-heading .eyebrow { justify-content: center; }
-
-    /* Карточки преимуществ */
-    .features { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-    .feature {
-      min-height: 255px; padding: 26px; border-radius: var(--radius);
-      background: linear-gradient(145deg, rgba(57,40,56,.82), rgba(38,26,38,.78));
-      border: 1px solid var(--line); box-shadow: 0 12px 38px rgba(0,0,0,.10);
-      transition: transform .25s ease, border-color .25s ease, background .25s ease;
-    }
-    .feature:hover { transform: translateY(-6px); border-color: rgba(255,169,130,.55); }
-    .feature-icon {
-      width: 52px; height: 52px; display: grid; place-items: center;
-      border-radius: 16px; background: linear-gradient(135deg, var(--peach), #e88e79);
-      color: #291923; font-size: 1.45rem; margin-bottom: 23px;
-    }
-    .feature h3 { margin: 0 0 9px; font-size: 1.12rem; line-height: 1.3; }
-    .feature p { color: var(--muted); margin: 0; font-size: .93rem; }
-
-    /* Как это работает */
-    .workflow-wrap {
-      display: grid; grid-template-columns: .9fr 1.1fr; gap: 52px; align-items: center;
-      padding: clamp(26px, 5vw, 54px); border: 1px solid var(--line);
-      border-radius: 32px; background: linear-gradient(130deg, rgba(53,37,53,.86), rgba(33,22,32,.88));
-      box-shadow: var(--shadow);
-    }
-    .workflow-copy h2 { margin: 12px 0 16px; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.12; letter-spacing: -.045em; }
-    .workflow-copy p { color: var(--muted); }
-    .workflow-list { display: grid; gap: 18px; margin-top: 28px; }
-    .workflow-item { display: flex; gap: 14px; align-items: flex-start; }
-    .step-number {
-      flex: 0 0 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
-      background: rgba(255,169,130,.14); color: var(--peach); font-weight: 850; font-size: .9rem;
-    }
-    .workflow-item strong { display: block; margin-bottom: 2px; }
-    .workflow-item span:last-child { color: var(--muted); font-size: .91rem; }
-    .dashboard {
-      padding: 22px; border-radius: 24px; background: #1b131c;
-      border: 1px solid rgba(211,184,207,.18); transform: rotate(1deg);
-    }
-    .dash-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
-    .dash-title { font-weight: 800; }
-    .dash-status { color: #a9d8b8; font-size: .78rem; background: rgba(169,216,184,.1); padding: 6px 10px; border-radius: 30px; }
-    .dash-progress { background: #382938; border-radius: 20px; height: 8px; overflow: hidden; margin: 8px 0 20px; }
-    .dash-progress span { display: block; width: 72%; height: 100%; background: linear-gradient(90deg, var(--peach), var(--lavender)); border-radius: inherit; }
-    .dash-meta { display: flex; justify-content: space-between; color: var(--muted); font-size: .8rem; }
-    .task {
-      display: flex; align-items: center; gap: 12px; padding: 13px 0;
-      border-top: 1px solid rgba(255,255,255,.07);
-    }
-    .task-check { width: 20px; height: 20px; border-radius: 7px; border: 1px solid var(--peach); color: var(--peach); display: grid; place-items: center; font-size: .75rem; }
-    .task-text { flex: 1; font-size: .9rem; }
-    .task small { display: block; color: var(--muted); font-size: .75rem; }
-    .task-tag { font-size: .7rem; color: var(--lavender); background: rgba(211,184,207,.1); border-radius: 20px; padding: 5px 8px; white-space: nowrap; }
-
-    /* Ценность */
-    .value-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-    .value-card {
-      padding: 28px; border-left: 2px solid var(--peach);
-      background: linear-gradient(90deg, rgba(255,169,130,.07), transparent);
-    }
-    .value-card h3 { margin: 0 0 8px; font-size: 1.12rem; }
-    .value-card p { color: var(--muted); margin: 0; font-size: .94rem; }
-
-    /* Команда */
-    .team-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-    .member {
-      text-align: center; padding: 27px 18px; border-radius: 22px;
-      background: var(--surface); border: 1px solid rgba(211,184,207,.13);
-      transition: transform .25s ease, border-color .25s ease;
-    }
-    .member:hover { transform: translateY(-5px); border-color: var(--line); }
-    .avatar {
-      width: 76px; height: 76px; margin: 0 auto 16px; display: grid; place-items: center;
-      border-radius: 50%; color: #281923; font-weight: 900; font-size: 1.3rem;
-      background: linear-gradient(135deg, #ffd0b5, #e99a91);
-      box-shadow: 0 8px 24px rgba(255,169,130,.13);
-    }
-    .member h3 { font-size: 1rem; margin: 0 0 5px; }
-    .member .role { color: var(--peach); font-size: .75rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
-    .team-note { text-align: center; color: var(--muted); margin: 25px 0 0; font-size: .9rem; }
-
-    /* FAQ */
-    .faq-list { max-width: 820px; margin: 0 auto; display: grid; gap: 12px; }
-    details {
-      padding: 20px 24px; border: 1px solid rgba(211,184,207,.15);
-      background: rgba(48,34,48,.55); border-radius: 17px;
-    }
-    summary { cursor: pointer; font-weight: 750; list-style: none; display: flex; justify-content: space-between; gap: 20px; }
-    summary::-webkit-details-marker { display: none; }
-    summary::after { content: "+"; color: var(--peach); font-size: 1.35rem; line-height: 1; }
-    details[open] summary::after { content: "−"; }
-    details p { margin: 13px 0 0; color: var(--muted); font-size: .94rem; }
-
-    /* Финальный блок и подвал */
-    .final-cta { padding-top: 30px; }
-    .cta-panel {
-      text-align: center; padding: clamp(38px, 7vw, 76px) 24px; border-radius: 32px;
-      background: radial-gradient(circle at 50% 0%, rgba(255,169,130,.16), transparent 55%), var(--surface-strong);
-      border: 1px solid var(--line);
-    }
-    .cta-panel h2 { margin: 12px 0; font-size: clamp(2rem, 4.5vw, 3.4rem); line-height: 1.1; letter-spacing: -.05em; }
-    .cta-panel p { color: var(--muted); max-width: 600px; margin: 0 auto 26px; }
-    footer { border-top: 1px solid rgba(255,255,255,.07); padding: 30px 0; color: #948391; font-size: .85rem; }
-    .footer-inner { display: flex; justify-content: space-between; align-items: center; gap: 18px; }
-    .footer-brand { color: var(--text); font-weight: 800; }
-    .footer-brand span { color: var(--peach); }
-
-    /* Появление блоков при прокрутке */
-    .reveal { opacity: 0; transform: translateY(18px); transition: opacity .65s ease, transform .65s ease; }
-    .reveal.visible { opacity: 1; transform: none; }
-    :focus-visible { outline: 2px solid var(--peach); outline-offset: 4px; }
-
-    @media (max-width: 980px) {
-      .features { grid-template-columns: repeat(2, 1fr); }
-      .team-grid { grid-template-columns: repeat(3, 1fr); }
-      .workflow-wrap { grid-template-columns: 1fr; gap: 34px; }
-      .dashboard { max-width: 650px; width: 100%; margin-inline: auto; }
-    }
-    @media (max-width: 680px) {
-      .container { width: min(100% - 34px, var(--max)); }
-      .nav { min-height: 68px; }
-      .menu-toggle { display: inline-flex; }
-      .nav-links {
-        display: none; position: absolute; top: 68px; left: 0; right: 0;
-        padding: 18px 24px 22px; flex-direction: column; align-items: flex-start;
-        gap: 16px; background: rgba(26,16,23,.97); border-bottom: 1px solid var(--line);
-      }
-      .nav-links.open { display: flex; }
-      .brand { gap: 8px; }
-      .brand img { width: 43px; height: 40px; }
-      .brand-name { font-size: .95rem; }
-      .hero { min-height: auto; padding: 72px 0 82px; }
-      .hero-logo { width: 190px; margin-bottom: 24px; }
-      section { padding: 76px 0; }
-      .features { grid-template-columns: 1fr; }
-      .feature { min-height: auto; }
-      .team-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
-      .member { padding: 22px 10px; }
-      .avatar { width: 64px; height: 64px; font-size: 1.1rem; }
-      .value-grid { grid-template-columns: 1fr; gap: 14px; }
-      .workflow-wrap { padding: 24px 18px; border-radius: 24px; }
-      .dashboard { padding: 16px; transform: none; }
-      .task-tag { display: none; }
-      .footer-inner { flex-direction: column; text-align: center; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
-      .reveal { opacity: 1; transform: none; }
-    }
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#211720">
+  <title>AI TeamLead | Проект команды Zazhigalochki</title>
+  <meta name="description" content="AI TeamLead, студенческий проект команды Zazhigalochki. Идея помощника, который помогает планировать работу, распределять задачи и следить за общим прогрессом.">
+  <link rel="icon" href="./assets/mark.webp" type="image/webp">
+  <link rel="stylesheet" href="./site.css">
+  <script src="./site.js" defer></script>
 </head>
-<body>
-  <header class="site-header">
-    <nav class="nav container" aria-label="Главная навигация">
-      <button class="menu-toggle" type="button" aria-label="Открыть меню" aria-expanded="false">☰</button>
-      <div class="nav-links" id="navLinks">
+<body id="top">
+  <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><symbol id="i-code" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-2-15-4 18"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol><symbol id="i-lens" viewBox="0 0 24 24"><circle cx="10" cy="10" r="5.5"/><path d="m14 14 5 5"/></symbol><symbol id="i-box" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 9h16m-9 0v11"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M19 4H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2v4l5-4h7a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Z"/><path d="M8 9h8m-8 3h5"/></symbol><symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4h14l-3 4 3 4H5"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="11" cy="13" r="8"/><circle cx="11" cy="13" r="4"/><path d="m11 13 9-9m-4 0h4v4"/></symbol><symbol id="i-stack" viewBox="0 0 24 24"><path d="m3 8 9-5 9 5-9 5-9-5Zm0 4 9 5 9-5M3 16l9 5 9-5"/></symbol><symbol id="i-branch" viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7 6h3a3 3 0 0 1 3 3v1a2 2 0 0 0 2 2h2M7 18h3a3 3 0 0 0 3-3v-1a2 2 0 0 1 2-2"/></symbol><symbol id="i-warn" viewBox="0 0 24 24"><path d="m12 4 9 15H3l9-15Zm0 5v3m0 3v.1"/></symbol><symbol id="i-people" viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><path d="M2 19v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2m3-13a2.5 2.5 0 0 1 0 5m0 3h1a4 4 0 0 1 4 4v1"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-5-5 5 5-5 5"/></symbol><symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v5h4m-9 5h6m-6 4h6"/></symbol></defs></svg>
+  <a class="skip" href="#main">К содержанию</a>
+  <header class="mast">
+    <div class="wrap mast-row">
+      <button class="menu" type="button" aria-controls="navLinks" aria-expanded="false" hidden><span>Меню</span><i aria-hidden="true"></i></button>
+      <nav id="navLinks" aria-label="Главная навигация">
         <a href="#about">О проекте</a>
         <a href="#how">Как это работает</a>
         <a href="#team">Команда</a>
         <a href="#faq">Вопросы</a>
-      </div>
-      <!-- Ваш логотип в правой части шапки -->
-      <a class="brand" href="#top" aria-label="AI TeamLead — на главную">
-        <span class="brand-name">AI <span>TeamLead</span></span>
-        <img src="assets/logo.webp" alt="Логотип AI TeamLead">
-      </a>
-    </nav>
+      </nav>
+      <a class="wordmark" href="#top" aria-label="AI TeamLead, в начало">AI <span>TeamLead</span></a>
+    </div>
   </header>
 
-  <main>
-    <section class="hero" id="top">
-      <div class="container hero-content">
-        <!-- Тот же логотип по центру первого экрана -->
-        <img class="hero-logo" src="assets/logo.webp" alt="Логотип AI TeamLead">
-        <div class="eyebrow">Управление командой нового поколения</div>
-        <h1>Команда работает.<br><span class="gradient-text">AI помогает двигаться быстрее.</span></h1>
-        <p class="hero-lead">
-          AI TeamLead — концепция интеллектуального помощника, который помогает
-          планировать работу, распределять задачи и держать общий прогресс под контролем.
-        </p>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="#about">Познакомиться с проектом <span aria-hidden="true">→</span></a>
-          <a class="btn btn-secondary" href="#team">Наша команда</a>
-        </div>
-        <div class="hero-note">Меньше хаоса в процессах — больше времени на результат.</div>
-      </div>
-    </section>
+  <main id="main" tabindex="-1">
 
-    <section id="about">
-      <div class="container">
-        <div class="section-heading reveal">
-          <div class="eyebrow">О проекте</div>
-          <h2>Ваш цифровой <span class="gradient-text">помощник тимлида</span></h2>
-          <p>AI TeamLead объединяет ключевые командные процессы в одном понятном рабочем пространстве.</p>
-        </div>
-        <div class="features">
-          <article class="feature reveal">
-            <div class="feature-icon" aria-hidden="true">🧠</div>
-            <h3>Умное распределение задач</h3>
-            <p>Помогает учитывать навыки участников, текущую загрузку и приоритеты при планировании работы.</p>
-          </article>
-          <article class="feature reveal">
-            <div class="feature-icon" aria-hidden="true">📊</div>
-            <h3>Контроль прогресса</h3>
-            <p>Показывает состояние задач, помогает замечать задержки и не терять из виду важные дедлайны.</p>
-          </article>
-          <article class="feature reveal">
-            <div class="feature-icon" aria-hidden="true">💬</div>
-            <h3>Командная коммуникация</h3>
-            <p>Помогает структурировать обсуждения, формулировать задачи и фиксировать договорённости.</p>
-          </article>
-          <article class="feature reveal">
-            <div class="feature-icon" aria-hidden="true">⚡</div>
-            <h3>Адаптация под процессы</h3>
-            <p>Учитывает особенности команды и помогает выстроить удобный рабочий ритм.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section id="how">
-      <div class="container">
-        <div class="workflow-wrap reveal">
-          <div class="workflow-copy">
-            <div class="eyebrow">Принцип работы</div>
-            <h2>От хаоса задач — к <span class="gradient-text">понятному плану</span></h2>
-            <p>Идея AI TeamLead — не заменить людей, а снять часть организационной нагрузки и дать команде больше ясности.</p>
-            <div class="workflow-list">
-              <div class="workflow-item">
-                <span class="step-number">01</span>
-                <div><strong>Собирает контекст</strong><span>Цели, задачи, сроки и доступная информация о работе команды.</span></div>
-              </div>
-              <div class="workflow-item">
-                <span class="step-number">02</span>
-                <div><strong>Помогает спланировать</strong><span>Предлагает приоритеты и варианты распределения задач.</span></div>
-              </div>
-              <div class="workflow-item">
-                <span class="step-number">03</span>
-                <div><strong>Подсвечивает важное</strong><span>Помогает увидеть прогресс, риски и вопросы, требующие внимания.</span></div>
-              </div>
-            </div>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-inner">
+        <div class="hero-copy">
+          <h1 id="hero-title">Вернись в&nbsp;проект <br><span>без догадок.</span></h1>
+          <p>AI TeamLead показывает, что решила команда, какая задача открылась и с чего начать.</p>
+          <div class="hero-actions">
+            <a class="button" href="#how">Посмотреть сценарий <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-arrow"/></svg></a>
+            <a class="quiet-link" href="#about">О проекте</a>
           </div>
-          <div class="dashboard" aria-label="Иллюстрация панели задач">
-            <div class="dash-top">
-              <div class="dash-title">План команды</div>
-              <div class="dash-status">● В работе</div>
+          <p class="hero-origin">Студенческий прототип · УрФУ</p>
+        </div>
+        <div class="hero-visual" data-motion-scene>
+          <svg class="hero-orbits" viewBox="0 0 540 440" aria-hidden="true">
+            <ellipse cx="271" cy="219" rx="229" ry="112" transform="rotate(-31 271 219)"/>
+            <ellipse cx="271" cy="219" rx="190" ry="135" transform="rotate(45 271 219)"/>
+            <ellipse class="orbit-far" cx="271" cy="219" rx="155" ry="188" transform="rotate(13 271 219)"/>
+            <circle class="orbital-point" cx="485" cy="133" r="3.3"/><circle cx="86" cy="296" r="2.9"/>
+          </svg>
+          <div class="hero-core" aria-hidden="true">
+            <img src="./assets/app-sphere.webp" width="550" height="550" alt="" fetchpriority="high" decoding="async">
+            <img class="mark" src="./assets/mark.webp" width="380" height="272" alt="">
+          </div>
+          <aside class="hero-task native-node" aria-label="Пример из локального демо">
+            <b><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-stack"/></svg></b>
+            <div><small>Задача FE-12</small><strong>Подключить API проектов</strong></div>
+            <span class="hero-task-state">Доступна</span>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="about section-scene" id="about" aria-labelledby="about-title" tabindex="-1">
+      <div class="wrap">
+        <div class="scene-head"><h2 id="about-title">Цифровой помощник тимлида</h2><p>Данные локального демо</p></div>
+        <div class="product-layout">
+          <article class="workspace-demo">
+            <div class="workspace-top">
+              <h3>Задачи и зависимости</h3>
+              <p>Спринт 2 · Разработка MVP</p>
             </div>
-            <div class="dash-meta"><span>Общий прогресс</span><strong>72%</strong></div>
-            <div class="dash-progress"><span></span></div>
-            <div class="task">
-              <span class="task-check">✓</span>
-              <div class="task-text">Подготовить структуру проекта<small>Backend · Завершено</small></div>
-              <span class="task-tag">Готово</span>
-            </div>
-            <div class="task">
-              <span class="task-check">↗</span>
-              <div class="task-text">Собрать интерфейс главной страницы<small>Frontend · В процессе</small></div>
-              <span class="task-tag">В работе</span>
-            </div>
-            <div class="task">
-              <span class="task-check">○</span>
-              <div class="task-text">Проверить пользовательские сценарии<small>QA · Следующий этап</small></div>
-              <span class="task-tag">Ожидает</span>
-            </div>
-            <div class="dash-meta" style="margin-top:16px"><span>Пример интерфейса</span><span>AI TeamLead</span></div>
+            <fieldset class="native-task-list">
+              <legend class="sr-only">Фильтр демонстрационных задач</legend>
+              <input class="choice" type="radio" name="task-filter" id="tasks-all" checked>
+              <input class="choice" type="radio" name="task-filter" id="tasks-active">
+              <input class="choice" type="radio" name="task-filter" id="tasks-blocked">
+              <input class="choice" type="radio" name="task-filter" id="tasks-done">
+              <div class="task-filter">
+                <label for="tasks-all">Все задачи</label><label for="tasks-active">В работе</label><label for="tasks-blocked">Заблокированы</label><label for="tasks-done">Завершены</label>
+              </div>
+              <ul aria-label="Демонстрационные задачи">
+                <li class="task-pill available" data-task="FE-12"><i class="task-dot" aria-hidden="true"></i><div><small>FE-12</small><strong>Подключить API проектов</strong></div><span class="task-tag">Доступна</span></li>
+<li class="task-pill active" data-task="FE-13"><i class="task-dot" aria-hidden="true"></i><div><small>FE-13</small><strong>Обновить интерфейс главной</strong></div><span class="task-tag">В работе</span></li>
+<li class="task-pill blocked" data-task="FE-14"><i class="task-dot" aria-hidden="true"></i><div><small>FE-14</small><strong>Подключить чат с ИИ</strong></div><span class="task-tag">Заблокирована</span></li>
+<li class="task-pill done" data-task="FE-15"><i class="task-dot" aria-hidden="true"></i><div><small>FE-15</small><strong>Настроить навигацию</strong></div><span class="task-tag">Завершена</span></li>
+              </ul>
+            </fieldset>
+            
+            <fieldset class="dep-panel">
+              <legend class="sr-only">Причина статуса задачи</legend>
+              <input class="choice" type="radio" name="dependency" id="dep12" checked>
+              <input class="choice" type="radio" name="dependency" id="dep14">
+              <div class="dep-heading"><strong>Почему такой статус?</strong><div class="dependency-choices"><label for="dep12">FE-12</label><label for="dep14">FE-14</label></div></div>
+              <div class="dependency-explainer">
+                <p class="dep-output dep-out12"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-check"/></svg><span><strong>API согласован.</strong> Задача доступна.</span></p>
+                <p class="dep-output dep-out14"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-warn"/></svg><span><strong>Контракт сервиса чата не согласован.</strong> Задача заблокирована.</span></p>
+              </div>
+            </fieldset>
+
+            <p class="proof-caption">Подбор исполнителя по навыкам и загрузке пока часть концепции.</p>
+          </article>
+          <div class="project-evidence">
+            <article class="decision-proof">
+              <h3>Решения команды</h3>
+              <div class="doc-artifact">
+                <p class="doc-title"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-doc"/></svg><strong>Спецификация API</strong></p>
+                <p class="doc-decision"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-check"/></svg> Формат API согласован</p>
+              </div>
+              <p class="evidence-note">Решение остаётся рядом с источником.</p>
+            </article>
+            <article class="lifecycle-proof">
+              <h3>Жизненный цикл</h3>
+              <div class="lifecycle">
+                <ul aria-label="Фрагмент жизненного цикла">
+                  <li><i aria-hidden="true"></i>Проектирование <span class="sr-only">завершено</span></li>
+                  <li class="lifecycle-active"><i aria-hidden="true"></i>Разработка MVP <span class="sr-only">текущий этап</span></li>
+                  <li><i aria-hidden="true"></i>Проверка и развитие <span class="sr-only">ожидает</span></li>
+                </ul>
+                <div class="stage-material"><small>Материалы этапа</small><strong>Спринт 2 · Разработка MVP</strong><span>Коллективная память</span></div>
+              </div>
+            </article>
           </div>
         </div>
       </div>
     </section>
-
-    <section id="benefits">
-      <div class="container">
-        <div class="section-heading reveal">
-          <div class="eyebrow">Польза для команды</div>
-          <h2>Фокус на том, что <span class="gradient-text">действительно важно</span></h2>
-          <p>Хорошее управление начинается с прозрачности и понятных договорённостей.</p>
+    <section class="flow section-scene" id="how" aria-labelledby="how-title" tabindex="-1">
+      <div class="wrap">
+        <div class="scene-head"><h2 id="how-title">Как появляется понятный план</h2><p>Демосценарий FE-12</p></div>
+        <div class="native-flow" data-motion-scene>
+          <div class="flow-in">
+            <div class="native-node"><b><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-code"/></svg></b><span><small>Изменение</small><strong>Формат API согласован</strong></span></div>
+            <div class="native-node"><b><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-check"/></svg></b><span><small>Решение</small><strong>Утверждено командой</strong></span></div>
+          </div>
+          <svg class="flow-curve input-curve" viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true"><path d="M0 24C46 24 50 70 100 70M0 116C46 116 50 70 100 70"/></svg>
+          <svg class="flow-curve output-curve" viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70C50 70 54 24 95 24M0 70C50 70 54 116 95 116"/><path d="m89 19 6 5-6 5m0 82 6 5-6 5"/></svg>
+          <div class="flow-orb">
+            <svg class="sphere-orbit" viewBox="0 0 300 240" aria-hidden="true">
+   <ellipse cx="150" cy="120" rx="141" ry="66" transform="rotate(-26 150 120)"/>
+   <ellipse cx="150" cy="120" rx="121" ry="83" transform="rotate(36 150 120)"/>
+   <circle cx="259" cy="65" r="3"/><circle cx="55" cy="172" r="2.6"/>
+ </svg>
+            <img src="./assets/app-sphere.webp" width="550" height="550" alt="" decoding="async">
+            <span>AI TeamLead</span>
+          </div>
+          <div class="flow-out">
+            <div class="native-node flow-task"><b><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-stack"/></svg></b><span><small>FE-12 · Разблокирована</small><strong>Подключить API проектов</strong></span></div>
+            <div class="native-node flow-next"><b><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-flag"/></svg></b><span><small>Следующий шаг</small><strong>Создать API-клиент и проверить ответ</strong></span></div>
+          </div>
         </div>
-        <div class="value-grid">
-          <article class="value-card reveal">
-            <h3>Прозрачность</h3>
-            <p>Каждый участник понимает, что происходит в проекте и какой следующий шаг.</p>
-          </article>
-          <article class="value-card reveal">
-            <h3>Согласованность</h3>
-            <p>Приоритеты, сроки и ожидания команды собраны в единую картину.</p>
-          </article>
-          <article class="value-card reveal">
-            <h3>Больше времени на работу</h3>
-            <p>Меньше повторяющихся организационных действий — больше внимания разработке и качеству.</p>
-          </article>
+        <div class="sprint-context">
+          <div><small>Контекст спринта</small><strong>Разработка MVP</strong></div>
+          <ul>
+            <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-check"/></svg> Согласовать API</li>
+            <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-code"/></svg> Реализовать интеграцию</li>
+          </ul>
+          <p>Можно подготовить задание агенту. Приёмка результата остаётся ручной.</p>
+        </div>
+        <p class="decision">Решения остаются за командой.</p>
+      </div>
+    </section>
+
+
+    <section class="benefits section-scene" id="benefits" aria-labelledby="benefits-title" tabindex="-1">
+      <div class="wrap benefit-wrap">
+        <div class="scene-head"><h2 id="benefits-title">Понятно, с чего продолжить</h2></div>
+        <div class="return-story">
+          <div class="story-before">
+            <h3>До: искать по переписке</h3>
+            <ul aria-label="Примеры вопросов после паузы">
+              <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-chat"/></svg> Что я пропустил?</li>
+              <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-chat"/></svg> На чём остановились?</li>
+              <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-chat"/></svg> С чего начать?</li>
+            </ul>
+          </div>
+          <div class="story-after">
+            <h3>С AI TeamLead: открыть сводку</h3>
+            <div class="return-brief">
+              <p><small>Что изменилось</small><strong>Команда согласовала решение</strong></p>
+              <p><small>Что делать дальше</small><strong>Взять задачу, которая открылась</strong></p>
+            </div>
+          </div>
+        </div>
+        <p class="benefit-takeaway">Общие приоритеты, меньше повторных уточнений.</p>
+      </div>
+    </section>
+
+    <section class="team section-scene" id="team" aria-labelledby="team-title" tabindex="-1">
+      <div class="wrap team-layout">
+        <div class="team-intro"><h2 id="team-title">Команда <span lang="en">Zazhigalochki</span></h2><p>Студенческая команда УрФУ</p></div>
+        <div class="team-authors" aria-label="Авторы проекта"><dl class="role-column"><div class="role-group"><dt lang="en">Backend Developer</dt><dd>Бабкин Матвей</dd><dd>Пашкин Всеволод</dd></div><div class="role-group"><dt lang="en">Frontend Developer</dt><dd>Ваулин Степан</dd><dd>Гибадуллин Дамир</dd></div></dl><dl class="role-column"><div class="role-group"><dt lang="en">Teamlead</dt><dd>Язубец Даниил</dd></div><div class="role-group"><dt lang="en">UI/UX Designer</dt><dd>Пятанов Лев</dd></div><div class="role-group"><dt lang="en">QA Engineer</dt><dd>Бузыканов Владислав</dd></div></dl></div>
+      </div>
+    </section>
+    <section class="faq" id="faq" aria-labelledby="faq-title" tabindex="-1">
+      <div class="wrap faq-layout">
+        <h2 id="faq-title">Частые вопросы</h2>
+        <div class="answers">
+          <details><summary>Заменит ли он тимлида?</summary><p>Нет. Он помогает с планом и общением. Решения и ответственность остаются за людьми.</p></details>
+          <details><summary>Для каких команд?</summary><p>Для небольших проектных и IT-команд с общими задачами и сроками.</p></details>
+          <details><summary>Это готовый продукт?</summary><p>Сейчас это рабочий прототип студенческого проекта. Набор функций зависит от версии разработки.</p></details>
         </div>
       </div>
     </section>
 
-    <section id="team">
-      <div class="container">
-        <div class="section-heading reveal">
-          <div class="eyebrow">Люди за идеей</div>
-          <h2>Команда <span class="gradient-text">Zazhigalochki</span></h2>
-          <p>Семь участников, объединённых общей целью — сделать командную работу удобнее.</p>
-        </div>
-        <div class="team-grid">
-          <article class="member teamlead reveal"><div class="avatar">ЯД</div><h3>Язубец Даниил</h3><div class="role">Teamlead</div></article>
-          <article class="member reveal"><div class="avatar">БМ</div><h3>Бабкин Матвей</h3><div class="role">Backend Developer</div></article>
-          <article class="member reveal"><div class="avatar">ПВ</div><h3>Пашкин Всеволод</h3><div class="role">Backend Developer</div></article>
-          <article class="member reveal"><div class="avatar">ВС</div><h3>Ваулин Степан</h3><div class="role">Frontend Developer</div></article>
-          <article class="member reveal"><div class="avatar">ГД</div><h3>Гибадуллин Дамир</h3><div class="role">Frontend Developer</div></article>
-          <article class="member reveal"><div class="avatar">ПЛ</div><h3>Пятанов Лев</h3><div class="role">UI/UX Designer</div></article>
-          <article class="member reveal"><div class="avatar">БВ</div><h3>Бузыканов Владислав</h3><div class="role">QA Engineer</div></article>
-        </div>
-        <p class="team-note">От идеи и дизайна до разработки и проверки качества — каждый вносит свой вклад.</p>
-      </div>
-    </section>
 
-    <section id="faq">
-      <div class="container">
-        <div class="section-heading reveal">
-          <div class="eyebrow">Коротко о главном</div>
-          <h2>Частые <span class="gradient-text">вопросы</span></h2>
-          <p>Несколько слов о назначении проекта.</p>
-        </div>
-        <div class="faq-list">
-          <details class="reveal">
-            <summary>AI TeamLead заменяет настоящего тимлида?</summary>
-            <p>Нет. Проект задуман как помощник: он может поддерживать планирование и коммуникацию, а решения и ответственность остаются за людьми.</p>
-          </details>
-          <details class="reveal">
-            <summary>Для каких команд предназначен проект?</summary>
-            <p>В первую очередь концепция ориентирована на небольшие проектные и IT-команды, которым важно координировать задачи и видеть общий прогресс.</p>
-          </details>
-          <details class="reveal">
-            <summary>Это уже готовый продукт?</summary>
-            <p>Эта страница представляет проект и его предполагаемые возможности. Фактический набор функций зависит от текущей версии разработки.</p>
-          </details>
-        </div>
-      </div>
-    </section>
-
-    <section class="final-cta">
-      <div class="container">
-        <div class="cta-panel reveal">
-          <div class="eyebrow">AI TeamLead · Zazhigalochki</div>
-          <h2>Работать вместе.<br><span class="gradient-text">Двигаться вперёд.</span></h2>
-          <p>Мы создаём подход к командной работе, в котором технологии помогают людям достигать общей цели.</p>
-          <a class="btn btn-primary" href="#top">Вернуться наверх <span aria-hidden="true">↑</span></a>
-        </div>
+    <section class="wrap closing" aria-labelledby="closing-title">
+      <div class="closing-inner">
+        <h2 id="closing-title">От решения команды к следующей задаче</h2>
+        <a class="quiet-link" href="#how">Вернуться к сценарию <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-arrow"/></svg></a>
       </div>
     </section>
   </main>
-
-  <footer>
-    <div class="container footer-inner">
-      <div class="footer-brand">AI <span>TeamLead</span></div>
-      <div>© <span id="year"></span> · Сделано командой Zazhigalochki</div>
-      <a href="#top" style="color:var(--muted);text-decoration:none">Наверх ↑</a>
-    </div>
+  <footer class="footer">
+    <div class="wrap footer-row"><span>AI TeamLead</span><span>Zazhigalochki · 2026</span><a class="quiet-link" href="#top">Наверх</a></div>
   </footer>
-
-  <script>
-    // Мобильная навигация
-    const menuButton = document.querySelector('.menu-toggle');
-    const navLinks = document.querySelector('.nav-links');
-
-    menuButton.addEventListener('click', () => {
-      const isOpen = navLinks.classList.toggle('open');
-      menuButton.setAttribute('aria-expanded', String(isOpen));
-      menuButton.setAttribute('aria-label', isOpen ? 'Закрыть меню' : 'Открыть меню');
-      menuButton.textContent = isOpen ? '✕' : '☰';
-    });
-
-    navLinks.querySelectorAll('a').forEach(link => {
-      link.addEventListener('click', () => {
-        navLinks.classList.remove('open');
-        menuButton.setAttribute('aria-expanded', 'false');
-        menuButton.setAttribute('aria-label', 'Открыть меню');
-        menuButton.textContent = '☰';
-      });
-    });
-
-    // Автоматический год в подвале
-    document.getElementById('year').textContent = new Date().getFullYear();
-
-    // Плавное появление секций. При отключённой анимации контент остаётся видимым.
-    const revealItems = document.querySelectorAll('.reveal');
-    if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const observer = new IntersectionObserver((entries, currentObserver) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('visible');
-            currentObserver.unobserve(entry.target);
-          }
-        });
-      }, { threshold: 0.12 });
-      revealItems.forEach(item => observer.observe(item));
-    } else {
-      revealItems.forEach(item => item.classList.add('visible'));
-    }
-  </script>
 </body>
 </html>
