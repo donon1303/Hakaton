@@ -160,7 +160,8 @@ test('серверная сводка: 13-дюймовое окно и моби�
       const box = (name: string) => document.querySelector<HTMLElement>(name)!.getBoundingClientRect();
       return {
         viewport: document.documentElement.scrollWidth, canvas: innerWidth,
-        gap: box('.node-result').left - box('.mind').right,
+        gap: innerWidth <= 540 ? box('.node-result').top - box('.mind').bottom
+          : box('.node-result').left - box('.mind').right,
         action: box('.server-brief .task-primary').bottom
       };
     });
@@ -218,5 +219,20 @@ test('браузер сигнализирует offline: индикатор по
   await expect(button(page, 'Взять в работу')).toBeDisabled();
   await context.setOffline(false);
   await expect(badge).toContainText('Сервер · Демо', { timeout: 8_500 });
+  expect(state.writes).toEqual([]);
+});
+
+test('причина серверной задачи открывается только в её карточке и использует данные API', async ({ page }) => {
+  const state = await mock(page);
+  await page.goto('/#/server');
+  await expect(page.locator('.memory')).toBeVisible();
+  await expect(button(page, 'Почему задача доступна?')).toHaveCount(0);
+  await link(page, 'Открыть задачу').click();
+  const why = button(page, 'Почему задача доступна?');
+  await why.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog', { name: 'Почему задача доступна?' })).toContainText('Обновили контракт');
+  await page.keyboard.press('Escape');
+  await expect(why).toBeFocused();
   expect(state.writes).toEqual([]);
 });

@@ -18,10 +18,10 @@ function ProjectBriefing({ data, recommendation, status }: { data: WorkspaceData
         : `Следующая доступная задача — ${recommendation.id}.`) : 'Пока нет задачи, которую можно рекомендовать.'}</p>
   </div>;
 }
-function NextTask({ onOpen, onPrepare }: { onOpen: () => void; onPrepare: () => void }) {
+function NextTask({ label, onOpen, onPrepare }: { label: string; onOpen: () => void; onPrepare: () => void }) {
   return <div className="next-step">
-    <Button className="primary-action" onClick={onOpen}>Открыть задачу</Button>
-    <Button className="secondary-action" onClick={onPrepare}><Icon name="sparks" /><span>Подготовить<br />задание агенту</span></Button>
+    <Button className="primary-action" onClick={onOpen}>{label}</Button>
+    <Button className="secondary-action" onClick={onPrepare}><Icon name="sparks" /><span>Подготовить<br />{' '}задание агенту</span></Button>
   </div>;
 }
 export function HomePage({ data, recommendation, onQuestion, progressFor }: {
@@ -31,27 +31,32 @@ export function HomePage({ data, recommendation, onQuestion, progressFor }: {
   const input = useRef<HTMLInputElement>(null);
   const [draft, setDraft] = useState('');
   const [sourceOpen, setSourceOpen] = useState(false);
-  const [changeOpen, setChangeOpen] = useState(false);
+  const [explanation, setExplanation] = useState<'change' | 'decision'>();
   const source = data.tasks.flatMap(documentsFor).find(item => item.id === data.decision?.source.id);
   const graphTask = data.tasks.find(task => task.id === data.recommendedTaskId);
   const graphStatus = graphTask && progressFor(graphTask).status;
+  const historic = graphStatus === 'done' && recommendation?.id !== graphTask?.id;
   const [pulse, showPulse] = useTemporaryValue<NodeKey>(1100);
   const [status, announce] = useTemporaryValue<string>(1300);
   return <>
     <div className="overview">
       <section className="briefing" aria-labelledby="return-title">
         <ProjectBriefing data={data} recommendation={recommendation} status={recommendation && progressFor(recommendation).status} />
-        {data.change && data.decision && graphTask && graphStatus && <DependencyGraph change={data.change} decision={data.decision}
+        {data.change && data.decision && graphTask && graphStatus && <div className="recap-map">
+          {historic && <p className="recap-history">История · {graphTask.id}</p>}
+          <DependencyGraph change={data.change} decision={data.decision}
+          description={historic ? 'Как была разблокирована завершённая задача ' + graphTask.id : undefined}
           task={{ id: graphTask.id, statusLabel: graphStatus === 'available' ? 'Разблокирована' : statusLabels[graphStatus] }}
           pulse={pulse} onPulse={key => {
             showPulse(key);
             if (key === 'result') navigate('/tasks/' + encodeURIComponent(graphTask.id));
-            if (key === 'decision' && source) setSourceOpen(true);
-            if (key === 'change') setChangeOpen(true);
-            if (key === 'mind') announce('Сводка связывает изменение с решением команды и объясняет доступность задачи.');
-          }} />}
+            if (key === 'decision') setExplanation('decision');
+            if (key === 'change') setExplanation('change');
+          }} /></div>}
         {recommendation ? <>
-          <NextTask onOpen={() => navigate(`/tasks/${recommendation.id}`)}
+          <NextTask label={recommendation.id === graphTask?.id || !graphTask ? 'Открыть задачу' :
+              progressFor(recommendation).status === 'in-progress' ? 'Продолжить ' + recommendation.id : 'Открыть ' + recommendation.id}
+            onOpen={() => navigate(`/tasks/${recommendation.id}`)}
             onPrepare={() => navigate(`/tasks/${recommendation.id}?panel=agent`)} />
         </> : <p><Link className="task-back" to="/tasks">Перейти к моим задачам</Link></p>}
       </section>
@@ -70,13 +75,16 @@ export function HomePage({ data, recommendation, onQuestion, progressFor }: {
       if (!onQuestion(draft)) announce('Не удалось открыть диалог. Попробуй ещё раз.');
     }} />
     <span className="sr-only" role="status">{status}</span>
-    {changeOpen && data.decision && graphTask && <TaskDialog title="Что изменилось" onClose={() => setChangeOpen(false)}>
-      <p className="task-dialog-summary">{data.decision.author} · Решение команды</p>
-      <h3>{data.decision.description}</h3>
+    {explanation && data.decision && graphTask && <TaskDialog
+      title={explanation === 'decision' ? 'Решение команды' : 'Что изменилось'}
+      onClose={() => setExplanation(undefined)}>
+      <p className="task-dialog-summary">{data.decision.author ? 'Подтвердил: ' + data.decision.author : 'Команда подтвердила решение'}</p>
+      {explanation === 'decision' && <h3>{data.decision.title || data.decision.summary}</h3>}
+      <p className="task-dialog-summary">{data.decision.description}</p>
       <p className="task-dialog-summary">{graphTask.id} · {graphTask.title}. Статус: {statusLabels[progressFor(graphTask).status]}.</p>
       <div className="task-dialog-actions">
         <Link className="task-button task-primary" to={'/tasks/' + encodeURIComponent(graphTask.id)}>К задаче</Link>
-        {source && <button className="task-button task-secondary" onClick={() => { setChangeOpen(false); setSourceOpen(true); }}>{source.title}</button>}
+        {source && <button className="task-button task-secondary" onClick={() => { setExplanation(undefined); setSourceOpen(true); }}>{source.title}</button>}
       </div>
     </TaskDialog>}
     {sourceOpen && source && <TaskDialog title={source.title} onClose={() => setSourceOpen(false)}>

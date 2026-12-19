@@ -166,7 +166,7 @@ test('F04 · крестик и Escape защищают несохранённы�
   await button(page,'Начать выполнение').click();
   const field = page.getByLabel('Описание выполненной работы');
   for (const trigger of ['Escape','крестик']) {
-    await button(page,'Прикрепить результат').click();
+    await button(page,'Передать результат').click();
     await field.fill('Изменение '+trigger);
     const close = () => trigger === 'Escape' ? page.keyboard.press('Escape') : button(page,'Закрыть окно').click();
     await close();
@@ -174,16 +174,16 @@ test('F04 · крестик и Escape защищают несохранённы�
     await expect(field).toHaveValue('Изменение '+trigger);
     await close();
     await button(page,'Не сохранять').click();
-    await button(page,'Прикрепить результат').click();
+    await button(page,'Передать результат').click();
     await expect(field).toHaveValue('');
     await close();
   }
-  await button(page,'Прикрепить результат').click();
+  await button(page,'Передать результат').click();
   await field.fill('Принятый текст');
   await button(page,'Сохранить результат').click();
   await page.keyboard.press('Escape');
   await page.reload();
-  await button(page,'Прикрепить результат').click();
+  await button(page,'Передать результат').click();
   await expect(field).toHaveValue('Принятый текст');
 });
 
@@ -195,10 +195,11 @@ test('F06 · неполные и устаревшие карты приёмки 
     await page.goto('/#/tasks/FE-12');await page.reload();
     await button(page,'Открыть ручную приёмку').click();
     await expect(button(page,'Завершить задачу')).toBeDisabled();
-    await expect(page.getByRole('combobox').first()).toHaveValue('unchecked');
+    const criterion = page.getByRole('region', { name: 'Ручная приёмка' }).getByRole('combobox').first();
+    await expect(criterion).toHaveValue('unchecked');
     await page.getByText('Приложенный результат',{exact:true}).click();
     await expect(page.getByLabel('Описание выполненной работы')).toHaveValue('Версия семь');
-    await page.getByRole('combobox').first().selectOption('passed');
+    await criterion.selectOption('passed');
     const stored = await page.evaluate(()=>JSON.parse(localStorage.getItem('ai-teamlead.tasks.v1:trainer:artem')!)['FE-12']);
     expect(stored.resultVersion).toBe(7);
     await expect(button(page,'Завершить задачу')).toBeDisabled();
@@ -210,7 +211,7 @@ test('F06 · неполные и устаревшие карты приёмки 
     localStorage.setItem(key,JSON.stringify(tasks));
   });
   await page.reload();
-  await button(page,'Прикрепить результат').click();
+  await button(page,'Передать результат').click();
   await expect(page.getByLabel('Описание выполненной работы')).toHaveValue('Версия семь');
 });
 

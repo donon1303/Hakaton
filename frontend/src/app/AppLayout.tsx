@@ -1,6 +1,7 @@
 import type { SkillDevelopmentActions } from '../components/SkillProposalDetails';
 import type { NotificationStore } from '../data/notifications';
-import { Outlet, useMatch } from 'react-router-dom';
+import { Outlet, useLocation, useMatch } from 'react-router-dom';
+import { useWorkspaceFocus } from './useWorkspaceFocus';
 import { Header, type ProjectPicker } from '../components/Header';
 import { OrbitalNavigation } from '../components/OrbitalNavigation';
 import type { WorkspaceData } from '../data/model';
@@ -9,6 +10,8 @@ import type { ProfileActions } from '../pages/onboarding/PersonalProfile';
 export function AppLayout({ data, onReset, picker, profileActions, notifications, development }: {
   data: WorkspaceData; onReset?: () => void; picker?: ProjectPicker; profileActions: ProfileActions; notifications: NotificationStore; development: SkillDevelopmentActions;
 }) {
+  const { pathname, search } = useLocation();
+  const workspace = useWorkspaceFocus(pathname, search);
   const isHome = Boolean(useMatch({ path: '/', end: true }));
   const isTasks = Boolean(useMatch('/tasks/*'));
   const isAssistant = Boolean(useMatch('/assistant'));
@@ -21,6 +24,6 @@ export function AppLayout({ data, onReset, picker, profileActions, notifications
     <Header tasks={data.tasks} development={development} notifications={notifications} profileActions={profileActions} picker={picker} onReset={onReset} user={data.user} project={data.project} sprint={data.sprint} compact={isHome || isTasks || isAssistant || isProject || isTeam} />
     <OrbitalNavigation />
     <img className="foreground" src="./assets/foreground.svg" alt="" />
-    <main className="workspace"><Outlet /></main>
+    <main ref={workspace} className="workspace"><Outlet /></main>
   </div>;
 }

@@ -40,7 +40,7 @@ export function TaskMentor({ task, progress, onMode, onStep, onAgent, onResult, 
       </button>}
       {(agentAllowed || progress.result || progress.status === 'done') &&
         <button type="button" className="task-button task-secondary" onClick={onResult}>
-          {agentAllowed && <Icon name="paperclip" />}{agentAllowed ? 'Прикрепить результат' : 'Посмотреть результат'}
+          {agentAllowed && <Icon name="paperclip" />}{agentAllowed ? 'Передать результат' : 'Посмотреть результат'}
         </button>}
     </div>
   </aside>;

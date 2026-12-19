@@ -47,11 +47,11 @@ test('из главной до завершения FE-12 с сохранени�
   await page.reload();
   await expect(criteria).toBeChecked();
   for (const checkbox of await page.locator('.task-criteria').getByRole('checkbox').all()) await checkbox.check();
-  await page.getByRole('button', { name: 'Пошагово' }).click();
+  await page.getByRole('button', { name: 'Пошагово', exact: true }).click();
   await expect(page.getByRole('heading', { name: /Шаг 1 из 3/ })).toBeVisible();
   await page.getByRole('button', { name: 'Следующий шаг' }).click();
   await expect(page.getByRole('heading', { name: /Шаг 2 из 3/ })).toBeVisible();
-  await page.getByRole('button', { name: 'Самостоятельно' }).click();
+  await page.getByRole('button', { name: 'Самостоятельно', exact: true }).click();
   await expect(page.getByText('Выбери способ выполнения самостоятельно.', { exact: false })).toBeVisible();
   await page.getByRole('button', { name: 'Наставник', exact: true }).click();
   await expect(page.getByText('Создай API-клиент и проверь ответ сервера перед интеграцией.')).toBeVisible();
@@ -69,7 +69,7 @@ test('из главной до завершения FE-12 с сохранени�
   await page.getByRole('button', { name: 'Закрыть окно' }).click();
 
   await page.getByRole('button', { name: 'Начать выполнение' }).click();
-  await page.getByRole('button', { name: 'Прикрепить результат' }).click();
+  await page.getByRole('button', { name: 'Передать результат' }).click();
   const description = page.getByRole('textbox', { name: 'Описание выполненной работы' });
   await description.fill('Добавил получение проектов.');
   await page.getByRole('textbox', { name: 'Код или текстовый результат' }).fill('Пример ответа для ручной проверки.');
@@ -78,29 +78,29 @@ test('из главной до завершения FE-12 с сохранени�
   await page.getByRole('button', { name: 'Сохранить результат' }).click();
   await page.keyboard.press('Escape');
   await page.reload();
-  await page.getByRole('button', { name: 'Прикрепить результат' }).click();
+  await page.getByRole('button', { name: 'Передать результат' }).click();
   await expect(description).toHaveValue('Добавил получение проектов.');
-  await page.getByRole('button', { name: 'Проверить результат' }).click();
+  await page.getByRole('button', { name: 'Отправить на приёмку' }).click();
   const review = page.getByRole('region', { name: 'Ручная приёмка' });
   const complete = review.getByRole('button', { name: 'Завершить задачу' });
   await expect(complete).toBeDisabled();
   for (const select of await review.getByRole('combobox').all()) await expect(select).toHaveValue('unchecked');
   await review.getByRole('combobox').nth(1).selectOption('insufficient');
-  await review.getByRole('textbox', { name: 'Комментарий к проверке' }).nth(1).fill('Нужен вывод типов.');
+  await review.locator('fieldset').nth(1).getByRole('textbox', { name: 'Комментарий к проверке' }).fill('Нужен вывод типов.');
   await review.getByRole('combobox').first().selectOption('passed');
   await review.getByRole('button', { name: 'Вернуть на доработку' }).click();
   await expect(page.locator('.task-detail-status')).toContainText('В работе');
-  await page.getByRole('button', { name: 'Прикрепить результат' }).click();
+  await page.getByRole('button', { name: 'Передать результат' }).click();
   await page.getByRole('button', { name: 'Сохранить результат' }).click();
-  await page.getByRole('button', { name: 'Проверить результат' }).click();
+  await page.getByRole('button', { name: 'Отправить на приёмку' }).click();
   await expect(review.getByRole('combobox').nth(1)).toHaveValue('insufficient');
-  await expect(review.getByRole('textbox', { name: 'Комментарий к проверке' }).nth(1)).toHaveValue('Нужен вывод типов.');
+  await expect(review.locator('fieldset').nth(1).getByRole('textbox', { name: 'Комментарий к проверке' })).toHaveValue('Нужен вывод типов.');
   await expect(review.getByRole('combobox').first()).toHaveValue('passed');
   await review.getByRole('button', { name: 'Вернуть на доработку' }).click();
-  await page.getByRole('button', { name: 'Прикрепить результат' }).click();
+  await page.getByRole('button', { name: 'Передать результат' }).click();
   await description.fill('Обновлённый результат FE-12.');
   await page.getByRole('button', { name: 'Сохранить результат' }).click();
-  await page.getByRole('button', { name: 'Проверить результат' }).click();
+  await page.getByRole('button', { name: 'Отправить на приёмку' }).click();
   await expect(complete).toBeDisabled();
   for (const select of await review.getByRole('combobox').all()) await expect(select).toHaveValue('unchecked');
   await page.reload();
@@ -149,7 +149,7 @@ test('обзор фильтрует задачи, блокировка огра�
   await page.getByRole('button', { name: 'Заблокированы', exact: true }).click();
   await rows.first().click();
   await expect(page.getByText('Контракт сервиса чата ещё не согласован.')).toBeVisible();
-  for (const name of ['Начать выполнение', 'Прикрепить результат', 'Подготовить задание агенту']) {
+  for (const name of ['Начать выполнение', 'Передать результат', 'Подготовить задание агенту']) {
     await expect(page.getByRole('button', { name })).toHaveCount(0);
   }
   await expect(page.getByRole('checkbox').first()).toBeDisabled();
@@ -157,4 +157,43 @@ test('обзор фильтрует задачи, блокировка огра�
   await expect(page.getByRole('heading', { name: 'Задача не найдена' })).toBeVisible();
   await page.getByRole('link', { name: 'Все задачи' }).click();
   await expect(rows).toHaveCount(4);
+});
+
+test('исходная рекомендация, клавиатурный вход в задачу и поиск без видимой клавиши', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 650 });
+  await page.goto('/#/tasks');
+  await expect(page.getByRole('heading', { name: 'Мои задачи', exact: true })).toBeFocused();
+  const recommended = page.getByRole('region', { name: 'Рекомендация ИИ-тимлида' });
+  await expect(recommended).toContainText('FE-12');
+  await recommended.getByRole('link', { name: 'Открыть задачу' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+  await expect(page.getByRole('heading', { name: 'Твой ИИ-наставник' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Начать выполнение', exact: true })).toBeVisible();
+  const trigger = page.getByRole('button', { name: 'Быстрый переход', exact: true });
+  await expect(trigger).toHaveText('');
+  await expect(trigger).toHaveAttribute('aria-keyshortcuts', 'Meta+K Control+K');
+  await trigger.focus();
+  await page.keyboard.press('Meta+k');
+  await expect(page.getByRole('dialog', { name: 'Быстрый переход' }).getByRole('combobox')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+});
+
+test.describe('очередь и рабочая страница с сенсорной навигацией', () => {
+  test.use({ hasTouch: true });
+  for (const width of [320, 390]) {
+    test('оригинальная карточка и источники доступны с сенсорного окна на ' + width, async ({ page }) => {
+      await page.setViewportSize({ width, height: 740 });
+      await page.goto('/#/tasks');
+      await page.locator('.task-row').filter({ hasText: 'FE-12' }).tap();
+      const detail = page.locator('.task-details');
+      expect(await detail.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+      const source = detail.getByRole('button', { name: /^API согласован/ });
+      await source.tap();
+      await expect(page.getByRole('dialog')).toContainText('Демонстрационный документ');
+      await page.getByRole('button', { name: 'Закрыть окно' }).tap();
+      await expect(source).toBeFocused();
+    });
+  }
 });

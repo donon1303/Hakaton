@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { KeyboardEvent } from 'react';
+import type { KeyboardEvent, ReactNode } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Icon } from '../../components/Icon';
 import type { IconName } from '../../components/Icon';
@@ -93,6 +93,9 @@ export function ProjectPage({ data, proposals, store }: {
   const matches = memory.filter(item => (filter === 'all' || item.kind === filter)
     && [item.title, item.description, item.author, item.body].some(value => value?.toLocaleLowerCase('ru').includes(term)));
 
+  const recorded = matches.filter(item => item.kind === 'decision' && item.status === 'confirmed');
+  const other = matches.filter(item => !recorded.includes(item));
+
   const viewer = selected && plan && <MaterialViewer key={selected.id} material={selected} plan={plan}
     data={data} all={memory} returnSearch={location.search} onOpen={openMaterial} onClose={closeMaterial}
     backLabel={tab === 'lifecycle' ? 'Материалы этапа' : 'Все материалы памяти'}
@@ -152,7 +155,19 @@ export function ProjectPage({ data, proposals, store }: {
           {data.demo && <p className="project-demo-note">Демонстрационные данные</p>}
           {store.error && <p className="project-empty" role="status">{store.error}</p>}
           {matches.length ? <div className="project-memory-list project-scroll" role="region" aria-label="Материалы памяти" tabIndex={0}>
-            <MaterialList items={matches} onOpen={openMaterial} selectedId={selected?.id} detailed />
+            {recorded.length > 0 && <section className="project-confirmed" aria-labelledby="recorded-decisions-title">
+              <h3 id="recorded-decisions-title">Подтверждённые решения</h3>
+              <MaterialList items={recorded} onOpen={openMaterial} selectedId={selected?.id} detailed
+                taskLink={item => {
+                  const task = data.tasks.find(t => item.taskIds?.includes(t.id));
+                  return task && <Link className="project-task-reference" to={'/tasks/' + encodeURIComponent(task.id)}
+                    aria-label={'Открыть ' + task.id} state={{ projectMaterialSearch: location.search }}>{task.id}</Link>;
+                }} />
+            </section>}
+            {other.length > 0 && <section aria-label="Другие материалы">
+              {recorded.length > 0 && <h3 className="project-other-title">Другие материалы</h3>}
+              <MaterialList items={other} onOpen={openMaterial} selectedId={selected?.id} detailed />
+            </section>}
           </div>
             : <p className="project-empty" role="status">{memory.length ? 'По этим условиям ничего не найдено.' : 'В памяти проекта пока нет материалов.'}</p>}
           </section>
@@ -184,20 +199,21 @@ function StageDetails({ stage, current, materials, recommendation, onOpen }: {
   </section>;
 }
 
-function MaterialList({ items, onOpen, selectedId, detailed = false }: {
+function MaterialList({ items, onOpen, selectedId, detailed = false, taskLink }: {
   items: ProjectMaterial[]; onOpen: (id: string) => void; selectedId?: string; detailed?: boolean;
+  taskLink?: (item: ProjectMaterial) => ReactNode;
 }) {
   return <ul className={'project-materials' + (detailed ? ' project-materials-detailed' : '')}>
-    {items.map(item => <li key={item.id}>
+    {items.map(item => <li key={item.id} className={detailed ? 'project-material-entry' : undefined}>
       <button type="button" className="project-material" aria-current={item.id === selectedId ? true : undefined} onClick={() => onOpen(item.id)}>
         <Icon name={detailed ? kinds[item.kind].icon : 'document'} />
         <span className="project-material-text"><strong>{item.title}</strong>
           {detailed && <small>{kinds[item.kind].label}{item.author && ' · ' + item.author}</small>}
           {!detailed && item.status === 'missing' && <small>Материал не подготовлен</small>}
         </span>
-        {detailed && <MaterialState item={item} />}
         <Icon name="external" />
       </button>
+      {detailed && <div className="project-material-trailing">{taskLink?.(item)}<MaterialState item={item} /></div>}
     </li>)}
   </ul>;
 }

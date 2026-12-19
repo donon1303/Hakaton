@@ -52,6 +52,10 @@ function DecisionSource({ id }: { id: string }) {
 
 function TaskView({ task, sync }: { task: ServerTask; sync: Sync }) {
   const [brief, setBrief] = useState(false);
+  const [explain, setExplain] = useState(false);
+  const availability = typeof task.availableBecause === 'string' && task.availableBecause.trim()
+    && task.status !== 'blocked' && task.status !== 'planned' ? task.availableBecause.trim() : '';
+  const availabilityLabel = task.status === 'done' ? 'Как разблокировали ' + task.id + '?' : 'Почему задача доступна?';
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
   const [confirm, setConfirm] = useState(false);
@@ -90,7 +94,10 @@ function TaskView({ task, sync }: { task: ServerTask; sync: Sync }) {
   return <>
     <div className="server-meta"><strong>{task.id}</strong>
       <span className="server-status" data-state={task.status}>{statusName[task.status]}</span>
-      {task.assignee?.name || 'Без исполнителя'}</div>
+      {task.assignee?.name || 'Без исполнителя'}
+      {availability && <button type="button" className="task-context-link" aria-haspopup="dialog"
+        onClick={() => setExplain(true)}>{availabilityLabel}</button>}
+    </div>
     <h1>{task.title}</h1><p className="server-lead">{task.description}</p>
     <div className="server-columns">
       <section className="server-main">
@@ -136,6 +143,10 @@ function TaskView({ task, sync }: { task: ServerTask; sync: Sync }) {
         {error && <p role="alert">{error}</p>}
       </aside>
     </div>
+    {explain && availability && <TaskDialog title={availabilityLabel} onClose={() => setExplain(false)}>
+      <p className="task-dialog-summary">{availability}</p>
+      {task.status !== 'done' && task.nextStep && <p>Следующий шаг: {task.nextStep}</p>}
+    </TaskDialog>}
     {brief && <BriefDialog task={task} close={() => setBrief(false)} />}
     {form && <SubmissionForm task={task} busy={sync.busy} close={() => setForm(false)} refresh={history.retry} />}
     {confirm && task.status === 'review' && <Approval key={history.data?.at(-1)?.id ?? task.result}

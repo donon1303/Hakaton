@@ -186,11 +186,11 @@ test('приёмка FE-12 сохраняет версии, исключает �
   await page.goto('/');
   await button(page, 'Открыть задачу').click();
   await button(page, 'Начать выполнение').click();
-  await button(page, 'Прикрепить результат').click();
+  await button(page, 'Передать результат').click();
   await page.getByRole('textbox', { name: 'Описание выполненной работы' }).fill('Подключил API проектов.');
   await page.getByRole('textbox', { name: 'Код или текстовый результат' }).fill('Тестовый ответ API.');
   await button(page, 'Сохранить результат').click();
-  await button(page, 'Проверить результат').click();
+  await button(page, 'Отправить на приёмку').click();
   const review = page.getByRole('region', { name: 'Ручная приёмка' });
   for (const select of await review.getByRole('combobox').all()) await select.selectOption('passed');
   await button(page, 'Завершить задачу').click();

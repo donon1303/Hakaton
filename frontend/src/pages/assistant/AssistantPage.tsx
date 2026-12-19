@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Icon } from '../../components/Icon';
 import type { ChatContext, ChatDialogue, ChatIntent } from '../../data/chatModel';
 import { quickActions } from '../../data/chatService';
@@ -111,7 +111,12 @@ function Conversation({ data, chat, dialogue, initialTask, select }: {
     else send(action.label, context, action.intent);
   }
 
+  const contextTask = data.tasks.find(task => task.id === context.taskId);
   return <div className={'chat-main' + (dialogue ? ' chat-active' : ' chat-new')}>
+    {contextTask && <p className="chat-task-context">
+      <span>Контекст</span>
+      <Link to={'/tasks/' + encodeURIComponent(contextTask.id)}>{contextTask.id} · {contextTask.title}</Link>
+    </p>}
     {dialogue ? <div ref={transcript} className="chat-transcript" role="log" aria-label="Переписка" tabIndex={0}>
       {dialogue.messages.map(message => <ChatTurn key={message.id} message={message} busy={busy} readMemoryReply={chat.readMemoryReply}
         onShare={() => chat.shareProposal(dialogue.id, message.id)}

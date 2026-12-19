@@ -16,7 +16,7 @@ async function newDraft(page: Page) {
 
 test('чистый старт, компактный локальный вход и быстрый переход к FE-12', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Создавайте вместе/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Вернись в проект без догадок/);
   await expect(page.getByRole('navigation')).toHaveCount(0);
   await page.getByRole('link', { name: 'Войти в аккаунт' }).click();
   await expect(page.getByText('На этом устройстве ещё нет локальных профилей.')).toBeVisible();
@@ -27,7 +27,7 @@ test('чистый старт, компактный локальный вход 
   await expect(page.locator('.task-detail-status')).toContainText('FE-12 · Доступна');
   await page.getByRole('button', { name: 'Профиль Артёма' }).click();
   await page.getByRole('button', { name: 'Выйти', exact: true }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Создавайте вместе/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Вернись в проект без догадок/);
 });
 
 test('уточнение, подтверждение сведений, материалы и возобновление черновика', async ({ page }) => {

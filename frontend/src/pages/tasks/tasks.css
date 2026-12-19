@@ -350,3 +350,104 @@
 .task-chat-link { color: var(--peach); font-size: clamp(13px, 1.03vw, 18px); }
 .task-chat-link:hover { color: var(--paper); }
 .task-chat-link .icon { rotate: none; }
+
+.quick-result-fields { display: grid; gap: .8rem; border: 0; margin: 0; padding: 0; min-width: 0; }
+.quick-result-fields > .task-source { justify-self: start; }
+.quick-result-note { display: flex; align-items: center; gap: .65rem; border-top: 1px solid #d5a4b350; margin-top: .85rem; padding-top: .75rem; color: var(--task-muted); }
+.quick-result-note .icon, .quick-result-error { color: var(--peach); }
+.quick-result-actions { justify-content: flex-end; }
+.quick-result-back { margin-right: auto; }
+.quick-result-report { border: 1px solid #d5a4b350; border-radius: .8rem; padding: .8rem; background: #ffb3a108; }
+.quick-result-report legend { padding: 0 .35rem; color: var(--peach); }
+.quick-result-report h3 { font-size: inherit; margin-bottom: .3rem; }
+.quick-result-report ul { margin: 0; padding-left: 1.2rem; }
+.quick-result-report li { margin-block: .25rem; }
+.quick-result-report small { margin-left: .5rem; color: var(--task-muted); white-space: nowrap; }
+.quick-result-report pre, .quick-result-material { white-space: pre-wrap; overflow-wrap: anywhere; }
+.quick-result-error { margin-top: .6rem; }
+
+.task-gratitude-actions { display: grid; justify-items: start; gap: 8px; margin-top: 16px; }
+.task-gratitude { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 14px; }
+.task-gratitude summary { cursor: pointer; color: var(--peach); }
+.task-gratitude summary svg, .task-gratitude-private svg { display: inline-block; width: 17px; height: 17px; vertical-align: middle; margin-inline: 4px 7px; }
+.task-gratitude summary small { margin-inline-start: 12px; }
+.task-gratitude-name { color: var(--paper); }
+.task-gratitude .task-field { margin-top: 12px; }
+.task-gratitude-private, .task-gratitude-consent, .task-gratitude-sent { overflow-wrap: anywhere; font-size: .875rem; }
+.task-gratitude-consent input { accent-color: var(--peach); }
+.task-gratitude-consent { display: flex; align-items: baseline; gap: 8px; }
+.task-gratitude-sent { padding-inline-start: 20px; white-space: pre-wrap; }
+
+.task-peer-result { padding-block: clamp(16px, 2vw, 29px); }
+.task-peer-result .task-review { margin-top: .65rem; padding-top: .55rem; }
+.task-peer-result .task-review-row { margin-bottom: .38rem; padding: .28rem .45rem .35rem; }
+.task-peer-result .task-review-row .task-field { gap: 3px; font-size: .86em; }
+.task-peer-result .task-review-row :is(select, textarea) { padding-block: .33rem; }
+.task-peer-result .task-dialog-summary { margin-bottom: .55rem; }
+.task-peer-result .task-gratitude { margin-top: .65rem; padding-top: .65rem; }
+
+.github-use-change {
+  width: 100%; display: flex; gap: .65rem; align-items: center; text-align: left;
+  padding: .7rem; border: 1px solid var(--peach); background: #ffb3a111; border-radius: .65rem;
+}
+.github-use-change .icon { color: var(--peach); }
+.github-use-change span { flex: 1; }
+.github-use-change small, .github-materials small { display: block; color: var(--subtle); }
+.github-materials { list-style: none; display: grid; gap: .35rem; margin: .35rem 0; padding: 0; }
+.github-materials li {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+  gap: .3rem .65rem; padding: .4rem .6rem; border: var(--panel-border);
+  border-radius: .4rem; overflow-wrap: anywhere; min-width: 0;
+}
+.github-materials li .task-button { min-height: 32px; padding: .28rem .5rem; font-size: .82rem; }
+
+.task-hint { margin-block: .42rem; color: var(--task-muted); line-height: 1.48; font-size: .92rem; }
+.task-review > h3:focus-visible { outline: var(--focus-ring); outline-offset: .16rem; }
+.task-dialog:modal { overscroll-behavior: contain; max-block-size: calc(100dvh - 2rem); }
+.task-dialog::backdrop { overflow: hidden; overscroll-behavior: contain; }
+@media (max-width: 540px) {
+  .result-actions > button { flex: 1 1 12rem; }
+}
+@media (pointer: coarse) {
+  .task-dialog .task-dialog-heading button, .task-dialog .task-button { min-block-size: 44px; min-inline-size: 44px; }
+}
+
+.review-heading-row {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: .45rem .8rem; margin-block-end: .42rem;
+}
+.review-progress { font-size: .84rem; font-variant-numeric: tabular-nums; color: var(--peach); }
+.task-review .task-review-row { grid-template-columns: minmax(0, 1fr); }
+.review-comment summary { cursor: pointer; color: var(--text-subtle, var(--subtle)); font-size: .86rem; padding: .4rem .2rem; }
+.review-comment :is(summary, textarea):focus-visible { outline: var(--focus-ring); outline-offset: .16rem; }
+.review-comment textarea { margin-block-start: .3rem; }
+
+/* Desktop: a footer with its own space, never an overlay on a criterion. */
+@media (min-width: 761px) and (min-height: 510px) {
+  .task-dialog.task-dialog-review:modal {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .task-dialog-review > :not(.task-review) { flex-shrink: 0; }
+  .task-dialog-review .task-review {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 0;
+    gap: 0;
+  }
+  .task-dialog-review .review-scroll {
+    min-block-size: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-padding-block: .5rem;
+    padding-inline: .22rem .5rem;
+    scrollbar-width: thin;
+  }
+  .task-dialog-review .review-actions {
+    flex-shrink: 0;
+    margin-block-start: .55rem;
+    padding-block-start: .65rem;
+    border-block-start: var(--panel-border);
+  }
+}

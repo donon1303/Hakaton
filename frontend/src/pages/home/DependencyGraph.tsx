@@ -4,11 +4,12 @@ import type { ProjectEvent, Task } from '../../data/model';
 import { AISphere } from '../../components/AISphere';
 import { Icon, type IconName } from '../../components/Icon';
 
-export type NodeKey = 'change' | 'decision' | 'mind' | 'result';
+export type NodeKey = 'change' | 'decision' | 'result';
+type GraphPoint = NodeKey | 'mind';
 
 function measure(graph: HTMLDivElement) {
   const frame = graph.getBoundingClientRect();
-  function bounds(key: NodeKey) {
+  function bounds(key: GraphPoint) {
     const node = graph.querySelector<HTMLElement>(`[data-node="${key}"]`)!;
     const r = node.getBoundingClientRect();
     return { left: r.left - frame.left, right: r.right - frame.left, y: r.top + r.height / 2 - frame.top, width: r.width };
@@ -52,8 +53,8 @@ export function DependencyGraph({ change, decision, task, pulse, onPulse, descri
     return () => { mounted = false; observer.disconnect(); };
   }, []);
   const active = pulse ?? hover ?? focus;
-  function lit(key: NodeKey) {
-    return active && (active === key || active === 'mind' || active === 'result' || key === 'mind' || key === 'result') ? '' : undefined;
+  function lit(key: GraphPoint) {
+    return active && (active === key || active === 'result' || key === 'mind' || key === 'result') ? '' : undefined;
   }
   function interactions(key: NodeKey) {
     return {
@@ -72,7 +73,7 @@ export function DependencyGraph({ change, decision, task, pulse, onPulse, descri
     </>}</svg>
     <GraphNode className="node node-change" icon="code" label={change.label} detail={change.summary} {...interactions('change')} />
     <GraphNode className="node node-decision" icon="check" label={decision.label} detail={decision.summary} {...interactions('decision')} />
-    <button type="button" className="mind" aria-label="ИИ-тимлид связывает события с задачей" {...interactions('mind')}><AISphere /></button>
+    <span className="mind" data-node="mind" data-lit={lit('mind')} aria-hidden="true"><AISphere /></span>
     <GraphNode className="node node-result" icon="layers" label={'Задача ' + task.id} detail={task.statusLabel} {...interactions('result')} />
   </div>;
 }

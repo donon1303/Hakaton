@@ -10,7 +10,7 @@ test('сброс требует подтверждения и затрагива
     localStorage.setItem('ai-teamlead.team.v1:another-project:artem', 'preserved');
   });
   await page.getByRole('button', { name: 'Начать выполнение' }).click();
-  await page.getByRole('button', { name: 'Прикрепить результат' }).click();
+  await page.getByRole('button', { name: 'Передать результат' }).click();
   await page.getByRole('textbox', { name: 'Описание выполненной работы' }).fill('Результат до сброса');
   await page.getByRole('button', { name: 'Сохранить результат' }).click();
   await page.keyboard.press('Escape');
@@ -56,11 +56,11 @@ test('сброс требует подтверждения и затрагива
   await page.getByRole('button', { name: 'Открыть задачу' }).click();
   await expect(page.locator('.task-detail-status')).toContainText('FE-12 · Доступна');
   await page.getByRole('button', { name: 'Начать выполнение' }).click();
-  await page.getByRole('button', { name: 'Прикрепить результат' }).click();
+  await page.getByRole('button', { name: 'Передать результат' }).click();
   const result = page.getByRole('textbox', { name: 'Описание выполненной работы' });
   await expect(result).toHaveValue('');
   await result.fill('Повторное прохождение');
-  await page.getByRole('button', { name: 'Проверить результат' }).click();
+  await page.getByRole('button', { name: 'Отправить на приёмку' }).click();
   const review = page.getByRole('region', { name: 'Ручная приёмка' });
   for (const select of await review.getByRole('combobox').all()) await select.selectOption('passed');
   await review.getByRole('button', { name: 'Завершить задачу' }).click();

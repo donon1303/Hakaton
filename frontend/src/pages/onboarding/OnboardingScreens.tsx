@@ -26,7 +26,7 @@ export function OnboardingShell({ children, label, action, welcome = false }: {
 }
 
 const advantages = [
-  ['people', 'Командная работа'], ['sparks', 'ИИ-наставничество'], ['layers', 'Жизненный цикл PDLC']
+  ['people', 'Решения команды'], ['sparks', 'Задание агенту'], ['layers', 'Ручная приёмка']
 ] as const;
 
 export function Welcome({ onDemo, error }: { onDemo: () => void; error: string }) {
@@ -43,15 +43,17 @@ export function Welcome({ onDemo, error }: { onDemo: () => void; error: string }
         ))}
       </div>
       <div className="onboarding-welcome-copy">
-        <h1>Создавайте вместе.<br />Развивайтесь с ИИ.</h1>
-        <p className="onboarding-intro">Ваш интеллектуальный участник команды.<br />От первой идеи до готового продукта.</p>
+        <h1>Вернись в проект без догадок</h1>
+        <p className="onboarding-intro">Узнай, что решила команда, почему открылась задача и что делать дальше.</p>
         <ul className="onboarding-advantages">{advantages.map(([icon, title]) =>
           <li key={icon}><Icon name={icon} /><span>{title}</span></li>
         )}</ul>
         <div className="onboarding-welcome-actions">
           <Link className="task-button task-primary" to="/welcome/new">Начать работу <Icon name="arrow" /></Link>
           <Link className="task-button task-secondary" to="/welcome/sign-in">Войти в аккаунт</Link>
-          <button type="button" className="onboarding-demo-link" onClick={onDemo}>Попробовать демоверсию <Icon name="arrow" /></button>
+          <button type="button" className="onboarding-demo-link" aria-describedby="welcome-demo-hint"
+            onClick={onDemo}>Попробовать демоверсию <Icon name="arrow" /></button>
+          <p id="welcome-demo-hint" className="onboarding-demo-hint">Согласование API → открытая задача. Без регистрации.</p>
         </div>
         {error && <p role="alert" className="onboarding-error">{error}</p>}
       </div>

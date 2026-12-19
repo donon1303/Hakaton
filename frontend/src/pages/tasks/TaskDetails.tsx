@@ -25,7 +25,9 @@ function Dependencies({ task, onSource }: { task: Task; onSource: (source: TaskD
   </ol>;
 }
 
-export function TaskDetails({ task, store, decision }: { task: Task; store: TaskProgressStore; decision?: Decision }) {
+export function TaskDetails({ task, store, decision }: {
+  task: Task; store: TaskProgressStore; decision?: Decision;
+}) {
   const progress = store.get(task);
   const [query, setQuery] = useSearchParams();
   const projectSearch = useLocation().state?.projectMaterialSearch;
@@ -65,10 +67,17 @@ export function TaskDetails({ task, store, decision }: { task: Task; store: Task
     } else {
       next.delete('panel');
       const previous = mentorTrigger.current;
-      if (previous) requestAnimationFrame(() => previous.focus());
+      requestAnimationFrame(() => {
+        const focusTarget = previous?.isConnected ? previous : document.getElementById('task-title');
+        focusTarget?.focus({ preventScroll: true });
+      });
       mentorTrigger.current = null;
     }
     setQuery(next, { replace: true, preventScrollReset: true });
+  }
+  function startWork() {
+    return available && progress.status === 'available' &&
+      update(current => canWork(task, current) && current.status === 'available' ? { ...current, status: 'in-progress' } : current);
   }
   function saveResult(result: WorkResult, send: boolean) {
     if (!available || (send && progress.status !== 'in-progress')) return false;
@@ -136,10 +145,11 @@ export function TaskDetails({ task, store, decision }: { task: Task; store: Task
       onClose={overlay?.type === 'document' ? () => setOverlay(undefined) : closeLinkedSource}>
       <p className="task-dialog-summary">{viewedDocument.body}</p>
     </TaskDialog>}
-    {overlay?.type === 'result' && <TaskDialog title={reviewing ? 'Приёмка результата' : 'Результат задачи'} onClose={closeResult}>
+    {overlay?.type === 'result' && <TaskDialog title={reviewing ? 'Приёмка результата' : available ? 'Передать результат' : 'Результат задачи'}
+      className={reviewing ? 'task-dialog-review' : undefined} onClose={closeResult}>
       {store.error && <p role="alert">{store.error}</p>}
       <TaskResult onDirty={value => { dirtyResult.current = value; }} task={task} progress={progress} editable={available}
-        onSave={result => saveResult(result, false)} onReview={result => saveResult(result, true)}
+        onStart={startWork} onSave={result => saveResult(result, false)} onReview={result => saveResult(result, true)}
         onChange={update} onReturn={returnToWork} onComplete={complete} />
     </TaskDialog>}
     {confirmDiscard && <TaskDialog title="Закрыть без сохранения?" onClose={() => setConfirmDiscard(false)}>

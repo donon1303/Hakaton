@@ -406,3 +406,66 @@ h1 { font-size: var(--text-title); letter-spacing: -.028em; line-height: 1.02; m
 .local-project-plan ol li + li { margin-top: .45rem; }
 
 .user-avatar-photo { width: 100%; height: 100%; border-radius: 50%; vertical-align: middle; }
+
+/* The graph stays orbital on desktop; phones read the same links in order. */
+.graph-story { display: grid; gap: .4rem; margin-block: .75rem; padding-inline-start: 1.45rem; line-height: 1.52; color: var(--subtle); }
+.arc-caption { display: none; }
+:is(.assistant-screen, .project-screen, .team-screen)::after { opacity: .045; }
+
+@media (max-width: 760px) {
+  .screen:not(.tasks-screen) .arc-items { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .24rem; }
+  .screen:not(.tasks-screen) .arc-item {
+    inline-size: 100%; min-inline-size: 0; block-size: auto; min-block-size: 3.2rem;
+    display: flex; flex-flow: column; justify-content: center; gap: .25rem; text-align: center;
+  }
+  .screen:not(.tasks-screen) .arc-item .icon { inline-size: 1.32rem; block-size: 1.32rem; }
+  .screen:not(.tasks-screen) .arc-caption { display: block; font-size: clamp(.62rem, 2.6vw, .78rem); line-height: 1.1; }
+  .screen:not(.tasks-screen) .arc-item::after { display: none; }
+  .screen:not(.tasks-screen).compact-screen .arc-item[aria-current]::before {
+    inset: .1rem 0; inline-size: auto; aspect-ratio: auto; transform: none; border-radius: .73rem;
+    background: #81544f; box-shadow: inset 0 .08rem .8rem #ffbdad29;
+  }
+  .screen:not(.tasks-screen) .arc-item[aria-current] .arc-caption { font-weight: 740; }
+}
+@media (max-width: 540px) {
+  :is(.screen, .server) .memory {
+    display: grid; grid-template-areas: 'change decision' 'bridge bridge' 'result result';
+    grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch;
+    gap: .45rem .6rem; height: auto; min-inline-size: 0; top: auto;
+  }
+  :is(.screen, .server) .memory .links { display: none; }
+  :is(.screen, .server) .memory .node {
+    position: relative; inset: auto; translate: none; inline-size: 100%; min-inline-size: 0;
+    block-size: auto; min-block-size: 3.8rem; padding: .6rem .78rem; border-radius: .85rem;
+  }
+  .memory .node-change { grid-area: change; }
+  .memory .node-decision { grid-area: decision; }
+  .memory .node-result { grid-area: result; }
+  :is(.screen, .server) .memory .node-copy > :is(small, strong) {
+    white-space: normal; overflow: visible; overflow-wrap: break-word;
+  }
+  :is(.screen, .server) .memory .node-copy strong { font-size: .92rem; }
+  :is(.screen, .server) .memory .node-copy small { font-size: .81rem; }
+  :is(.screen, .server) .memory .mind {
+    grid-area: bridge; position: relative; inset: auto; translate: none;
+    display: block; inline-size: 1.86rem; block-size: 1.86rem; justify-self: center;
+  }
+  .memory .node-result .node-sign {
+    display: grid; place-items: center; inline-size: 2.05rem; block-size: 2.05rem; border-radius: .65rem;
+  }
+  .memory .node-result .node-sign .icon { inline-size: 1.12rem; block-size: 1.12rem; }
+  .home-screen .next-step :is(.primary-action, .secondary-action) { inline-size: 100%; justify-content: center; }
+  .next-step .secondary-action br { display: none; }
+}
+
+.recap-history { color: var(--subtle); font-size: .82rem; margin-block-end: .7rem; }
+.workspace :is(h1,h2)[tabindex="-1"]:focus-visible { outline: var(--focus-ring); outline-offset: .2rem; border-radius: .12rem; }
+
+@media (min-width: 761px) and (max-width: 1150px) {
+  :is(.project-screen, .assistant-screen, .team-screen) { --work-rail: clamp(4.8rem, 11vw, 8rem); }
+  :is(.project-screen, .assistant-screen, .team-screen).compact-screen > .arc { width: var(--work-rail); }
+  :is(.project-screen, .assistant-screen, .team-screen).compact-screen > .workspace {
+    margin-inline-start: calc(var(--work-rail) + .7rem);
+  }
+  :is(.project-screen, .assistant-screen, .team-screen) .arc-shell { opacity: .74; }
+}

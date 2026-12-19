@@ -40,9 +40,12 @@ test('граф, источник и отправка с клавиатуры н�
   await id('change').hover();
   await expect(page.locator('#wire-change')).toHaveAttribute('data-lit', '');
   await expect(page.locator('#wire-decision')).not.toHaveAttribute('data-lit', '');
-  await id('mind').click();
-  await expect(id('decision')).toHaveAttribute('data-lit', '');
-  await page.getByRole('button', {name: 'Спецификация API'}).click();
+  await expect(id('mind')).toHaveAttribute('aria-hidden', 'true');
+  await expect(page.getByRole('button', { name: 'Почему задача доступна?' })).toHaveCount(0);
+  await id('decision').click();
+  const record = page.getByRole('dialog', {name: 'Решение команды'});
+  await expect(record).toContainText('Согласование формата API');
+  await record.getByRole('button', {name: 'Спецификация API'}).click();
   await expect(page.locator('#wire-decision')).toHaveAttribute('data-lit', '');
   const source = page.getByRole('dialog', { name: 'Спецификация API' });
   await expect(source).toContainText('Реальный контракт ещё не опубликован');

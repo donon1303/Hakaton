@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { sections } from '../app/sections';
 import type { Task } from '../data/model';
@@ -16,6 +16,7 @@ export function QuickSwitch({ tasks }: { tasks: Task[] }) {
       icon: 'square-check' as const, detail: task.id }))
   ].filter(row => (row.detail + ' ' + row.label).toLocaleLowerCase('ru').includes(filter));
   const input = useRef<HTMLInputElement>(null);
+  const results = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   function show() { setQuery(''); setActive(0); setOpen(true); }
   useEffect(() => {
@@ -27,18 +28,48 @@ export function QuickSwitch({ tasks }: { tasks: Task[] }) {
     window.addEventListener('keydown', shortcut);
     return () => window.removeEventListener('keydown', shortcut);
   }, []);
-  useEffect(() => {
-    if (open) input.current?.focus();
+  useLayoutEffect(() => {
+    if (!open || !window.visualViewport) return;
+    const viewport = window.visualViewport;
+    const dialog = input.current?.closest('dialog');
+    if (!dialog) return;
+    function resize() {
+      // Some mobile keyboards resize only the visible viewport, not 100dvh.
+      if (!dialog) return;
+      if (viewport.scale === 1 && viewport.height < innerHeight - 48) {
+        dialog.style.setProperty('--quick-visible-height', viewport.height + 'px');
+        dialog.style.setProperty('--quick-visible-top', viewport.offsetTop + 'px');
+      } else {
+        dialog.style.removeProperty('--quick-visible-height');
+        dialog.style.removeProperty('--quick-visible-top');
+      }
+    }
+    resize();
+    viewport.addEventListener('resize', resize);
+    viewport.addEventListener('scroll', resize);
+    return () => {
+      viewport.removeEventListener('resize', resize);
+      viewport.removeEventListener('scroll', resize);
+    };
   }, [open]);
   useEffect(() => {
-    if (open) document.getElementById('quick-row-' + active)?.scrollIntoView({ block: 'nearest' });
-  }, [active, open]);
+    if (!open || !results.current) return;
+    const scroller = results.current;
+    const option = scroller.querySelector('[aria-selected="true"]');
+    if (!option) { scroller.scrollTop = 0; return; }
+    const list = scroller.getBoundingClientRect();
+    const item = option.getBoundingClientRect();
+    const scale = list.height / scroller.offsetHeight || 1;
+    if (item.top < list.top) scroller.scrollTop -= (list.top - item.top) / scale;
+    if (item.bottom > list.bottom) scroller.scrollTop += (item.bottom - list.bottom) / scale;
+  }, [active, filter, open]);
   function go(path: string) { setOpen(false); navigate(path); }
   return <>
-    <button className="quick-trigger" onClick={show} title="Быстрый переход · ⌘K или Ctrl K" aria-label="Быстрый переход">
-      <Icon name="search" /><kbd>{/Mac/.test(navigator.platform) ? '⌘ K' : 'Ctrl K'}</kbd>
+    <button type="button" className="quick-trigger" onClick={show} title="Быстрый переход"
+      aria-label="Быстрый переход" aria-keyshortcuts="Meta+K Control+K">
+      <Icon name="search" />
     </button>
-    {open && <TaskDialog title="Быстрый переход" className="quick-dialog" onClose={() => setOpen(false)}>
+    {open && <TaskDialog title="Быстрый переход" className="quick-dialog" initialFocus={input} onClose={() => setOpen(false)}>
       <label className="task-field"><span className="sr-only">Раздел или задача</span>
         <input role="combobox" aria-expanded="true" aria-controls="quick-options"
           aria-activedescendant={rows[active] ? 'quick-row-' + active : undefined} autoComplete="off"
@@ -50,12 +81,14 @@ export function QuickSwitch({ tasks }: { tasks: Task[] }) {
             }
             if (e.key === 'Enter' && rows[active]) { e.preventDefault(); go(rows[active].to); }
           }} /></label>
-      <div id="quick-options" role="listbox" aria-label="Результаты">
-        {rows.map((row, i) => <button key={row.to} id={'quick-row-' + i} role="option" tabIndex={-1} aria-selected={i === active}
-          onMouseMove={() => setActive(i)} onClick={() => go(row.to)}><Icon name={row.icon} />
-          <span>{row.label}</span><small>{row.detail}</small></button>)}
+      <div className="quick-results" ref={results}>
+        <div id="quick-options" role="listbox" aria-label="Результаты">
+          {rows.map((row, i) => <button key={row.to} id={'quick-row-' + i} role="option" tabIndex={-1} aria-selected={i === active}
+            onMouseMove={() => setActive(i)} onClick={() => go(row.to)}><Icon name={row.icon} />
+            <span>{row.label}</span><small>{row.detail}</small></button>)}
+        </div>
+        <p className="quick-empty" role="status">{rows.length ? '' : 'Ничего не найдено. Попробуй номер задачи.'}</p>
       </div>
-      {!rows.length && <p role="status">Ничего не найдено. Попробуй номер задачи.</p>}
     </TaskDialog>}
   </>;
 }

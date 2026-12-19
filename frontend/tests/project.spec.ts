@@ -86,7 +86,7 @@ test('память показывает структурированное пр�
   const project = page.getByRole('link', { name: 'Проект', exact: true });
   await project.click();
   await page.getByRole('tab', { name: 'Коллективная память' }).click();
-  const row = page.getByRole('button', { name: /^Приоритет задачи FE-12/ });
+  const row = page.getByRole('listitem').filter({ has: page.getByRole('button', { name: /^Приоритет задачи FE-12/ }) });
   await expect(row).toContainText('Предложение');
   await expect(page.getByText(prompt, { exact: true })).toHaveCount(0);
   await page.goto(dialogue);
@@ -95,7 +95,8 @@ test('память показывает структурированное пр�
   await project.click();
   await page.getByRole('tab', { name: 'Коллективная память' }).click();
   await expect(row).toContainText('Подтверждено в демо');
-  await expect(page.getByRole('button', { name: /^Согласование формата API/ })).toContainText('Подтверждено');
+  await expect(page.getByRole('listitem').filter({ has: page.getByRole('button', { name: /^Согласование формата API/ }) }))
+    .toContainText('Подтверждено');
 });
 
 test('память сохраняет ноль, один и несколько связанных материалов', async ({ page }) => {

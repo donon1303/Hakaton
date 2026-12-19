@@ -292,3 +292,11 @@
   .chat-user { max-width: 90%; }
   .chat-layout { --chat-sidebar-width: clamp(118px, 29vw, 190px); --chat-sidebar-gap: 7px; }
 }
+
+.chat-task-context {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; padding: .36rem .65rem;
+  margin-block: 0 .62rem; width: fit-content; max-inline-size: 100%; border-radius: .64rem;
+  border: var(--panel-border); color: var(--chat-muted); font-size: .86rem; overflow-wrap: anywhere;
+}
+.chat-task-context a { color: var(--peach); text-underline-offset: .18em; }
+.chat-task-context a:focus-visible { outline: var(--focus-ring); outline-offset: .18rem; }

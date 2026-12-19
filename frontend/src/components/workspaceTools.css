@@ -10,10 +10,25 @@
   color: var(--paper); background: #ffc0b113; border-color: #efa29873;
 }
 .workspace-source:focus-visible { outline: var(--focus-ring); outline-offset: 3px; }
-.quick-trigger { border-color: transparent; padding-inline: .45rem; }
-.quick-trigger kbd { font: 600 .8rem var(--sans); color: var(--subtle); }
-.quick-dialog { max-width: 36rem; }
-.quick-dialog #quick-options { display: grid; max-height: 48dvh; overflow: auto; margin-block-start: .8rem; }
+.quick-trigger { border-color: transparent; inline-size: 2.45rem; padding-inline: .45rem; }
+.task-dialog.quick-dialog:modal {
+  --quick-space: calc(var(--quick-visible-height, 100dvh) / var(--interface-scale, 1));
+  --quick-panel: min(31rem, calc(var(--quick-space) - 1.5rem));
+  position: fixed;
+  inset-block: calc(var(--quick-visible-top, 0px) / var(--interface-scale, 1)) auto;
+  margin-block: calc((var(--quick-space) - var(--quick-panel)) / 2) 0;
+  display: grid; grid-template-rows: auto auto minmax(0, 1fr);
+  block-size: var(--quick-panel); max-block-size: var(--quick-panel); max-inline-size: 36rem;
+  overflow: hidden;
+}
+.quick-dialog .quick-results {
+  min-block-size: 0; overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-gutter: stable; scrollbar-width: thin; margin-block-start: .72rem;
+}
+.quick-dialog #quick-options { display: grid; align-content: start; }
+.quick-dialog .quick-empty:not(:empty) { padding: .65rem .5rem; color: var(--subtle); }
+.quick-dialog #quick-options > button { min-inline-size: 0; }
+.quick-dialog #quick-options .icon { flex: none; }
 .quick-dialog [role="option"] {
   display: flex; text-align: start; gap: .75rem; align-items: center; padding: .68rem;
   border-radius: .55rem; color: var(--subtle); min-height: 2.75rem;
@@ -29,7 +44,6 @@
 .compact-screen .topbar .project-name { overflow: hidden; text-overflow: ellipsis; }
 .server-loading { padding: 3rem; }
 @media (max-width: 1080px) {
-  .personal-tools .quick-trigger kbd { display: none; }
   .compact-screen .topbar:has(.quick-trigger) { gap: 1.3rem; padding-inline: 1.4rem; }
 }
 @media (max-width: 750px) {

@@ -9,6 +9,7 @@ import { TaskDialog } from '../tasks/TaskDialogs';
 import { List, Selected, statusName, taskLink, type Sync } from './ServerTasks';
 import { BriefDialog, dateLabel, Loading, SourceDialog, useResource } from './Resources';
 import { ServerChat, useProjectChat } from './ServerChat';
+import { useWorkspaceFocus } from '../../app/useWorkspaceFocus';
 import { useServerConnection } from './connection';
 import './server.css';
 
@@ -26,10 +27,8 @@ export default function ServerWorkspace({ leave, openDemo }: Props) {
   const navigate = useNavigate();
   const location = useLocation();
   const [reconnect, setReconnect] = useState(false);
+  const workspace = useWorkspaceFocus(location.pathname, location.search, !!data);
 
-  useEffect(() => {
-    if (document.visibilityState === 'visible') window.scrollTo(0, 0);
-  }, [location.pathname]);
   useEffect(() => {
     // Recheck a decision when the presenter returns from the second client.
     if (location.pathname !== '/server') return;
@@ -69,7 +68,7 @@ export default function ServerWorkspace({ leave, openDemo }: Props) {
           <button className="task-button task-primary" disabled={loading} onClick={retry}>Повторить подключение</button>
           <button className="task-button task-secondary" onClick={openDemo}>Открыть локальное демо</button>
         </div></>}
-    </main> : <main className="workspace" key={project}>
+    </main> : <main ref={workspace} className="workspace" key={project}>
       {error && <div className="server-alert" role="alert">
         <span>{error} Показан снимок на {clock(data.fetched)}. Изменения отключены.</span>
         <button className="task-source" disabled={loading} onClick={retry}>Повторить</button></div>}
@@ -105,7 +104,7 @@ function ProjectSession({ data, sync }: { data: Snapshot; sync: Sync }) {
 function RecapView({ data: { recap, tasks }, sync }: { data: Snapshot; sync: Sync }) {
   const { user, briefing, decision } = recap;
   const [pulse, show] = useTemporaryValue<NodeKey>(1200);
-  const [explain, setExplain] = useState(false);
+  const [decisionOpen, setDecisionOpen] = useState(false);
   const [brief, setBrief] = useState(false);
   const [source, setSource] = useState<Source>();
   const navigate = useNavigate();
@@ -135,8 +134,7 @@ function RecapView({ data: { recap, tasks }, sync }: { data: Snapshot; sync: Syn
           show(key);
           if (key === 'result') navigate(taskLink(task.id));
           else if (key === 'change') navigate('/server/project');
-          else if (key === 'decision' && decision.document) setSource(decision.document);
-          else setExplain(true);
+          else if (key === 'decision') setDecisionOpen(true);
         }} /> :
         <div className="server-focus">
           <Icon name={pending ? 'lock' : task?.status === 'done' ? 'check-check' : 'layers'} />
@@ -161,12 +159,17 @@ function RecapView({ data: { recap, tasks }, sync }: { data: Snapshot; sync: Syn
     <SprintPanel recap={recap} onSource={setSource} />
     {brief && task && <BriefDialog task={task} close={() => setBrief(false)} />}
     {source && <SourceDialog source={source} close={() => setSource(undefined)} />}
-    {explain && task && decision && <TaskDialog title="Почему задача доступна" onClose={() => setExplain(false)}>
-      <p className="task-dialog-summary">{decision.author.name} · Утверждено командой</p>
+    {decisionOpen && task && decision && <TaskDialog title="Решение команды" onClose={() => setDecisionOpen(false)}>
+      <p className="task-dialog-summary">Подтвердил: {decision.author.name} · Утверждено командой</p>
+      <h3>{decision.title}</h3>
       <p>{decision.description}</p>
       {decision.reason && <p>{decision.reason}.</p>}
       <p className="server-copy">{task.availableBecause}. Следующий шаг: {task.nextStep}.</p>
-      <Link className="task-button task-primary" to={taskLink(task.id)}>К задаче {task.id}</Link>
+      <div className="task-dialog-actions">
+        <Link className="task-button task-primary" to={taskLink(task.id)}>К задаче {task.id}</Link>
+        {decision.document && <button className="task-button task-secondary"
+          onClick={() => { setDecisionOpen(false); setSource(decision.document ?? undefined); }}>{decision.document.title}</button>}
+      </div>
     </TaskDialog>}
   </div>;
 }
